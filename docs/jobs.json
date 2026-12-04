@@ -1,84 +1,75 @@
 {
- "updated": "2026-12-04T17:00:01+00:00",
+ "updated": "2026-12-04T17:15:01+00:00",
  "summary": {
-  "run": 1740,
-  "new": 1,
-  "closed": 0,
+  "run": 1741,
+  "new": 10,
+  "closed": 1,
   "rejected": {
-   "location": 6447,
-   "duplicate": 11,
-   "old": 8153,
-   "not a fit": 5,
-   "not software": 51
+   "location": 1107,
+   "old": 3620,
+   "not software": 15,
+   "not a fit": 3
   },
   "listed": {
    "check": 109,
-   "platform": 57,
-   "ok": 162,
+   "platform": 56,
+   "ok": 171,
    "ece": 22
   },
-  "telegram": "sent 1 of 1"
+  "telegram": "sent 9 of 10 (last error: ConnectionError)"
  },
  "report": [
   {
    "source": "adp",
    "companies": 2189,
    "scanned": 208,
-   "not_reached": 138,
+   "not_reached": 63,
    "watch_added": 0,
    "ok": 200,
    "gone": 0,
    "errors": 7,
    "error_types": "HTTP 429×7",
-   "postings": 2170,
-   "title_match": 65
-  },
-  {
-   "source": "amazon",
-   "companies": 1,
-   "scanned": 1,
-   "ok": 1,
-   "postings": 115,
-   "title_match": 43
+   "postings": 1789,
+   "title_match": 7
   },
   {
    "source": "ashby",
    "companies": 5081,
-   "scanned": 784,
+   "scanned": 790,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 784,
+   "ok": 790,
    "gone": 0,
    "errors": 0,
    "error_types": "",
-   "postings": 24532,
-   "title_match": 900
+   "postings": 23923,
+   "title_match": 897
   },
   {
    "source": "bamboohr",
    "companies": 18442,
-   "scanned": 1187,
+   "scanned": 722,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 1063,
+   "ok": 612,
    "gone": 0,
-   "errors": 124,
-   "error_types": "HTTP 500×123, TooManyRedirects×1",
-   "postings": 9416,
-   "title_match": 463
+   "errors": 110,
+   "error_types": "HTTP 500×109, TooManyRedirects×1",
+   "postings": 2567,
+   "title_match": 19
   },
   {
    "source": "breezy",
    "companies": 3379,
-   "scanned": 334,
+   "scanned": 213,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 334,
+   "ok": 213,
    "gone": 0,
    "errors": 0,
    "error_types": "",
-   "postings": 6787,
-   "title_match": 205
+   "postings": 2715,
+   "title_match": 22
   },
   {
    "source": "company lists sync",
@@ -119,19 +110,45 @@
   {
    "source": "dayforce",
    "companies": 1543,
-   "scanned": 307,
+   "scanned": 186,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 307,
+   "ok": 186,
    "gone": 0,
    "errors": 0,
    "error_types": "",
-   "postings": 22888,
-   "title_match": 238
+   "postings": 6658,
+   "title_match": 43
   },
   {
    "source": "gem",
    "companies": 495,
+   "scanned": 56,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 56,
+   "gone": 0,
+   "errors": 0,
+   "error_types": "",
+   "postings": 364,
+   "title_match": 9
+  },
+  {
+   "source": "greenhouse",
+   "companies": 11130,
+   "scanned": 1026,
+   "not_reached": 922,
+   "watch_added": 0,
+   "ok": 1018,
+   "gone": 0,
+   "errors": 7,
+   "error_types": "HTTP 429×7",
+   "postings": 57530,
+   "title_match": 2230
+  },
+  {
+   "source": "icims",
+   "companies": 11637,
    "scanned": 88,
    "not_reached": 0,
    "watch_added": 0,
@@ -139,181 +156,231 @@
    "gone": 0,
    "errors": 0,
    "error_types": "",
-   "postings": 1120,
-   "title_match": 37
-  },
-  {
-   "source": "greenhouse",
-   "companies": 11130,
-   "scanned": 1008,
-   "not_reached": 919,
-   "watch_added": 0,
-   "ok": 1000,
-   "gone": 0,
-   "errors": 7,
-   "error_types": "HTTP 429×7",
-   "postings": 52676,
-   "title_match": 1633
-  },
-  {
-   "source": "icims",
-   "companies": 11637,
-   "scanned": 565,
-   "not_reached": 0,
-   "watch_added": 1,
-   "ok": 565,
-   "gone": 0,
-   "errors": 0,
-   "error_types": "",
-   "postings": 862,
-   "title_match": 862
+   "postings": 8,
+   "title_match": 8
   },
   {
    "source": "jazzhr",
    "companies": 7832,
-   "scanned": 875,
+   "scanned": 664,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 875,
+   "ok": 664,
    "gone": 0,
    "errors": 0,
    "error_types": "",
-   "postings": 19659,
-   "title_match": 613
+   "postings": 8354,
+   "title_match": 82
   },
   {
    "source": "jibe",
    "companies": 283,
-   "scanned": 109,
+   "scanned": 74,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 108,
+   "ok": 72,
    "gone": 0,
-   "errors": 1,
-   "error_types": "JSONDecodeError: Expec×1",
-   "postings": 407,
-   "title_match": 407
+   "errors": 2,
+   "error_types": "JSONDecodeError: Expec×1, HTTP 429×1",
+   "postings": 141,
+   "title_match": 141
   },
   {
    "source": "jobvite",
    "companies": 555,
-   "scanned": 197,
+   "scanned": 131,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 197,
+   "ok": 131,
    "gone": 0,
    "errors": 0,
    "error_types": "",
-   "postings": 4816,
-   "title_match": 112
+   "postings": 2568,
+   "title_match": 34
   },
   {
    "source": "lever",
    "companies": 4903,
-   "scanned": 598,
+   "scanned": 601,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 597,
+   "ok": 600,
    "gone": 0,
    "errors": 1,
    "error_types": "ReadTimeout×1",
-   "postings": 27493,
-   "title_match": 832
+   "postings": 27520,
+   "title_match": 830
+  },
+  {
+   "source": "open dataset B (28k companies)",
+   "title_match": 114,
+   "watch_added": {
+    "greenhouse": 3,
+    "icims": 1,
+    "workday": 1
+   },
+   "snapshot": "2026-12-04T17:11:53.772516Z",
+   "ok": 1
   },
   {
    "source": "oracle",
    "companies": 1538,
-   "scanned": 436,
+   "scanned": 105,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 435,
+   "ok": 105,
    "gone": 0,
-   "errors": 1,
-   "error_types": "HTTP 503×1",
-   "postings": 1294,
-   "title_match": 1294
+   "errors": 0,
+   "error_types": "",
+   "postings": 76,
+   "title_match": 76
   },
   {
    "source": "paycom",
    "companies": 5136,
-   "scanned": 310,
+   "scanned": 107,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 305,
+   "ok": 105,
    "gone": 0,
-   "errors": 5,
-   "error_types": "no portal config×5",
-   "postings": 220,
-   "title_match": 220
+   "errors": 2,
+   "error_types": "no portal config×2",
+   "postings": 1,
+   "title_match": 1
   },
   {
    "source": "paylocity",
    "companies": 12342,
-   "scanned": 134,
-   "not_reached": 177,
+   "scanned": 32,
+   "not_reached": 0,
    "watch_added": 0,
-   "ok": 108,
+   "ok": 30,
    "gone": 0,
-   "errors": 25,
-   "error_types": "no page data×18, HTTP 429×7",
-   "postings": 1978,
-   "title_match": 102
+   "errors": 2,
+   "error_types": "no page data×1, HTTP 429×1",
+   "postings": 246,
+   "title_match": 0
   },
   {
    "source": "personio",
    "companies": 6437,
-   "scanned": 210,
+   "scanned": 139,
    "not_reached": 0,
-   "watch_added": 0,
-   "ok": 210,
+   "watch_added": 1,
+   "ok": 139,
    "gone": 0,
    "errors": 0,
    "error_types": "",
-   "postings": 2007,
-   "title_match": 68
+   "postings": 1137,
+   "title_match": 2
   },
   {
    "source": "pinpoint",
    "companies": 1603,
-   "scanned": 318,
+   "scanned": 179,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 318,
+   "ok": 179,
    "gone": 0,
    "errors": 0,
    "error_types": "",
-   "postings": 6682,
-   "title_match": 130
+   "postings": 2418,
+   "title_match": 19
   },
   {
    "source": "recruitee",
    "companies": 3549,
-   "scanned": 393,
+   "scanned": 223,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 389,
+   "ok": 218,
    "gone": 0,
-   "errors": 4,
-   "error_types": "SSLError×2, HTTP 429×2",
-   "postings": 15008,
-   "title_match": 435
+   "errors": 5,
+   "error_types": "HTTP 429×5",
+   "postings": 2750,
+   "title_match": 8
   },
   {
    "source": "recruiterbox",
    "companies": 742,
-   "scanned": 136,
+   "scanned": 87,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 136,
+   "ok": 87,
    "gone": 0,
    "errors": 0,
    "error_types": "",
-   "postings": 1970,
-   "title_match": 116
+   "postings": 718,
+   "title_match": 8
   },
   {
    "source": "rippling",
    "companies": 2662,
+   "scanned": 143,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 143,
+   "gone": 0,
+   "errors": 0,
+   "error_types": "",
+   "postings": 1420,
+   "title_match": 21
+  },
+  {
+   "source": "smartrecruiters",
+   "companies": 11877,
+   "scanned": 732,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 732,
+   "gone": 0,
+   "errors": 0,
+   "error_types": "",
+   "postings": 11548,
+   "title_match": 193
+  },
+  {
+   "source": "successfactors",
+   "companies": 1514,
+   "scanned": 80,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 79,
+   "gone": 0,
+   "errors": 1,
+   "error_types": "SSLError×1",
+   "postings": 8589,
+   "title_match": 31
+  },
+  {
+   "source": "teamtailor",
+   "companies": 4386,
+   "scanned": 275,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 275,
+   "gone": 0,
+   "errors": 0,
+   "error_types": "",
+   "postings": 4159,
+   "title_match": 19
+  },
+  {
+   "source": "ukg",
+   "companies": 2186,
+   "scanned": 89,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 89,
+   "gone": 0,
+   "errors": 0,
+   "error_types": "",
+   "postings": 15,
+   "title_match": 15
+  },
+  {
+   "source": "workable",
+   "companies": 4756,
    "scanned": 290,
    "not_reached": 0,
    "watch_added": 0,
@@ -321,81 +388,16 @@
    "gone": 0,
    "errors": 0,
    "error_types": "",
-   "postings": 4114,
-   "title_match": 233
-  },
-  {
-   "source": "smartrecruiters",
-   "companies": 11877,
-   "scanned": 1474,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 1474,
-   "gone": 0,
-   "errors": 0,
-   "error_types": "",
-   "postings": 85910,
-   "title_match": 3376
-  },
-  {
-   "source": "successfactors",
-   "companies": 1514,
-   "scanned": 280,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 276,
-   "gone": 0,
-   "errors": 4,
-   "error_types": "HTTP 503×1, SSLError×2, ParseError: not well-f×1",
-   "postings": 66712,
-   "title_match": 1260
-  },
-  {
-   "source": "teamtailor",
-   "companies": 4386,
-   "scanned": 468,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 468,
-   "gone": 0,
-   "errors": 0,
-   "error_types": "",
-   "postings": 10591,
-   "title_match": 309
-  },
-  {
-   "source": "ukg",
-   "companies": 2186,
-   "scanned": 241,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 241,
-   "gone": 0,
-   "errors": 0,
-   "error_types": "",
-   "postings": 272,
-   "title_match": 272
-  },
-  {
-   "source": "workable",
-   "companies": 4756,
-   "scanned": 638,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 638,
-   "gone": 0,
-   "errors": 0,
-   "error_types": "",
-   "postings": 50927,
-   "title_match": 1213
+   "postings": 4435,
+   "title_match": 44
   },
   {
    "source": "workday (all companies, rotating)",
    "companies": 13104,
-   "scanned": 11,
-   "not_reached": 90,
+   "scanned": 15,
+   "not_reached": 79,
    "watch_added": 0,
-   "ok": 2,
+   "ok": 7,
    "gone": 0,
    "errors": 7,
    "error_types": "HTTP 429×7",
@@ -404,79 +406,16 @@
   },
   {
    "source": "workday (companies hiring QA)",
-   "companies": 1924,
-   "scanned": 9,
-   "not_reached": 474,
+   "companies": 1925,
+   "scanned": 11,
+   "not_reached": 456,
    "watch_added": 0,
-   "ok": 0,
+   "ok": 3,
    "gone": 0,
    "errors": 7,
    "error_types": "HTTP 429×7",
-   "postings": 0,
-   "title_match": 0
-  },
-  {
-   "source": "workday (still open check)",
-   "closed": 0,
-   "ok": 1
-  },
-  {
-   "source": "discovery: LinkedIn",
-   "ok": 1,
-   "title_match": 55,
-   "watch_added": {
-    "pinpoint": 1
-   }
-  },
-  {
-   "source": "platform: Indeed",
-   "ok": 1,
-   "title_match": 26,
-   "accepted": 0
-  },
-  {
-   "source": "platform: Remotive",
-   "ok": 1,
-   "title_match": 0,
-   "accepted": 0
-  },
-  {
-   "source": "platform: Himalayas",
-   "ok": 1,
-   "title_match": 4,
-   "accepted": 0
-  },
-  {
-   "source": "platform: RemoteOK",
-   "ok": 1,
-   "title_match": 0,
-   "accepted": 0
-  },
-  {
-   "source": "platform: Jobicy",
-   "ok": 1,
-   "title_match": 4,
-   "accepted": 0
-  },
-  {
-   "source": "platform: We Work Remotely",
-   "ok": 1,
-   "title_match": 1,
-   "accepted": 0
-  },
-  {
-   "source": "platform: Working Nomads",
-   "ok": 1,
-   "title_match": 5,
-   "accepted": 0
-  },
-  {
-   "source": "platform top-up",
-   "company_postings_today": 3,
-   "platform_sent_today": 7,
-   "target": 50,
-   "new_this_run": 0,
-   "ok": 1
+   "postings": 5,
+   "title_match": 5
   }
  ],
  "jobs": [
@@ -869,7 +808,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -967,39 +906,6 @@
   },
   {
    "v": 2,
-   "id": "greenhouse:cayuse:8971787002",
-   "ats": "greenhouse",
-   "src": "Greenhouse",
-   "via": "direct",
-   "board": "greenhouse/cayuse",
-   "title": "SDET",
-   "company": "Cayuse",
-   "location": "Remote (+1 more)",
-   "url": "https://job-boards.greenhouse.io/cayuse/jobs/8971787002",
-   "posted": "2026-12-03T23:08:05+00:00",
-   "date_est": false,
-   "first_seen": "2026-12-03T23:15:00+00:00",
-   "salary": "",
-   "reqs": [
-    "Experience with test automation frameworks (e.g. Playwright, Cypress, Selenium); Playwright is a must have for this role",
-    "Proficiency in one or more programming languages such as Python, Java, C#, or JavaScript",
-    "Strong understanding of QA methodologies, test processes, and best practices",
-    "Experience testing APIs using tools such as Postman, REST-assured, or similar"
-   ],
-   "kind": "ok",
-   "why": "",
-   "ai": false,
-   "degree": "alt",
-   "stale": false,
-   "notify": "sent",
-   "fit": null,
-   "by_req": false,
-   "direct_link": false,
-   "applied": false,
-   "last_seen": "2026-12-04T16:15:01+00:00"
-  },
-  {
-   "v": 2,
    "id": "greenhouse:coinbase:7964406",
    "ats": "greenhouse",
    "src": "Greenhouse",
@@ -1029,7 +935,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -1152,7 +1058,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T16:30:00+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -1284,6 +1190,277 @@
    "direct_link": false,
    "applied": false,
    "last_seen": "2026-12-03T19:00:01+00:00"
+  },
+  {
+   "v": 2,
+   "id": "join:https://join.com/companies/globalapptestingcom/17010775",
+   "ats": "join",
+   "src": "Join",
+   "via": "feashliaa",
+   "board": "join/Global App Testing",
+   "title": "App & Website Tester (Remote, South Carolina) | Test Real Apps | Flexible Hours",
+   "company": "Global App Testing",
+   "location": "Remote (United States) (+1 more)",
+   "url": "https://join.com/companies/globalapptestingcom/17010775",
+   "posted": "2026-12-03T14:41:45+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-04T17:15:01+00:00",
+   "salary": "$16 – $28 / hour",
+   "reqs": [],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "applied": false
+  },
+  {
+   "v": 2,
+   "id": "join:https://join.com/companies/globalapptestingcom/17010773",
+   "ats": "join",
+   "src": "Join",
+   "via": "feashliaa",
+   "board": "join/Global App Testing",
+   "title": "App & Website Tester (Remote, Rhode Island) | Test Real Apps | Flexible Hours",
+   "company": "Global App Testing",
+   "location": "Remote (United States) (+1 more)",
+   "url": "https://join.com/companies/globalapptestingcom/17010773",
+   "posted": "2026-12-03T14:41:33+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-04T17:15:01+00:00",
+   "salary": "$16 – $28 / hour",
+   "reqs": [],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "applied": false
+  },
+  {
+   "v": 2,
+   "id": "join:https://join.com/companies/globalapptestingcom/17010772",
+   "ats": "join",
+   "src": "Join",
+   "via": "feashliaa",
+   "board": "join/Global App Testing",
+   "title": "App & Website Tester (Remote, Oregon) | Test Real Apps | Flexible Hours",
+   "company": "Global App Testing",
+   "location": "Remote (United States) (+1 more)",
+   "url": "https://join.com/companies/globalapptestingcom/17010772",
+   "posted": "2026-12-03T14:41:21+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-04T17:15:01+00:00",
+   "salary": "$16 – $28 / hour",
+   "reqs": [],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "applied": false
+  },
+  {
+   "v": 2,
+   "id": "join:https://join.com/companies/globalapptestingcom/17010771",
+   "ats": "join",
+   "src": "Join",
+   "via": "feashliaa",
+   "board": "join/Global App Testing",
+   "title": "App & Website Tester (Remote, Oklahoma) | Test Real Apps | Flexible Hours",
+   "company": "Global App Testing",
+   "location": "Remote (United States) (+1 more)",
+   "url": "https://join.com/companies/globalapptestingcom/17010771",
+   "posted": "2026-12-03T14:41:06+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-04T17:15:01+00:00",
+   "salary": "$16 – $28 / hour",
+   "reqs": [],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "applied": false
+  },
+  {
+   "v": 2,
+   "id": "join:https://join.com/companies/globalapptestingcom/17010770",
+   "ats": "join",
+   "src": "Join",
+   "via": "feashliaa",
+   "board": "join/Global App Testing",
+   "title": "App & Website Tester (Remote, North Dakota) | Test Real Apps | Flexible Hours",
+   "company": "Global App Testing",
+   "location": "Remote (United States) (+1 more)",
+   "url": "https://join.com/companies/globalapptestingcom/17010770",
+   "posted": "2026-12-03T14:40:47+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-04T17:15:01+00:00",
+   "salary": "$16 – $28 / hour",
+   "reqs": [],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "applied": false
+  },
+  {
+   "v": 2,
+   "id": "join:https://join.com/companies/globalapptestingcom/17010769",
+   "ats": "join",
+   "src": "Join",
+   "via": "feashliaa",
+   "board": "join/Global App Testing",
+   "title": "App & Website Tester (Remote, New Mexico) | Test Real Apps | Flexible Hours",
+   "company": "Global App Testing",
+   "location": "Remote (United States) (+1 more)",
+   "url": "https://join.com/companies/globalapptestingcom/17010769",
+   "posted": "2026-12-03T14:40:31+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-04T17:15:01+00:00",
+   "salary": "$16 – $28 / hour",
+   "reqs": [],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "applied": false
+  },
+  {
+   "v": 2,
+   "id": "join:https://join.com/companies/globalapptestingcom/17010768",
+   "ats": "join",
+   "src": "Join",
+   "via": "feashliaa",
+   "board": "join/Global App Testing",
+   "title": "App & Website Tester (Remote, Maine) | Test Real Apps | Flexible Hours",
+   "company": "Global App Testing",
+   "location": "Remote (United States) (+1 more)",
+   "url": "https://join.com/companies/globalapptestingcom/17010768",
+   "posted": "2026-12-03T14:40:15+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-04T17:15:01+00:00",
+   "salary": "$16 – $28 / hour",
+   "reqs": [],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "applied": false
+  },
+  {
+   "v": 2,
+   "id": "join:https://join.com/companies/globalapptestingcom/17010767",
+   "ats": "join",
+   "src": "Join",
+   "via": "feashliaa",
+   "board": "join/Global App Testing",
+   "title": "App & Website Tester (Remote | Indiana) | Test Real Apps | Flexible Hours",
+   "company": "Global App Testing",
+   "location": "Remote (United States) (+1 more)",
+   "url": "https://join.com/companies/globalapptestingcom/17010767",
+   "posted": "2026-12-03T14:39:25+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-04T17:15:01+00:00",
+   "salary": "$16 – $28 / hour",
+   "reqs": [],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "applied": false
+  },
+  {
+   "v": 2,
+   "id": "join:https://join.com/companies/globalapptestingcom/17010765",
+   "ats": "join",
+   "src": "Join",
+   "via": "feashliaa",
+   "board": "join/Global App Testing",
+   "title": "App & Website Tester (Remote, Hawaii) | Test Real Apps | Flexible Hours",
+   "company": "Global App Testing",
+   "location": "Remote (United States) (+1 more)",
+   "url": "https://join.com/companies/globalapptestingcom/17010765",
+   "posted": "2026-12-03T14:38:16+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-04T17:15:01+00:00",
+   "salary": "$16 – $28 / hour",
+   "reqs": [],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "pending",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "tries": 1,
+   "applied": false
+  },
+  {
+   "v": 2,
+   "id": "join:https://join.com/companies/globalapptestingcom/17010620",
+   "ats": "join",
+   "src": "Join",
+   "via": "feashliaa",
+   "board": "join/Global App Testing",
+   "title": "App & Website Tester (Remote, Arkansas) | Test Real Apps | Flexible Hours",
+   "company": "Global App Testing",
+   "location": "Remote (United States) (+1 more)",
+   "url": "https://join.com/companies/globalapptestingcom/17010620",
+   "posted": "2026-12-03T14:13:51+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-04T17:15:01+00:00",
+   "salary": "$16 – $28 / hour",
+   "reqs": [],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "applied": false
   },
   {
    "v": 2,
@@ -1733,7 +1910,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -1799,7 +1976,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -1832,7 +2009,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T16:15:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -1997,7 +2174,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -2063,7 +2240,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -2258,7 +2435,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -2324,7 +2501,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -2785,7 +2962,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -2818,7 +2995,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -3403,40 +3580,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
-  },
-  {
-   "v": 2,
-   "id": "himalayas:himalayas:https://himalayas.app/companies/mercor/jobs/data-scientist-ai-evaluation-3687358470",
-   "ats": "himalayas",
-   "src": "Himalayas",
-   "via": "platform",
-   "board": "himalayas/himalayas",
-   "title": "Data Scientist - AI Evaluation",
-   "company": "Mercor",
-   "location": "United States",
-   "url": "https://himalayas.app/companies/mercor/jobs/data-scientist-ai-evaluation-3687358470?utm_source=api",
-   "posted": "2026-12-01T17:03:58+00:00",
-   "date_est": false,
-   "first_seen": "2026-12-01T18:00:00+00:00",
-   "salary": "$100 – $150",
-   "reqs": [
-    "1+ years of professional data science experience",
-    "Experience at a leading technology, research, or quantitative firm",
-    "Strong command of Python , SQL , statistical modeling , and machine learning",
-    "Exceptional written communication skills for conveying technical findings"
-   ],
-   "kind": "platform",
-   "why": "",
-   "ai": true,
-   "degree": "none",
-   "stale": false,
-   "notify": "sent",
-   "fit": null,
-   "by_req": false,
-   "direct_link": false,
-   "applied": false,
-   "last_seen": "2026-12-01T21:00:00+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -3469,7 +3613,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -3502,7 +3646,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T16:45:00+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -4339,7 +4483,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -4400,7 +4544,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-03T11:00:00+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -4598,7 +4742,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -4697,7 +4841,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -5014,7 +5158,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T16:15:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -5135,7 +5279,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -5779,7 +5923,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -6238,7 +6382,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -6723,7 +6867,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T16:45:00+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -6751,7 +6895,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -6850,7 +6994,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T16:45:00+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -6948,7 +7092,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -7062,7 +7206,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T16:45:00+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -7161,7 +7305,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T16:45:00+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -7255,7 +7399,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T16:45:00+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -7651,7 +7795,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T16:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -8454,7 +8598,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -8712,7 +8856,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -9186,7 +9330,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -9243,7 +9387,7 @@
    "notify": "sent",
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-03T11:00:00+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -9269,7 +9413,7 @@
    "notify": "sent",
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-03T11:00:00+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -9300,7 +9444,7 @@
    "notify": "sent",
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -10205,7 +10349,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -10266,7 +10410,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-04T17:00:01+00:00",
+   "last_seen": "2026-12-04T17:15:01+00:00",
    "applied": false
   },
   {
@@ -10356,7 +10500,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-04T17:00:01+00:00",
+   "last_seen": "2026-12-04T17:15:01+00:00",
    "applied": false
   },
   {
@@ -10533,7 +10677,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-04T17:00:01+00:00",
+   "last_seen": "2026-12-04T17:15:01+00:00",
    "applied": false
   },
   {
@@ -10564,7 +10708,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-04T16:45:00+00:00",
+   "last_seen": "2026-12-04T17:15:01+00:00",
    "applied": false
   },
   {
@@ -10596,7 +10740,7 @@
    "notify": "sent",
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-04T17:00:01+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
@@ -10849,7 +10993,7 @@
    "by_req": false,
    "direct_link": false,
    "applied": false,
-   "last_seen": "2026-12-03T11:00:00+00:00"
+   "last_seen": "2026-12-04T17:15:01+00:00"
   },
   {
    "v": 2,
