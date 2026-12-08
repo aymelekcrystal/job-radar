@@ -271,5 +271,23 @@ rd.present = {"lever/acme": {"lever:acme:4"}}
 for v in rd.jobs.values(): v["first_seen"] = "2026-01-01T00:00:00+00:00"
 eq("prune closed", (rd.prune(), sorted(rd.jobs)), (2, ["lever:acme:4"]))
 
+# ---- encrypted applied list ----
+import os, tempfile
+from cryptography.fernet import Fernet
+from jr import vault
+_p = pathlib.Path(tempfile.mkdtemp()) / "applied.enc"
+os.environ["APPLIED_KEY"] = Fernet.generate_key().decode()
+eq("vault empty", vault.load_applied(_p), [])
+vault.save_applied([{"id": "x", "company": "Acme"}], _p)
+eq("vault roundtrip", vault.load_applied(_p), [{"id": "x", "company": "Acme"}])
+assert b"Acme" not in _p.read_bytes()
+for _k in ("", Fernet.generate_key().decode()):          # missing or wrong key: refuse, never pretend the list is empty
+    os.environ["APPLIED_KEY"] = _k
+    try: vault.load_applied(_p); fails.append(f"vault key {_k!r} accepted")
+    except Exception: pass
+os.environ["APPLIED_KEY"] = ""
+try: vault.save_applied([], _p); fails.append("vault saved without key")
+except Exception: pass
+
 print("FAILED:\n  " + "\n  ".join(fails) if fails else "offline tests ok")
 sys.exit(1 if fails else 0)

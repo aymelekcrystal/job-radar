@@ -7,12 +7,15 @@ ARGS="${1:-}"
 WF="radar.yml"
 
 save() {
-  git add docs/jobs.json docs/desc.json docs/applied.json data 2>/dev/null
+  git add docs/jobs.json docs/desc.json data 2>/dev/null
   git diff --cached --quiet && return 0
   git commit -q -m "radar: update"
   git pull -q --rebase --autostash || { git rebase --abort 2>/dev/null; git pull -q --no-rebase -X ours || true; }
   git push -q || true
 }
+
+# before the restart trap is set, so a missing key fails this run instead of restarting it over and over
+[ -n "${APPLIED_KEY:-}" ] || { echo "::error::APPLIED_KEY secret is missing: the Applied button will not work"; exit 1; }
 
 git config user.name "job-radar"
 git config user.email "job-radar@users.noreply.github.com"
@@ -45,7 +48,6 @@ trap finish EXIT TERM        # whatever happens, save and hand over to a fresh r
 sig() { git rev-parse HEAD:scripts/loop.sh HEAD:.github/workflows/$WF HEAD:requirements.txt 2>/dev/null | tr '\n' ' '; }
 START_SIG="$(sig)"
 END=$(( $(date +%s) + 5*3600 + 15*60 ))
-[ -f docs/applied.json ] || echo "[]" > docs/applied.json
 python poll.py "$END" & POLL=$!                 # answers the Telegram "Applied" button within seconds
 (timeout 1800 python radar.py --sync-lists > /tmp/sync.log 2>&1; echo "lists sync finished ($?)") &   # new companies, daily
 while [ "$(date +%s)" -lt "$END" ]; do

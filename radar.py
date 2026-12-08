@@ -76,7 +76,6 @@ class Radar:
         rules = hashlib.md5((ROOT / "config.yaml").read_bytes() + (ROOT / "jr/filters.py").read_bytes()).hexdigest()
         if self.state.get("rules") != rules:          # rules changed: postings rejected under the old rules get a fresh look
             self.state["seen"], self.state["rules"] = {}, rules
-        self.applied = {a["id"] for a in load(ROOT / "docs/applied.json", []) if isinstance(a, dict) and a.get("id")}
         self.jobs = {j["id"]: j for j in load(JOBS, {}).get("jobs", []) if j.get("v") == 2}
         self.desc = load(DESC, {})
         self.report, self.cands, self.present = [], [], {}
@@ -621,7 +620,7 @@ class Radar:
                 self.state["status_last"] = STAMP
                 self.state["since_status"] = {"scans": 0, "companies": 0, "new": 0}
         for j in self.jobs.values():
-            j["applied"] = j["id"] in self.applied
+            j.pop("applied", None)                    # applied list is private (jr/vault.py): never published here
         jobs = sorted(self.jobs.values(), key=lambda j: j["posted"], reverse=True)
         by = Counter(j["kind"] for j in jobs)
         summary = {"run": self.state["run"], "new": st.get("accepted", 0), "closed": closed, "rejected": {k: v for k, v in st.items() if k != "accepted"},

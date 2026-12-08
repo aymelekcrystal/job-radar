@@ -10,8 +10,10 @@ from pathlib import Path
 
 import requests
 
+from jr.vault import load_applied, save_applied
+
 ROOT = Path(__file__).parent
-TG, APPLIED, JOBS = ROOT / "data/tg.json", ROOT / "docs/applied.json", ROOT / "docs/jobs.json"
+TG, JOBS = ROOT / "data/tg.json", ROOT / "docs/jobs.json"
 TOK = (os.getenv("TELEGRAM_TOKEN") or "").strip()
 CHATS = [c.strip() for c in (os.getenv("TELEGRAM_CHAT_ID") or "").replace(";", ",").split(",") if c.strip()]
 BASE = f"https://api.telegram.org/bot{TOK}"
@@ -49,7 +51,11 @@ def button(h, applied):
 def on_button(q):
     h = (q.get("data") or "")[3:]
     msg = q.get("message") or {}
-    applied = load(APPLIED, [])
+    try:
+        applied = load_applied()
+    except Exception:                                # no/wrong key or damaged file: change nothing, say so
+        call("answerCallbackQuery", callback_query_id=q["id"], text="⚠️ Applied list unavailable (key problem). Nothing changed.")
+        return
     mine = next((a for a in applied if a.get("hid") == h), None)
     if mine:
         applied.remove(mine)
@@ -65,7 +71,7 @@ def on_button(q):
                        url=next((l[7:] for l in lines if l.startswith("Apply: ")), ""))
         applied.append(rec)
         note, now_applied = "Marked as applied ✅", True
-    dump(APPLIED, applied)
+    save_applied(applied)
     call("answerCallbackQuery", callback_query_id=q["id"], text=note)
     if msg:
         call("editMessageReplyMarkup", chat_id=msg["chat"]["id"], message_id=msg["message_id"], reply_markup=button(h, now_applied))
@@ -84,7 +90,12 @@ def on_message(m, tg):
              text=f"👋 This chat's ID is <code>{cid}</code>\nTo receive Job Radar postings here, add it to the TELEGRAM_CHAT_ID setting.")
     text = (m.get("text") or "").strip().lower()
     if text.startswith("/applied"):
-        applied = sorted(load(APPLIED, []), key=lambda a: a.get("applied_at", ""), reverse=True)
+        try:
+            applied = load_applied()
+        except Exception:
+            call("sendMessage", chat_id=cid, text="⚠️ Applied list unavailable (key problem).", message_thread_id=m.get("message_thread_id") or "")
+            return
+        applied = sorted(applied, key=lambda a: a.get("applied_at", ""), reverse=True)
         week = [a for a in applied if a.get("applied_at", "") >= datetime.fromtimestamp(time.time() - 7 * 86400, timezone.utc).isoformat()]
         rows = [f"• {html.escape(a.get('title') or '?')} — {html.escape(a.get('company') or '?')} ({a.get('applied_at', '')[:10]})" for a in applied[:25]]
         call("sendMessage", chat_id=cid, parse_mode="HTML", disable_web_page_preview="true",
