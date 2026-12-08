@@ -342,7 +342,9 @@ class Radar:
                 "first_seen": STAMP, "salary": filters.tidy_salary(c["salary"]) or filters.salary_from(text), "reqs": filters.requirements(lines),
                 "kind": "platform" if platform else "ece" if ece else kind, "why": "" if platform else why, "ai": self.titles.is_ai(c["title"]),
                 "degree": deg, "stale": bool((c.get("boot") or c.get("newboard")) and (c["date_est"] or not c["posted"])),
-                "notify": "hold" if ece else "skip" if posted and age_hours(posted) > 30 * 24 else "pending",   # 31-45 days: page only, no alert "fit": 2 if ece else None, "by_req": bool(c.get("by_req")), "direct_link": bool(c.get("direct_link")), "link_ats": c.get("link_ats"),
+                # notify: 31-45 day postings are page only, no alert
+                "notify": "hold" if ece else "skip" if posted and age_hours(posted) > 30 * 24 else "pending",
+                "fit": 2 if ece else None, "by_req": bool(c.get("by_req")), "direct_link": bool(c.get("direct_link")), "link_ats": c.get("link_ats"),
                 "loc": kind, "_text": "\n".join(lines)[:7000]}
 
     def decide(self, cands, platform=False):
