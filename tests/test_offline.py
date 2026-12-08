@@ -289,5 +289,47 @@ os.environ["APPLIED_KEY"] = ""
 try: vault.save_applied([], _p); fails.append("vault saved without key")
 except Exception: pass
 
+# ---- AutoApply feed: Raleigh area, platform links, check resolver, pacer ----
+for loc, exp in [("Clayton, NC", "Raleigh area"), ("Knightdale, North Carolina", "Raleigh area"), ("Fuquay-Varina, NC", "Raleigh area"),
+                 ("USA - NC - Durham - Hamlin Rd", "Raleigh area")]:
+    eq("raleigh " + loc, F.classify([(loc, "")]), ("ok", exp))
+for loc in ("Clayton, MO", "Hillsborough, NJ", "Smithfield, RI"):
+    eq("not raleigh " + loc, F.classify([(loc, "")])[0], "drop")
+eq("remote US beats Raleigh office", F.classify([("Raleigh, NC", ""), ("Remote - US", "")]), ("ok", ""))
+eq("raleigh onsite-only title", F.classify([("Raleigh, NC", "")], title="QA Engineer (On-site only)")[0], "ok")
+assert T.qa("QA Engineer (On-site only)")
+eq("onsite-only elsewhere", F.classify([("Austin, TX", "")], title="QA Engineer (On-site only)")[0], "drop")
+for u, exp in [("https://acme.wd1.myworkdayjobs.com/en-US/Ext/job/US-Remote/QA_R1", "workday"),
+               ("https://jobs.ashbyhq.com/acme/6ee373f1-0118-440e-9c63-05b4fe433d89?utm_source=x", "ashby"),
+               ("https://job-boards.greenhouse.io/acme/jobs/1", "greenhouse"), ("https://acme.applytojob.com/apply/x", "jazzhr"),
+               ("https://x.fa.ocs.oraclecloud.com:443/hcmUI/CandidateExperience/en/job/37194", "oracle"),
+               ("https://ht-jobs.net/da25m1u?s=in", None), ("https://careers.example.com/jobs/1", None), ("", None)]:
+    eq("ats_of " + u, wide.ats_of(u), exp)
+from jr import resolve
+_d = "We are hiring. This is a fully remote role open to candidates anywhere in the United States. Apply now."
+eq("resolve yes", resolve.verify({"us_remote": "yes", "quote": "open to candidates anywhere in the United States"}, _d), "yes")
+eq("resolve made-up quote", resolve.verify({"us_remote": "yes", "quote": "remote for US residents only"}, _d), "unclear")
+eq("resolve short quote", resolve.verify({"us_remote": "yes", "quote": "remote"}, _d), "unclear")
+eq("resolve bad value", resolve.verify({"us_remote": "maybe", "quote": "fully remote role open to candidates"}, _d), "unclear")
+eq("resolve not dict", resolve.verify(None, _d), "unclear")
+_jobs = {"a": {"id": "a", "kind": "check", "why": resolve.REASONS[0], "posted": "2026-12-01", "title": "QA", "location": "Remote"}}
+_st, _rep = {"resolved": {"a": "yes"}}, []
+os.environ["GROQ_API_KEY"] = "k"
+resolve.resolve(_jobs, {"a": _d}, _st, {"check_resolver": {"per_run": 0}}, _rep)
+eq("resolve applies cached yes", (_jobs["a"]["kind"], _jobs["a"]["loc"]), ("ok", "ok"))
+os.environ["GROQ_API_KEY"] = ""
+from jr.common import Pacer
+_pc = Pacer()
+eq("pacer key", _pc.key("https://acme.wd1.myworkdayjobs.com/x"), "myworkdayjobs.com")
+_pc.throttled("https://boards-api.greenhouse.io/v1/x"); _pc.throttled("https://boards-api.greenhouse.io/v1/y")
+eq("pacer doubles", _pc.gap_of("https://boards-api.greenhouse.io/"), 0.5)
+for _ in range(20): _pc.ok("https://boards-api.greenhouse.io/")
+eq("pacer recovers", _pc.gap_of("https://boards-api.greenhouse.io/"), 0.0)
+
+_page = '<html><nav>Menu Home Jobs</nav><div class="job-description"><p>' + "We test software every day. " * 20 + '</p><div><ul><li>Playwright</li></ul></div></div><footer>x</footer></html>'
+_bt = sources.box_text(_page)
+assert "Playwright" in _bt and "Menu" not in _bt and "footer" not in _bt, _bt[:80]
+eq("box_text short", sources.box_text('<div class="description">tiny</div>'), "")
+
 print("FAILED:\n  " + "\n  ".join(fails) if fails else "offline tests ok")
 sys.exit(1 if fails else 0)

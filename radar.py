@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from jr import filters, lists, notify, platforms, sources, wide
+from jr import filters, lists, notify, platforms, resolve, sources, wide
 from jr.common import ET, NOW, NotFound, age_hours, iso, to_lines
 
 ROOT = Path(__file__).parent
@@ -119,7 +119,9 @@ class Radar:
                 a, b, status, cs, ids, n = f.result()
                 if "429" in status:
                     st["throttled"] += 1
-                    if st["throttled"] >= 8:           # the system asks us to slow down: stop for this round
+                    # the pacer already slows this system down after each 429; stop only when it keeps refusing
+                    # more often than it answers, so one busy minute no longer leaves ~1,000 companies unread
+                    if st["throttled"] >= 25 and st["throttled"] > st["ok"]:
                         break
                 key = f"{a}/{b}"
                 if status == "ok":
@@ -150,7 +152,7 @@ class Radar:
         errs = ", ".join(f"{k[2:]}×{v}" for k, v in st.items() if k.startswith("e:"))
         added = self.promote({ats: hits}) if hits else {}      # companies seen hiring for these roles are read more often
         self.report.append({"source": label or ats, "companies": total or len(boards), "scanned": len(boards) - left, "not_reached": left, "watch_added": added.get(ats, 0), "ok": st["ok"], "gone": st["gone"],
-                            "errors": st["err"], "error_types": errs, "postings": st["jobs"], "title_match": st["match"]})
+                            "errors": st["err"], "throttled": st["throttled"], "error_types": errs, "postings": st["jobs"], "title_match": st["match"]})
 
     def fast(self):
         """All career systems at once (each system keeps its own polite limit). Workday's two passes stay in one task."""
@@ -296,11 +298,11 @@ class Radar:
         if kind == "drop" and not c.get("multi"):
             return "location"
         if c.get("detail") and not c["desc"]:
-            c["_detailed"] = True
             try:
                 c["detail"](c)
             except Exception:
-                pass
+                return "detail error"                 # e.g. 429: not remembered, so the posting is read again next time
+            c["_detailed"] = True
             if c.get("closed"):
                 return "closed"
         elif c.get("refine") and kind != "drop":           # dataset text is flattened: try the real posting page
@@ -340,7 +342,8 @@ class Radar:
                 "first_seen": STAMP, "salary": filters.tidy_salary(c["salary"]) or filters.salary_from(text), "reqs": filters.requirements(lines),
                 "kind": "platform" if platform else "ece" if ece else kind, "why": "" if platform else why, "ai": self.titles.is_ai(c["title"]),
                 "degree": deg, "stale": bool((c.get("boot") or c.get("newboard")) and (c["date_est"] or not c["posted"])),
-                "notify": "hold" if ece else "pending", "fit": 2 if ece else None, "by_req": bool(c.get("by_req")), "direct_link": bool(c.get("direct_link")), "_text": "\n".join(lines)[:7000]}
+                "notify": "hold" if ece else "skip" if posted and age_hours(posted) > 30 * 24 else "pending",   # 31-45 days: page only, no alert "fit": 2 if ece else None, "by_req": bool(c.get("by_req")), "direct_link": bool(c.get("direct_link")), "link_ats": c.get("link_ats"),
+                "loc": kind, "_text": "\n".join(lines)[:7000]}
 
     def decide(self, cands, platform=False):
         keys = {(norm(j["title"]), norm(j["company"])): j["id"] for j in self.jobs.values()}
@@ -359,7 +362,7 @@ class Radar:
             for c, res in zip(todo, ex.map(lambda c: self.judge(c, platform), todo)):
                 if isinstance(res, str):
                     stats[res] += 1
-                    if c.get("_detailed") or res == "degree" or c.get("by_req"):
+                    if res != "detail error" and (c.get("_detailed") or res == "degree" or c.get("by_req")):
                         self.state["seen"][c["id"]] = STAMP[:10]
                     continue
                 k, u = (norm(res["title"]), norm(res["company"])), res["url"].split("?")[0].rstrip("/").lower()
@@ -591,6 +594,8 @@ class Radar:
             self.workday()
         st = self.decide(self.cands)
         closed = self.prune()
+        if not dry:
+            resolve.resolve(self.jobs, self.desc, self.state, self.cfg, self.report)
         last = self.state.get("topup_last")
         since = (NOW - datetime.fromisoformat(last)).total_seconds() / 60 if last else 1e9
         if want("topup", since >= self.cfg.get("platform_every_minutes", 60) - 2 and not notify.quiet(self.now_et, self.cfg)):
