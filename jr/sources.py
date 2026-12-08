@@ -180,8 +180,34 @@ def smartrecruiters(board):
 
 
 # ---------- generic: description from the posting page's JobPosting markup ----------
+_DESC_BOX = re.compile(r'(?is)<(div|section|article)[^>]+(?:class|id)=["\'][^"\']*(?:job[-_ ]?description|description|job[-_ ]?details|posting[-_ ]?(?:body|content)|job[-_ ]?content)[^"\']*["\'][^>]*>')
+
+
+def box_text(page):
+    """Fallback when a page has no usable JSON-LD: the HTML of the largest description-like box, or ''."""
+    best = ""
+    for m in _DESC_BOX.finditer(page or ""):
+        tag, start, depth, i = m.group(1).lower(), m.end(), 1, m.end()
+        for t in re.finditer(rf"(?i)<(/?){tag}\b[^>]*>", page[start:]):
+            depth += -1 if t.group(1) else 1
+            if depth == 0:
+                i = start + t.start()
+                break
+        else:
+            i = min(len(page), start + 40000)
+        chunk = page[start:i]
+        if len(re.sub(r"<[^>]+>|\s+", "", chunk)) > len(re.sub(r"<[^>]+>|\s+", "", best)):
+            best = chunk
+    return best if len(re.sub(r"<[^>]+>|\s+", "", best)) >= 300 else ""
+
+
 def page_detail(c):
-    jp = ld_jobposting(http(c["url"], retries=1).text)
+    page = http(c["url"], retries=1).text
+    jp = ld_jobposting(page)
+    if not jp or len(jp.get("description") or "") <= 300:
+        box = box_text(page)
+        if box and len(box) > len(c["desc"] or ""):
+            c["desc"] = box
     if not jp:
         return
     org = jp.get("hiringOrganization")

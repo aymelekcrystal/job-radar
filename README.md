@@ -19,7 +19,11 @@ Target: remote (US) and Raleigh-area QA / SDET / test automation / AI testing ro
 The "Ece" tab holds postings whose work is software testing under another title (validation, release, UAT, AI evaluation; `ece_include` in config.yaml). On top of the usual location, degree and age rules their requirements must be about testing, must not ask for years in another profession and must not be a development job (`filters.ece_fit`). They go to Telegram only if the group has a topic named "Ece".
 
 Rules: US remote must be stated (unclear ones go to the "Check" tab), postings that require a degree with no
-"or equivalent experience" are dropped, postings older than 30 days are dropped, closed postings are removed.
+"or equivalent experience" are dropped, postings older than 45 days are dropped, closed postings are removed.
+Raleigh-area postings are kept whether remote, hybrid or onsite (`filters.RALEIGH`).
+Check tab: with the secret `GROQ_API_KEY`, a free model reads "remote, country not stated" postings; a posting moves to the
+main list only when the model quotes a sentence that really is in the description (`jr/resolve.py`).
+Platform postings get `direct_link`/`link_ats` only when the link leads to the employer's own career system (`wide.ats_of`).
 
 ## Files
 

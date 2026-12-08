@@ -79,6 +79,37 @@ def board_of(ats, url):
     return b if ats in ("smartrecruiters", "jobvite") else b.lower()
 
 
+# Career systems with no direct reader here that still host the company's own application form.
+_OTHER_ATS = {
+    "oracle": re.compile(r"oraclecloud\.com(?::\d+)?/hcmUI/CandidateExperience/"),
+    "manatal": re.compile(r"careers-page\.com/|manatal\.com/"),
+    "join": re.compile(r"join\.com/companies/"),
+    "zoho_recruit": re.compile(r"\.zohorecruit\.(?:com|eu|in)/"),
+    "catsone": re.compile(r"\.catsone\.com/"),
+    "adp": re.compile(r"(?:recruiting|workforcenow|myjobs)\.adp\.com/"),
+    "successfactors": re.compile(r"successfactors\.(?:com|eu)/|jobs\.sap\.com/|career\d*\.successfactors"),
+    "taleo": re.compile(r"\.taleo\.net/"),
+    "darwinbox": re.compile(r"\.darwinbox\.(?:com|in)/"),
+    "clearcompany": re.compile(r"apply\.clearcompany\.com/"),
+    "careerplug": re.compile(r"\.careerplug\.com/"),
+    "applicantpro": re.compile(r"\.applicantpro\.com/"),
+    "hirebridge": re.compile(r"hirebridge\.com/"),
+    "isolved": re.compile(r"\.isolvedhire\.com/"),
+}
+
+
+def ats_of(url):
+    """Which applicant tracking system hosts this posting link, or None (job boards, staffing sites, short links).
+    Used for job platform postings: AutoApply only takes ones that lead to the employer's own system."""
+    url = url or ""
+    for ats in WATCHED:
+        if board_of(ats, url):
+            return ats
+    if _URL["jibe"].search(url) and "jibe" in url:
+        return "jibe"
+    return next((ats for ats, rx in _OTHER_ATS.items() if rx.search(url)), None)
+
+
 def host_company(name):
     n = (name or "").strip()
     if n and n == n.lower() and " " not in n and "." not in n:

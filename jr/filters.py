@@ -15,7 +15,11 @@ _REM_ST = re.compile(r"(?:[Rr]emote|REMOTE|[Vv]irtual)\s*(?:,|-|–|/|\(|\s)\s*(
 _ST_US = re.compile(r"\b(?:" + ST2 + r")\s*,\s*(?:US|USA)\b")
 _3PART = re.compile(r",\s*[A-Z]{2},\s*([A-Z]{2})(?:,|\s|$)")
 FOREIGN_CODE = re.compile(r"\b(MX|SG|GB|BR|PH|TR|JP|KR|CN|AU|NZ|IE|NL|PL|ES|FR|IT|SE|CH|AT|BE|PT|RO|UA|ZA|AE|TH|VN|MY|HK|TW|THB|EUR)\b")
-RALEIGH = re.compile(r"\b(raleigh|durham|cary|morrisville|chapel hill|research triangle|rtp|apex|wake forest|holly springs|garner)\b", re.I)
+# Raleigh area = the Triangle and the towns around it; any commute is fine (onsite and hybrid included).
+# Town names that also exist in other states count only when NC is named next to them.
+RALEIGH = re.compile(r"\b(raleigh|durham|cary|morrisville|chapel hill|carrboro|research triangle|rtp|apex|wake forest|holly springs|garner|"
+                     r"fuquay[- ]varina|knightdale|rolesville|mebane|wake county|"
+                     r"(clayton|smithfield|hillsborough|wendell|youngsville|zebulon|pittsboro)\W{1,3}(nc|north carolina))\b", re.I)
 NOT_RALEIGH = re.compile(r"\b(county durham|durham,? (uk|england|on|ontario|nh)|darlington)\b", re.I)
 REMOTE = re.compile(r"\b(remote|work from home|wfh|telecommut\w*|virtual|home[- ]based|anywhere|distributed)\b", re.I)
 NOT_REMOTE = re.compile(r"\b(no remote|not (a )?remote|non[- ]remote|on[- ]?site only|100% on[- ]?site|remote (not|is not) (available|an option))\b", re.I)
@@ -87,10 +91,10 @@ def classify(locs, remote_flag=None, title="", desc_text=""):
     if denied:
         remote_flag = False
     res = [_one(t, c, remote_flag, title) for t, c in locs]
+    if "ok" in res:
+        return "ok", ""                                   # remote US wins over an office in the Raleigh area
     if "raleigh" in res:
         return "ok", "Raleigh area"
-    if "ok" in res:
-        return "ok", ""
     if "check" in res:
         if desc_text and not denied and US_DESC.search(desc_text[:8000]):
             return "ok", ""                               # location only says "Remote", the description names the US

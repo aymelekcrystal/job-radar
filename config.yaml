@@ -56,7 +56,7 @@ exclude:
   - '\b(nurse|nursing|physician|penetration|cybersecurity|security|spacecraft|avionics|flight|missile|aerospace|radiac)\b'
   - '\b(game|games|localization|localisation) (tester|qa)\b'
   - '\b(air|water) quality\b'
-  - '\b(on[- ]?site only|100% on[- ]?site)\b'
+  # "on-site only" titles are not rejected here: Raleigh-area onsite jobs are wanted; elsewhere filters.NOT_REMOTE drops them
   - '\b(drug|sterili[sz]ation|chemical|ballistic|armor|acoustic|durability|nuclear|fixed wire|pat test|m/w/d|m/f/d)\b'
   - '\b(sales|repair|estimating|reconstruction|casino|analytics & evaluation)\b'
   - '\b(plc|scada|robotics|industrial|controls?|building automation|marketing automation|penetration tester|pen tester)\b'
@@ -77,8 +77,11 @@ ai_terms: ['\bai\b', '\bllm', '\bml\b', 'machine learning', 'genai', 'generative
 # Recruiters / reposting boards that live on company career systems but are not the employer.
 skip_companies: [jobgether, crossover, turing, braintrust, toptal, lensa, dice, actalent, teksystems]
 
+# ---- Check tab: a free model (Groq, secret GROQ_API_KEY) reads unsure remote postings; code verifies its quote ----
+check_resolver: {enabled: true, model: "openai/gpt-oss-20b", per_run: 15}
+
 # ---- how old ----
-max_age_days: 30          # postings older than this are dropped
+max_age_days: 45          # postings older than this are dropped (31-45 day postings are used last by AutoApply)
 main_window_hours: 72     # the main tab shows this window; older ones go to the second tab
 
 # ---- how often (the workflow itself fires every 15 minutes; all times are US Eastern) ----

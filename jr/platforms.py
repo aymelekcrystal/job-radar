@@ -3,6 +3,7 @@ import re
 
 from .common import http, iso, money
 from .sources import cand
+from .wide import ats_of
 
 ORDER = ["linkedin", "indeed", "remotive", "himalayas", "remoteok", "jobicy", "wwr", "workingnomads"]
 
@@ -32,7 +33,8 @@ def jobspy_site(site, cfg):
             c = cand(site, site, _val(r, "id") or _val(r, "job_url"), str(_val(r, "title")), str(_val(r, "company")),
                      [(loc, "")], direct or str(_val(r, "job_url")), str(_val(r, "date_posted")), remote=True, salary=sal,
                      desc=str(_val(r, "description")), date_est=True)
-            c["direct_link"] = bool(direct)
+            c["link_ats"] = ats_of(direct) if direct else None
+            c["direct_link"] = bool(c["link_ats"])      # only a link to the employer's own career system counts
             out.append(c)
     if not out and errs:
         raise RuntimeError("; ".join(errs))

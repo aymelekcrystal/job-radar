@@ -1,6 +1,7 @@
 """Shared helpers: HTTP, dates, money, HTML -> text lines."""
 import html, json, re, threading, time
 from datetime import datetime, timezone, timedelta
+from urllib.parse import urlparse
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
@@ -26,10 +27,71 @@ class NotFound(Exception):
     pass
 
 
+class Pacer:
+    """Spreads requests per career system so it does not answer 429 (Too Many Requests).
+    No delay while a system answers normally. Each 429 doubles the gap between two requests to that system
+    (up to MAX_GAP) and honours Retry-After; every normal answer shrinks the gap again."""
+    MIN_GAP, MAX_GAP = 0.25, 8.0
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.gap, self.next_at = {}, {}
+
+    @staticmethod
+    def key(url):
+        host = urlparse(url).netloc.lower().split(":")[0]
+        parts = host.split(".")
+        return ".".join(parts[-2:]) if len(parts) >= 2 else host   # acme.wd1.myworkdayjobs.com -> myworkdayjobs.com
+
+    def wait(self, url):
+        k = self.key(url)
+        with self.lock:
+            gap = self.gap.get(k, 0.0)
+            if not gap:
+                return
+            now = time.time()
+            at = max(now, self.next_at.get(k, 0.0))
+            self.next_at[k] = at + gap
+        if at > now:
+            time.sleep(at - now)
+
+    def throttled(self, url, retry_after=None):
+        k = self.key(url)
+        with self.lock:
+            self.gap[k] = min(self.MAX_GAP, max(self.MIN_GAP, self.gap.get(k, 0.0) * 2))
+            if retry_after:
+                self.next_at[k] = max(self.next_at.get(k, 0.0), time.time() + min(retry_after, 60))
+
+    def ok(self, url):
+        k = self.key(url)
+        with self.lock:
+            g = self.gap.get(k)
+            if g:
+                g *= 0.9
+                if g < self.MIN_GAP:
+                    self.gap.pop(k, None)
+                else:
+                    self.gap[k] = g
+
+    def gap_of(self, url):
+        return self.gap.get(self.key(url), 0.0)
+
+
+PACER = Pacer()
+
+
+def _retry_after(r):
+    try:
+        return float(r.headers.get("Retry-After", ""))
+    except (TypeError, ValueError):
+        return None
+
+
 def http(url, method="GET", retries=2, timeout=30, **kw):
     """GET/POST with small backoff. Raises NotFound on 404/410, RuntimeError on other failures."""
     last = None
     for attempt in range(retries + 1):
+        PACER.wait(url)
         try:
             r = session().request(method, url, timeout=(10, timeout), stream=True, **kw)
             body, start = [], time.time()
@@ -45,12 +107,18 @@ def http(url, method="GET", retries=2, timeout=30, **kw):
             continue
         if r.status_code in (404, 410):
             raise NotFound(url)
-        if r.status_code in (429, 500, 502, 503, 504):
+        if r.status_code == 429:
+            last = "HTTP 429"
+            PACER.throttled(url, _retry_after(r))
+            time.sleep(min(_retry_after(r) or 3 * (attempt + 1), 30))
+            continue
+        if r.status_code in (500, 502, 503, 504):
             last = f"HTTP {r.status_code}"
             time.sleep(3 * (attempt + 1))
             continue
         if r.status_code >= 400:
             raise RuntimeError(f"HTTP {r.status_code}")
+        PACER.ok(url)
         return r
     raise RuntimeError(last or "failed")
 
