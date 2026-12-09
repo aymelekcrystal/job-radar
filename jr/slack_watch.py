@@ -18,6 +18,9 @@ class Watch:
         self.bot = None
         self.repo = None
         self.next = 0.0
+        self.seen = []          # recent signatures: a value seen before is not a new action
+        self.parts = {}
+        self.last_dispatch = 0.0
 
     def _s(self, method, **params):
         r = requests.get(SLACK + method, params=params, headers={"Authorization": f"Bearer {self.slack}"}, timeout=20).json()
@@ -41,6 +44,12 @@ class Watch:
                 reacts = sorted(f"{r['name']}:{','.join(sorted(h))}" for r in m.get("reactions", []) if (h := [u for u in r.get("users", []) if u != self.bot]))
                 people = sorted(u for u in m.get("reply_users", []) if u != self.bot)
                 parts.append([c["id"], m["ts"], reacts, people, m.get("latest_reply", "") if people else ""])
+        now = {f"{p[0]}/{p[1]}": json.dumps(p[2:]) for p in parts}
+        if self.parts:
+            diff = sorted(k for k in set(now) | set(self.parts) if now.get(k) != self.parts.get(k))
+            if diff:
+                print(f"slack watch: changed {len(diff)}: " + "; ".join(f"{k} {self.parts.get(k)} -> {now.get(k)}" for k in diff[:3])[:400], flush=True)
+        self.parts = now
         return hashlib.sha256(json.dumps(sorted(parts)).encode()).hexdigest()
 
     def _repo(self):
@@ -66,11 +75,18 @@ class Watch:
         self.next = time.time() + every
         try:
             sig = self.signature()
-            changed = self.sig is not None and sig != self.sig
+            if self.sig is None or sig == self.sig or sig in self.seen:
+                self.sig = sig                             # first look, nothing new, or a state seen before
+                self.seen = (self.seen + [sig])[-20:]
+                return False
+            if time.time() - self.last_dispatch < 300:
+                return False                               # at most one start per 5 minutes; retried next tick
+            self.dispatch()
+            self.last_dispatch = time.time()
             self.sig = sig
-            if changed:
-                self.dispatch()
-                print("slack watch: change seen, helper started", flush=True)
+            self.seen = (self.seen + [sig])[-20:]
+            print("slack watch: change seen, helper started", flush=True)
+            changed = True
             return changed
         except Exception as e:
             print(f"slack watch: {str(e)[:120]}", flush=True)
