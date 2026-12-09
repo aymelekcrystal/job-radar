@@ -1,8 +1,9 @@
 """Optional watcher for a private helper: when a person reacts or replies to the helper bot's messages in Slack,
-start the helper's quick workflow so the change is acted on within minutes. Reads only; keeps no data on disk.
+start the helper's quick workflow so the change is acted on within minutes. Also starts the helper's twice-daily
+run when GitHub skipped its schedule. Reads only; keeps no data on disk.
 Env (all optional; without them nothing runs): SLACK_BOT_TOKEN, SYNC_DISPATCH_TOKEN (a fine-grained GitHub token
 that can only start workflows of the helper's private repository)."""
-import hashlib, json, os, time
+import calendar, hashlib, json, os, time
 
 import requests
 
@@ -21,6 +22,7 @@ class Watch:
         self.seen = []          # recent signatures: a value seen before is not a new action
         self.parts = {}
         self.last_dispatch = 0.0
+        self.slot_done = None   # backup start of the helper's twice-daily run (GitHub's own schedule can be skipped)
 
     def _s(self, method, **params):
         r = requests.get(SLACK + method, params=params, headers={"Authorization": f"Bearer {self.slack}"}, timeout=20).json()
@@ -61,13 +63,34 @@ class Watch:
             raise RuntimeError(f"dispatch token should see exactly one private repo, sees {len(names)}")
         return names[0]
 
-    def dispatch(self, inputs=None):
+    def dispatch(self, inputs=None, workflow="quick.yml"):
         self.repo = self.repo or self._repo()
         body = {"ref": "main", **({"inputs": inputs} if inputs else {})}
-        r = requests.post(f"https://api.github.com/repos/{self.repo}/actions/workflows/quick.yml/dispatches", json=body,
+        r = requests.post(f"https://api.github.com/repos/{self.repo}/actions/workflows/{workflow}/dispatches", json=body,
                           headers={"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}, timeout=20)
         if r.status_code != 204:
             raise RuntimeError(f"dispatch failed: HTTP {r.status_code}")
+
+    def backup_run(self, t=None, slots=((8, 17), (20, 17))):
+        """GitHub runs scheduled workflows late or not at all at busy times: 40 minutes after each of the helper's
+        run times (UTC), if no run of it has started since, start one."""
+        t = t or time.time()
+        now = time.gmtime(t)
+        day = t - (now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec)
+        due = [day + h * 3600 + m * 60 for h, m in slots]
+        due = [d for d in due + [d - 86400 for d in due] if 40 * 60 <= t - d <= 4 * 3600]
+        if not due or self.slot_done == due[0]:
+            return
+        self.repo = self.repo or self._repo()
+        r = requests.get(f"https://api.github.com/repos/{self.repo}/actions/workflows/run.yml/runs", params={"per_page": 5},
+                         headers={"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}, timeout=20)
+        if r.status_code != 200:
+            raise RuntimeError(f"run list failed: HTTP {r.status_code}")
+        started = [calendar.timegm(time.strptime(x["created_at"], "%Y-%m-%dT%H:%M:%SZ")) for x in r.json().get("workflow_runs", [])]
+        if not any(s >= due[0] - 600 for s in started):
+            self.dispatch(workflow="run.yml")
+            print("slack watch: helper run started (backup for a skipped schedule)", flush=True)
+        self.slot_done = due[0]
 
     def tick(self, every=120):
         """Call often; checks Slack at most every `every` seconds. Never raises."""
@@ -75,6 +98,7 @@ class Watch:
             return False
         self.next = time.time() + every
         try:
+            self.backup_run()
             sig = self.signature()
             if self.sig is None or sig == self.sig or sig in self.seen:
                 self.sig = sig                             # first look, nothing new, or a state seen before
