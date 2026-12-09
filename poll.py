@@ -11,6 +11,7 @@ from pathlib import Path
 import requests
 
 from jr.vault import load_applied, save_applied, sync_copy
+from jr.slack_watch import Watch
 
 ROOT = Path(__file__).parent
 TG, JOBS = ROOT / "data/tg.json", ROOT / "docs/jobs.json"
@@ -114,8 +115,10 @@ def main():
         print(f"applied sync copy failed: {str(e)[:120]}")
     tg = load(TG, {})
     allowed = json.dumps(["message", "callback_query", "channel_post"])
+    watch = Watch()                                  # optional: Slack clicks -> private helper (jr/slack_watch.py)
     while time.time() < until - 10:
-        wait = int(min(50, until - time.time() - 10))
+        watch.tick()
+        wait = int(min(50 if not watch.on else 25, until - time.time() - 10))
         try:
             r = requests.get(f"{BASE}/getUpdates", timeout=wait + 20,
                              params={"offset": tg.get("offset", 0), "timeout": wait, "allowed_updates": allowed}).json()
