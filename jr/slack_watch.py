@@ -103,6 +103,7 @@ def start_buttons(watch):
 
     app = (os.getenv("SLACK_APP_TOKEN") or "").strip()
     if not (app and watch.gh):
+        print(f"slack buttons: off (app token {'set' if app else 'missing'}, dispatch {'ready' if watch.gh else 'missing'})", flush=True)
         return None
 
     def handle(ws, raw):
@@ -133,6 +134,7 @@ def start_buttons(watch):
                     print(f"slack buttons: {r.get('error')}", flush=True)
                     time.sleep(300)
                     continue
+                print("slack buttons: connected", flush=True)
                 websocket.WebSocketApp(r["url"], on_message=handle).run_forever(ping_interval=30, ping_timeout=10)
             except Exception as e:
                 print(f"slack buttons: {str(e)[:120]}", flush=True)
