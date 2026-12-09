@@ -10,7 +10,7 @@ from pathlib import Path
 
 import requests
 
-from jr.vault import load_applied, save_applied
+from jr.vault import load_applied, save_applied, sync_copy
 
 ROOT = Path(__file__).parent
 TG, JOBS = ROOT / "data/tg.json", ROOT / "docs/jobs.json"
@@ -108,6 +108,10 @@ def main():
     if not TOK:
         time.sleep(max(0, until - time.time()))
         return
+    try:
+        sync_copy()                                  # first run after SYNC_KEY is added creates the copy
+    except Exception as e:
+        print(f"applied sync copy failed: {str(e)[:120]}")
     tg = load(TG, {})
     allowed = json.dumps(["message", "callback_query", "channel_post"])
     while time.time() < until - 10:
