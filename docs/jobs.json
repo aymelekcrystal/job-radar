@@ -1,81 +1,82 @@
 {
- "updated": "2026-12-09T17:45:00+00:00",
+ "updated": "2026-12-09T18:15:00+00:00",
  "summary": {
-  "run": 2094,
-  "new": 0,
-  "closed": 0,
+  "run": 2095,
+  "new": 22,
+  "closed": 5,
   "rejected": {
-   "location": 1777,
-   "old": 4146,
-   "not software": 19,
-   "not a fit": 3,
-   "recruiter": 71,
-   "duplicate": 6
+   "location": 17453,
+   "old": 12197,
+   "not software": 191,
+   "degree": 61,
+   "duplicate": 70,
+   "not a fit": 41,
+   "recruiter": 370
   },
   "listed": {
+   "ok": 223,
    "platform": 36,
-   "ok": 210,
-   "check": 111,
+   "check": 115,
    "ece": 27
   },
-  "telegram": "sent 0 of 0"
+  "telegram": "sent 11 of 12 (last error: ConnectionError)"
  },
  "report": [
   {
    "source": "adp",
    "companies": 2189,
-   "scanned": 287,
+   "scanned": 269,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 281,
+   "ok": 263,
    "gone": 0,
    "errors": 6,
-   "throttled": 6,
-   "error_types": "HTTP 429×6",
-   "postings": 2569,
-   "title_match": 14
+   "throttled": 5,
+   "error_types": "HTTP 500×1, HTTP 429×5",
+   "postings": 2574,
+   "title_match": 16
   },
   {
    "source": "ashby",
    "companies": 5552,
-   "scanned": 858,
+   "scanned": 902,
    "not_reached": 0,
-   "watch_added": 1,
-   "ok": 858,
+   "watch_added": 0,
+   "ok": 902,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 26937,
-   "title_match": 975
+   "postings": 26034,
+   "title_match": 969
   },
   {
    "source": "bamboohr",
    "companies": 18738,
-   "scanned": 722,
+   "scanned": 699,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 721,
-   "gone": 0,
-   "errors": 1,
-   "throttled": 0,
-   "error_types": "TooManyRedirects×1",
-   "postings": 3359,
-   "title_match": 18
-  },
-  {
-   "source": "breezy",
-   "companies": 3532,
-   "scanned": 228,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 228,
+   "ok": 699,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 2279,
-   "title_match": 9
+   "postings": 2470,
+   "title_match": 13
+  },
+  {
+   "source": "breezy",
+   "companies": 3532,
+   "scanned": 186,
+   "not_reached": 0,
+   "watch_added": 1,
+   "ok": 186,
+   "gone": 0,
+   "errors": 0,
+   "throttled": 0,
+   "error_types": "",
+   "postings": 2085,
+   "title_match": 11
   },
   {
    "source": "company lists sync",
@@ -130,276 +131,374 @@
   {
    "source": "dayforce",
    "companies": 1748,
-   "scanned": 197,
+   "scanned": 222,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 197,
+   "ok": 222,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 6364,
-   "title_match": 14
+   "postings": 14380,
+   "title_match": 55
   },
   {
    "source": "gem",
    "companies": 737,
-   "scanned": 90,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 90,
-   "gone": 0,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 474,
-   "title_match": 20
-  },
-  {
-   "source": "greenhouse",
-   "companies": 11616,
-   "scanned": 2044,
-   "not_reached": 38,
-   "watch_added": 1,
-   "ok": 2043,
-   "gone": 1,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 106257,
-   "title_match": 3344
-  },
-  {
-   "source": "icims",
-   "companies": 11824,
-   "scanned": 104,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 104,
-   "gone": 0,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 11,
-   "title_match": 11
-  },
-  {
-   "source": "jazzhr",
-   "companies": 7992,
-   "scanned": 647,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 647,
-   "gone": 0,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 8761,
-   "title_match": 58
-  },
-  {
-   "source": "jibe",
-   "companies": 283,
-   "scanned": 79,
+   "scanned": 78,
    "not_reached": 0,
    "watch_added": 0,
    "ok": 78,
    "gone": 0,
-   "errors": 1,
+   "errors": 0,
    "throttled": 0,
-   "error_types": "JSONDecodeError: Expec×1",
-   "postings": 126,
-   "title_match": 126
+   "error_types": "",
+   "postings": 518,
+   "title_match": 4
+  },
+  {
+   "source": "greenhouse",
+   "companies": 11616,
+   "scanned": 2063,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 2061,
+   "gone": 2,
+   "errors": 0,
+   "throttled": 0,
+   "error_types": "",
+   "postings": 113436,
+   "title_match": 3399
+  },
+  {
+   "source": "icims",
+   "companies": 11824,
+   "scanned": 85,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 85,
+   "gone": 0,
+   "errors": 0,
+   "throttled": 0,
+   "error_types": "",
+   "postings": 39,
+   "title_match": 39
+  },
+  {
+   "source": "jazzhr",
+   "companies": 7992,
+   "scanned": 682,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 682,
+   "gone": 0,
+   "errors": 0,
+   "throttled": 0,
+   "error_types": "",
+   "postings": 15269,
+   "title_match": 120
+  },
+  {
+   "source": "jibe",
+   "companies": 283,
+   "scanned": 71,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 71,
+   "gone": 0,
+   "errors": 0,
+   "throttled": 0,
+   "error_types": "",
+   "postings": 45,
+   "title_match": 45
   },
   {
    "source": "jobvite",
    "companies": 579,
-   "scanned": 162,
+   "scanned": 142,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 162,
+   "ok": 140,
    "gone": 0,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 2892,
-   "title_match": 25
+   "errors": 2,
+   "throttled": 2,
+   "error_types": "HTTP 429×2",
+   "postings": 2703,
+   "title_match": 43
   },
   {
    "source": "lever",
    "companies": 4974,
-   "scanned": 603,
+   "scanned": 615,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 603,
+   "ok": 615,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 36272,
-   "title_match": 917
+   "postings": 33161,
+   "title_match": 916
+  },
+  {
+   "source": "open dataset A (60+ career systems)",
+   "companies": 193641,
+   "postings": 9051839,
+   "title_match": 45484,
+   "by_system": {
+    "workday": 7887,
+    "smartrecruiters": 5362,
+    "successfactors": 4898,
+    "greenhouse": 3453,
+    "manatal": 2574,
+    "phenom": 1982,
+    "oracle": 1891,
+    "zoho_recruit": 1281,
+    "workable": 1137,
+    "icims": 1130,
+    "ashby": 1023,
+    "eightfold": 1017,
+    "lever": 945,
+    "jazzhr": 757,
+    "teamtailor": 691,
+    "mycareersfuture": 658,
+    "bamboohr": 566,
+    "jibe": 471,
+    "paylocity": 442,
+    "keka": 401,
+    "ukg": 395,
+    "recruitee": 380,
+    "avature": 352,
+    "dayforce": 344,
+    "apple": 332,
+    "paycom": 308,
+    "catsone": 290,
+    "breezy": 273,
+    "careerplug": 249,
+    "amazon": 241,
+    "adp": 237,
+    "cornerstone": 223,
+    "rippling": 223,
+    "beisen": 222,
+    "moka": 209,
+    "jobvite": 186,
+    "pinpoint": 182,
+    "talentsoft": 168,
+    "applicantpro": 146,
+    "tesla": 130,
+    "isolved_hire": 129,
+    "recruiterbox": 128,
+    "clearcompany": 126,
+    "talentbrew": 113,
+    "personio": 103,
+    "taleo": 95,
+    "tiktok": 93,
+    "darwinbox": 81,
+    "taleo_enterprise": 81,
+    "hiringthing": 76,
+    "jobberman": 64,
+    "gem": 63,
+    "hrmos": 59,
+    "gupy": 54,
+    "greeting": 53,
+    "softgarden": 52,
+    "applitrack": 50,
+    "bizneo": 44,
+    "pandape": 44,
+    "ninehire": 43,
+    "google": 42,
+    "brightermonday": 42,
+    "meta": 26,
+    "herp": 23,
+    "onlyfy": 22,
+    "jobtoolz": 20,
+    "pageup": 17,
+    "feishu_hire": 16,
+    "hireology": 16,
+    "bytedance": 13,
+    "talentio": 11,
+    "wantedly": 9,
+    "peopleadmin": 6,
+    "emploitic": 6,
+    "homerun": 3,
+    "onapply": 2,
+    "varbi": 1,
+    "wintalent": 1,
+    "reachmee": 1
+   },
+   "watch_added": {
+    "ashby": 1,
+    "greenhouse": 5,
+    "pinpoint": 1,
+    "rippling": 5,
+    "workday": 2,
+    "breezy": 1,
+    "recruitee": 2
+   },
+   "snapshot": "2026-12-09T14:30:03.236896+00:00",
+   "ok": 1
   },
   {
    "source": "oracle",
    "companies": 1613,
-   "scanned": 100,
+   "scanned": 93,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 99,
+   "ok": 93,
    "gone": 0,
-   "errors": 1,
+   "errors": 0,
    "throttled": 0,
-   "error_types": "HTTP 503×1",
-   "postings": 96,
-   "title_match": 96
+   "error_types": "",
+   "postings": 68,
+   "title_match": 68
   },
   {
    "source": "paycom",
    "companies": 5136,
-   "scanned": 103,
+   "scanned": 127,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 100,
+   "ok": 127,
    "gone": 0,
-   "errors": 3,
+   "errors": 0,
    "throttled": 0,
-   "error_types": "no portal config×3",
-   "postings": 3,
-   "title_match": 3
+   "error_types": "",
+   "postings": 7,
+   "title_match": 7
   },
   {
    "source": "paylocity",
    "companies": 12342,
-   "scanned": 48,
+   "scanned": 43,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 48,
+   "ok": 42,
    "gone": 0,
-   "errors": 0,
+   "errors": 1,
    "throttled": 0,
-   "error_types": "",
-   "postings": 614,
-   "title_match": 1
+   "error_types": "no page data×1",
+   "postings": 296,
+   "title_match": 2
   },
   {
    "source": "personio",
    "companies": 6785,
-   "scanned": 146,
+   "scanned": 133,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 146,
+   "ok": 133,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 858,
-   "title_match": 0
+   "postings": 840,
+   "title_match": 1
   },
   {
    "source": "pinpoint",
    "companies": 1679,
-   "scanned": 210,
+   "scanned": 207,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 210,
+   "ok": 207,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 2538,
-   "title_match": 26
+   "postings": 1935,
+   "title_match": 7
   },
   {
    "source": "recruitee",
    "companies": 3647,
-   "scanned": 204,
-   "not_reached": 1,
+   "scanned": 223,
+   "not_reached": 2,
    "watch_added": 0,
-   "ok": 203,
+   "ok": 220,
    "gone": 0,
-   "errors": 1,
+   "errors": 3,
    "throttled": 0,
-   "error_types": "SSLError×1",
-   "postings": 3577,
-   "title_match": 83
+   "error_types": "SSLError×2, ReadTimeout×1",
+   "postings": 3334,
+   "title_match": 44
   },
   {
    "source": "recruiterbox",
    "companies": 742,
-   "scanned": 112,
+   "scanned": 96,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 112,
+   "ok": 96,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 1054,
+   "postings": 628,
    "title_match": 14
   },
   {
    "source": "rippling",
    "companies": 2849,
-   "scanned": 146,
+   "scanned": 191,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 146,
+   "ok": 191,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 1646,
-   "title_match": 20
+   "postings": 2139,
+   "title_match": 21
   },
   {
    "source": "smartrecruiters",
    "companies": 11986,
-   "scanned": 699,
+   "scanned": 645,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 699,
+   "ok": 645,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 13294,
-   "title_match": 205
+   "postings": 9641,
+   "title_match": 495
   },
   {
    "source": "successfactors",
    "companies": 2418,
-   "scanned": 141,
+   "scanned": 151,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 138,
+   "ok": 148,
    "gone": 0,
    "errors": 3,
    "throttled": 0,
-   "error_types": "ReadTimeout×3",
-   "postings": 15741,
-   "title_match": 91
+   "error_types": "SSLError×3",
+   "postings": 12313,
+   "title_match": 140
   },
   {
    "source": "teamtailor",
    "companies": 4504,
-   "scanned": 272,
+   "scanned": 293,
    "not_reached": 0,
-   "watch_added": 1,
-   "ok": 272,
+   "watch_added": 0,
+   "ok": 293,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 3166,
-   "title_match": 26
+   "postings": 4667,
+   "title_match": 32
   },
   {
    "source": "ukg",
    "companies": 2186,
-   "scanned": 80,
+   "scanned": 85,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 80,
+   "ok": 85,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
@@ -412,55 +511,144 @@
    "companies": 4756,
    "scanned": 297,
    "not_reached": 0,
-   "watch_added": 0,
+   "watch_added": 1,
    "ok": 297,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 6439,
-   "title_match": 51
+   "postings": 4848,
+   "title_match": 116
   },
   {
    "source": "workday (all companies, rotating)",
    "companies": 13120,
-   "scanned": 15,
-   "not_reached": 88,
+   "scanned": 10,
+   "not_reached": 106,
    "watch_added": 0,
    "ok": 2,
    "gone": 0,
-   "errors": 13,
-   "throttled": 13,
-   "error_types": "HTTP 429×13",
+   "errors": 8,
+   "throttled": 8,
+   "error_types": "HTTP 429×8",
    "postings": 0,
    "title_match": 0
   },
   {
    "source": "workday (companies hiring QA)",
-   "companies": 1950,
-   "scanned": 19,
-   "not_reached": 477,
+   "companies": 1952,
+   "scanned": 20,
+   "not_reached": 439,
    "watch_added": 0,
-   "ok": 3,
+   "ok": 2,
    "gone": 0,
-   "errors": 16,
-   "throttled": 16,
-   "error_types": "HTTP 429×16",
-   "postings": 3,
-   "title_match": 3
+   "errors": 18,
+   "throttled": 18,
+   "error_types": "HTTP 429×18",
+   "postings": 1,
+   "title_match": 1
   },
   {
    "source": "check tab resolver",
    "ok": 1,
-   "asked": 0,
-   "yes": 0,
+   "asked": 4,
+   "yes": 4,
    "no": 0,
    "unclear": 0,
    "errors": 3,
-   "waiting": 77
+   "waiting": 85
+  },
+  {
+   "source": "discovery: LinkedIn",
+   "ok": 1,
+   "title_match": 78,
+   "watch_added": {}
+  },
+  {
+   "source": "platform: Indeed",
+   "ok": 1,
+   "title_match": 23,
+   "accepted": 0
+  },
+  {
+   "source": "platform: Remotive",
+   "ok": 1,
+   "title_match": 0,
+   "accepted": 0
+  },
+  {
+   "source": "platform: Himalayas",
+   "ok": 1,
+   "title_match": 3,
+   "accepted": 0
+  },
+  {
+   "source": "platform: RemoteOK",
+   "ok": 1,
+   "title_match": 2,
+   "accepted": 0
+  },
+  {
+   "source": "platform: Jobicy",
+   "ok": 1,
+   "title_match": 5,
+   "accepted": 0
+  },
+  {
+   "source": "platform: We Work Remotely",
+   "ok": 1,
+   "title_match": 1,
+   "accepted": 0
+  },
+  {
+   "source": "platform: Working Nomads",
+   "ok": 1,
+   "title_match": 4,
+   "accepted": 0
+  },
+  {
+   "source": "platform top-up",
+   "company_postings_today": 25,
+   "platform_sent_today": 6,
+   "target": 50,
+   "new_this_run": 0,
+   "ok": 1
   }
  ],
  "jobs": [
+  {
+   "v": 2,
+   "id": "jazzhr:SALhyGOSjX",
+   "ats": "jazzhr",
+   "src": "JazzHR",
+   "via": "stapply",
+   "board": "jazzhr/Learntastic",
+   "title": "Quality Assurance Engineer",
+   "company": "Learntastic",
+   "location": "Remote",
+   "url": "https://learntastic.applytojob.com/apply/jobs/details/SALhyGOSjX",
+   "posted": "2026-12-09T18:15:00+00:00",
+   "date_est": true,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "3-4 years of experience in software quality assurance and testing",
+    "Strong hands-on experience in manual and automation testing",
+    "Strong analytical and structured thinking, with excellent attention to detail",
+    "Experience using AI tools such as ChatGPT and Claude Cowork as part of testing workflows"
+   ],
+   "kind": "ok",
+   "why": "Remote US (confirmed from the description)",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
+  },
   {
    "v": 2,
    "id": "himalayas:himalayas:https://himalayas.app/companies/sierra7/jobs/test-engineer-automation",
@@ -492,7 +680,8 @@
    "by_req": false,
    "direct_link": false,
    "link_ats": null,
-   "loc": "ok"
+   "loc": "ok",
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -592,7 +781,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "check",
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -727,7 +916,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-09T17:15:35+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -863,7 +1052,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-09T17:15:35+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -926,7 +1115,40 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-09T17:15:35+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
+  },
+  {
+   "v": 2,
+   "id": "careerplug:3726891",
+   "ats": "careerplug",
+   "src": "Careerplug",
+   "via": "stapply",
+   "board": "careerplug/Unicon Systems",
+   "title": "SAP FICO Tester",
+   "company": "Unicon Systems",
+   "location": "Tampa-33618 Fully Remote - US, FL",
+   "url": "https://unicon-systems.careerplug.com/jobs/3726891",
+   "posted": "2026-12-08T22:54:45+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "8+ years testing experience – must have proven experience as a tester",
+    "6+ years testing SAP projects",
+    "Strong SAP FICO testing experience",
+    "Hands-on testing of AR / GL"
+   ],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
   },
   {
    "v": 2,
@@ -956,7 +1178,7 @@
    "stale": false,
    "notify": "sent",
    "loc": "ok",
-   "last_seen": "2026-12-09T16:45:01+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -1048,36 +1270,139 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
-   "id": "personio:2092103",
-   "ats": "personio",
-   "src": "Personio",
+   "id": "hiringthing:1081920",
+   "ats": "hiringthing",
+   "src": "Hiringthing",
    "via": "stapply",
-   "board": "personio/ng-voice GmbH",
-   "title": "Quality Assurance Engineer - Remote (f/m/d)",
-   "company": "ng-voice GmbH",
-   "location": "Remote",
-   "url": "https://ng-voice.jobs.personio.com/job/2092103",
-   "posted": "2026-12-08T18:00:00+00:00",
-   "date_est": true,
-   "first_seen": "2026-12-08T18:00:00+00:00",
+   "board": "hiringthing/aFit Staffing Inc.",
+   "title": "Healthcare Systems Test Analyst - Remote - Indianapolis, IN",
+   "company": "aFit Staffing Inc.",
+   "location": "Indianapolis, IN",
+   "url": "https://afit-staffing-inc.prismhr-hire.com/job/1081920/healthcare-systems-test-analyst-remote-indianapolis-in",
+   "posted": "2026-12-08T17:54:35+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
    "salary": "",
    "reqs": [
-    "You have solid experience in Software Quality Assurance Engineering, with proficiency in both manual and automated testing",
-    "You have experience working in an Agile/Scrum development environment"
+    "Minimum of 1 year of experience in a software testing or quality assurance role",
+    "Bachelor's degree in Computer Science, Engineering, Mathematics, or a related field, OR 5 years of relevant experience in a testing role",
+    "Minimum of 1 year of experience with healthcare claims processing",
+    "Minimum of 3 years of experience using Microsoft Office applications, including Word, Excel, PowerPoint, and Visio"
    ],
-   "kind": "check",
-   "why": "Remote, but country not stated",
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "alt",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
+  },
+  {
+   "v": 2,
+   "id": "hiringthing:1081918",
+   "ats": "hiringthing",
+   "src": "Hiringthing",
+   "via": "stapply",
+   "board": "hiringthing/aFit Staffing Inc.",
+   "title": "Automation Tester - Remote - Indianapolis, IN",
+   "company": "aFit Staffing Inc.",
+   "location": "Indianapolis, IN",
+   "url": "https://afit-staffing-inc.prismhr-hire.com/job/1081918/automation-tester-remote-indianapolis-in",
+   "posted": "2026-12-08T17:49:50+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "Minimum of 2 years of experience in automated software testing, including developing, executing, and maintaining automated test scripts",
+    "Bachelor's degree in Computer Science, Information Technology, Engineering, Mathematics, or a related field, OR 5 years of relevant software testing…",
+    "Experience using Quantum X or a comparable automated testing tool",
+    "Minimum of 1 year of experience with healthcare claims processing"
+   ],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "alt",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
+  },
+  {
+   "v": 2,
+   "id": "paylocity:5eae4b9a-a70f-4068-95db-262e1624c6a5:4434667",
+   "ats": "paylocity",
+   "src": "Paylocity",
+   "via": "stapply",
+   "board": "paylocity/Arbitersports LLC",
+   "title": "Quality Assurance Engineer",
+   "company": "Arbitersports LLC",
+   "location": "US",
+   "url": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4434667",
+   "posted": "2026-12-08T17:24:21+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "Strong ability to analyze data, workflows, and system interactions, and to challenge requirements to clarify business rules and acceptance criteria",
+    "Strong test planning, risk analysis, test design, and execution skills",
+    "Experience automating tests for web-based and distributed systems using Playwright, Selenium, or similar frameworks, within standard development…",
+    "Experience testing REST and SOAP APIs using tools such as Postman, SOAPUI, or equivalent platforms"
+   ],
+   "kind": "ok",
+   "why": "",
    "ai": false,
    "degree": "none",
    "stale": false,
    "notify": "sent",
    "fit": null,
    "by_req": false,
-   "direct_link": false
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
+  },
+  {
+   "v": 2,
+   "id": "paylocity:8306c17e-3150-4858-8f6c-59838e3f7ed9:4718567",
+   "ats": "paylocity",
+   "src": "Paylocity",
+   "via": "stapply",
+   "board": "paylocity/CSpring",
+   "title": "Test Analyst",
+   "company": "CSpring",
+   "location": "Indianapolis, IN, US",
+   "url": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4718567",
+   "posted": "2026-12-08T17:18:24+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "At least 1 year of professional software testing experience",
+    "At least 1 year of healthcare claims processing experience",
+    "At least 3 years of experience with ALM or comparable test management tools",
+    "At least 3 years of experience with Microsoft Office , including Word, Excel, PowerPoint, and Visio"
+   ],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "alt",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
   },
   {
    "v": 2,
@@ -1141,7 +1466,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -1550,7 +1875,7 @@
    "stale": false,
    "notify": "sent",
    "loc": "ok",
-   "last_seen": "2026-12-09T17:15:35+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -1580,7 +1905,7 @@
    "stale": false,
    "notify": "sent",
    "loc": "ok",
-   "last_seen": "2026-12-09T17:15:35+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -1614,7 +1939,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-09T17:15:35+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -1649,6 +1974,130 @@
    "link_ats": null,
    "loc": "ok",
    "last_seen": "2026-12-09T16:45:01+00:00"
+  },
+  {
+   "v": 2,
+   "id": "avature:45429",
+   "ats": "avature",
+   "src": "Avature",
+   "via": "stapply",
+   "board": "avature/Maximus",
+   "title": "Bilingual AI Quality Analyst – Remote",
+   "company": "Maximus",
+   "location": "Remote, USA",
+   "url": "https://maximus.avature.net/careers/Job-Description/Bilingual-AI-Quality-Analyst-Remote-Remote-USA-Remote/45429",
+   "posted": "2026-12-08T00:00:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "$50,000 – $62,500",
+   "reqs": [],
+   "kind": "ok",
+   "why": "",
+   "ai": true,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
+  },
+  {
+   "v": 2,
+   "id": "oracle:ejta.fa.us6.oraclecloud.com:11505",
+   "ats": "oracle",
+   "src": "Oracle Cloud",
+   "via": "stapply",
+   "board": "oracle/Fortive",
+   "title": "Quality Engineer",
+   "company": "Fortive",
+   "location": "Remote, United States",
+   "url": "https://ejta.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/11505",
+   "posted": "2026-12-08T00:00:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "Join us at ASP as a hands-on Quality Engineer and help shape how we build quality software"
+   ],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "alt",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
+  },
+  {
+   "v": 2,
+   "id": "zoho_recruit:814393000004063071",
+   "ats": "zoho_recruit",
+   "src": "Zoho_Recruit",
+   "via": "stapply",
+   "board": "zoho_recruit/Air InfoSec, LLC",
+   "title": "QA Tester (Salesforce)",
+   "company": "Air InfoSec, LLC",
+   "location": "",
+   "url": "https://airinfosec.zohorecruit.com/jobs/Careers/814393000004063071",
+   "posted": "2026-12-08T00:00:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "Requirements Minimum Qualifications 8 years of strong interpersonal, problem solving, collaborative, analytical, and written, verbal, and…",
+    "8 years of strong analysis experience and expertise in assessing Production Support issues to determine Root Cause and document items needed for…",
+    "8 years of knowledge of Software Quality Assurance or Software Engineering Methodologies",
+    "8 years of experience writing, revising, and verifying quality standards and test procedures (including test plans and test cases)"
+   ],
+   "kind": "ok",
+   "why": "Remote US (confirmed from the description)",
+   "ai": false,
+   "degree": "alt",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
+  },
+  {
+   "v": 2,
+   "id": "zoho_recruit:8050000035710097",
+   "ats": "zoho_recruit",
+   "src": "Zoho_Recruit",
+   "via": "stapply",
+   "board": "zoho_recruit/Itmagination",
+   "title": "QA Engineer - AI with GCP",
+   "company": "Itmagination",
+   "location": "",
+   "url": "https://itmagination.zohorecruit.eu/jobs/Careers/8050000035710097",
+   "posted": "2026-12-08T00:00:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "Hands-on experience testing Agentic AI workflows or AI-driven applications",
+    "Practical experience with agentic frameworks (such as LangGraph, AutoGen, Google ADK, Claude Agent SDK, or similar)",
+    "Working knowledge of GCP services, specifically BigQuery, Cloud Run, and Cloud Scheduler",
+    "Strong API and end-to-end integration testing skills"
+   ],
+   "kind": "ok",
+   "why": "Remote US (confirmed from the description)",
+   "ai": true,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
   },
   {
    "v": 2,
@@ -1771,7 +2220,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -1835,7 +2284,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00",
+   "last_seen": "2026-12-09T18:15:00+00:00",
    "loc": "ok"
   },
   {
@@ -1866,7 +2315,7 @@
    "stale": false,
    "notify": "sent",
    "loc": "ok",
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -1898,7 +2347,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -1960,7 +2409,8 @@
    "notify": "sent",
    "fit": null,
    "by_req": false,
-   "direct_link": false
+   "direct_link": false,
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -1990,7 +2440,8 @@
    "notify": "sent",
    "fit": null,
    "by_req": false,
-   "direct_link": false
+   "direct_link": false,
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2021,7 +2472,8 @@
    "notify": "sent",
    "fit": null,
    "by_req": false,
-   "direct_link": false
+   "direct_link": false,
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2085,7 +2537,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:15:35+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2248,6 +2700,39 @@
   },
   {
    "v": 2,
+   "id": "jazzhr:fHJDuV70OV",
+   "ats": "jazzhr",
+   "src": "JazzHR",
+   "via": "stapply",
+   "board": "jazzhr/Bright Vision Technologies",
+   "title": "Quality Engineering Manager",
+   "company": "Bright Vision Technologies",
+   "location": "Lincoln, NE",
+   "url": "https://brightvisiontechnologies.applytojob.com/apply/jobs/details/fHJDuV70OV",
+   "posted": "2026-12-07T00:00:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "$115,000 – $165,000",
+   "reqs": [
+    "Typically 7+ years of relevant professional experience; exact requirement must align with the approved requisition",
+    "Hands-on experience with test strategy, automation frameworks, API/UI testing, CI/CD, defect management, test data and quality metrics",
+    "Experience delivering, supporting or improving production systems or business processes relevant to the position",
+    "Strong analytical and problem-solving skills, with the ability to investigate issues and communicate findings clearly"
+   ],
+   "kind": "ok",
+   "why": "Remote US (confirmed from the description)",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "sent",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
+  },
+  {
+   "v": 2,
    "id": "himalayas:himalayas:https://himalayas.app/companies/hunter-strategy/jobs/test-automation-engineer",
    "ats": "himalayas",
    "src": "Himalayas",
@@ -2308,7 +2793,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2372,7 +2857,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2404,7 +2889,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2468,7 +2953,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2500,7 +2985,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2527,7 +3012,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2559,7 +3044,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2590,7 +3075,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2622,7 +3107,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2654,7 +3139,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2686,7 +3171,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2718,7 +3203,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:15:35+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2750,7 +3235,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2845,7 +3330,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2970,7 +3455,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -2997,7 +3482,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3029,7 +3514,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3061,7 +3546,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3093,7 +3578,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3125,7 +3610,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3189,7 +3674,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3221,7 +3706,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3546,7 +4031,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3637,7 +4122,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3664,7 +4149,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3693,7 +4178,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3724,7 +4209,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3788,7 +4273,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3820,7 +4305,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3884,7 +4369,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3911,7 +4396,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -3943,7 +4428,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4007,7 +4492,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4165,7 +4650,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4197,7 +4682,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4260,7 +4745,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4318,7 +4803,8 @@
    "notify": "sent",
    "fit": null,
    "by_req": false,
-   "direct_link": false
+   "direct_link": false,
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4382,7 +4868,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4414,7 +4900,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4446,7 +4932,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4478,7 +4964,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4510,7 +4996,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4633,7 +5119,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4662,7 +5148,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4694,7 +5180,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4726,7 +5212,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4758,7 +5244,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4790,7 +5276,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4822,7 +5308,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4854,7 +5340,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4886,7 +5372,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4918,7 +5404,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4950,7 +5436,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -4982,34 +5468,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
-  },
-  {
-   "v": 2,
-   "id": "jazzhr:InWw8EgKsV",
-   "ats": "jazzhr",
-   "src": "JazzHR",
-   "via": "stapply",
-   "board": "jazzhr/Inabia Software & Consulting Inc.",
-   "title": "OA-ESO – IT Support & Quality Analyst",
-   "company": "Inabia Software & Consulting Inc.",
-   "location": "Remote, PA",
-   "url": "https://inabia.applytojob.com/apply/jobs/details/InWw8EgKsV",
-   "posted": "2026-12-01T00:00:00+00:00",
-   "date_est": false,
-   "first_seen": "2026-12-02T17:30:01+00:00",
-   "salary": "",
-   "reqs": [],
-   "kind": "ok",
-   "why": "",
-   "ai": false,
-   "degree": "alt",
-   "stale": false,
-   "notify": "sent",
-   "fit": null,
-   "by_req": false,
-   "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5041,7 +5500,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5137,7 +5596,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5169,7 +5628,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5201,7 +5660,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5230,7 +5689,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5326,7 +5785,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5385,7 +5844,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5598,7 +6057,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5630,7 +6089,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5662,7 +6121,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5694,7 +6153,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5788,7 +6247,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5815,7 +6274,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5846,36 +6305,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
-  },
-  {
-   "v": 2,
-   "id": "phenom:R189035",
-   "ats": "phenom",
-   "src": "Phenom",
-   "via": "stapply",
-   "board": "phenom/Parsons",
-   "title": "Test and Evaluation Engineer - Secret",
-   "company": "Parsons",
-   "location": "Virtual, Virginia, United States of America",
-   "url": "https://chatbot.parsons.com/global/en/job/R189035",
-   "posted": "2026-11-25T00:00:00+00:00",
-   "date_est": false,
-   "first_seen": "2026-11-28T20:15:01+00:00",
-   "salary": "",
-   "reqs": [
-    "Ideal candidates have significant experience in software or systems testing and hold an active Secret clearance"
-   ],
-   "kind": "ok",
-   "why": "",
-   "ai": true,
-   "degree": "none",
-   "stale": false,
-   "notify": "sent",
-   "fit": null,
-   "by_req": false,
-   "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5905,7 +6335,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5937,7 +6367,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -5969,7 +6399,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6027,7 +6457,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6095,38 +6525,6 @@
   },
   {
    "v": 2,
-   "id": "careerplug:3708363",
-   "ats": "careerplug",
-   "src": "Careerplug",
-   "via": "stapply",
-   "board": "careerplug/S R INTERNATIONAL INC",
-   "title": "Lead Software Quality Engineer",
-   "company": "S R INTERNATIONAL INC",
-   "location": "Harrisburg-17108 Fully Remote - US, PA",
-   "url": "https://s-r-international-inc.careerplug.com/jobs/3708363",
-   "posted": "2026-11-24T17:29:53+00:00",
-   "date_est": false,
-   "first_seen": "2026-11-25T18:00:01+00:00",
-   "salary": "",
-   "reqs": [
-    "Bachelor's degree in Computer Science, Information Technology, Software Engineering, or a related field, or equivalent experience",
-    "8+ years of experience in Software Quality Assurance, Software Testing, or Quality Engineering",
-    "7+ years of experience working within SDLC methodologies, including Agile, Scrum, DevOps, and traditional development",
-    "7+ years of experience designing, implementing, and supporting automated testing solutions integrated into CI/CD pipelines"
-   ],
-   "kind": "ok",
-   "why": "",
-   "ai": false,
-   "degree": "alt",
-   "stale": false,
-   "notify": "sent",
-   "fit": null,
-   "by_req": false,
-   "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
-  },
-  {
-   "v": 2,
    "id": "rippling:reserv:d904fd62-332e-482a-aba1-10ec9f62a089",
    "ats": "rippling",
    "src": "Rippling",
@@ -6187,7 +6585,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T16:45:01+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6214,7 +6612,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6246,7 +6644,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6273,7 +6671,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6433,7 +6831,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6464,7 +6862,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6496,7 +6894,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6528,7 +6926,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6624,7 +7022,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6747,7 +7145,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6841,7 +7239,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6873,7 +7271,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6902,7 +7300,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6931,7 +7329,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6958,7 +7356,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -6985,7 +7383,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7012,7 +7410,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7039,7 +7437,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7066,7 +7464,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7098,7 +7496,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7130,7 +7528,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7189,7 +7587,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T16:45:01+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7253,7 +7651,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7285,7 +7683,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7317,7 +7715,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7445,7 +7843,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7509,7 +7907,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7536,7 +7934,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7568,7 +7966,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7664,7 +8062,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7869,7 +8267,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7901,7 +8299,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7933,7 +8331,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -7965,7 +8363,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8031,7 +8429,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8058,7 +8456,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8090,7 +8488,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8154,7 +8552,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8282,7 +8680,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8346,7 +8744,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8378,7 +8776,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8410,7 +8808,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8442,7 +8840,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T16:45:01+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8474,7 +8872,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8503,7 +8901,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8533,7 +8931,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8565,7 +8963,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8597,7 +8995,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8629,7 +9027,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8658,7 +9056,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8687,7 +9085,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8719,7 +9117,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8751,7 +9149,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8780,7 +9178,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8812,7 +9210,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8844,7 +9242,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8876,7 +9274,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8906,7 +9304,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8938,7 +9336,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8968,7 +9366,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -8999,7 +9397,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9031,7 +9429,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9061,7 +9459,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9092,7 +9490,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9156,7 +9554,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9188,7 +9586,7 @@
    "fit": 2,
    "by_req": true,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9348,7 +9746,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9375,7 +9773,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9438,7 +9836,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9470,7 +9868,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9534,7 +9932,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9564,7 +9962,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9596,7 +9994,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -9629,37 +10027,6 @@
    "by_req": false,
    "direct_link": false,
    "last_seen": "2026-12-09T14:45:00+00:00"
-  },
-  {
-   "v": 2,
-   "id": "teamtailor:738470",
-   "ats": "teamtailor",
-   "src": "Teamtailor",
-   "via": "stapply",
-   "board": "teamtailor/Primordial Labs",
-   "title": "Test & Evaluation Lead",
-   "company": "Primordial Labs",
-   "location": "New Haven, United States",
-   "url": "https://careers.primordial-labs.com/jobs/738470-test-evaluation-lead",
-   "posted": "2026-11-13T23:36:53+00:00",
-   "date_est": false,
-   "first_seen": "2026-12-08T18:00:00+00:00",
-   "salary": "$170,000 – $210,000",
-   "reqs": [
-    "You write real code, and you'd rather build the test framework yourself than describe it to someone else",
-    "Suspicious by Default",
-    "You assume it's broken until something proves otherwise, and you're drawn to the failure mode nobody else thought to look for",
-    "Statistically Literate"
-   ],
-   "kind": "ece",
-   "why": "",
-   "ai": true,
-   "degree": "alt",
-   "stale": false,
-   "notify": "sent",
-   "fit": 2,
-   "by_req": false,
-   "direct_link": false
   },
   {
    "v": 2,
@@ -9960,7 +10327,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -10070,7 +10437,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -10254,7 +10621,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -10371,7 +10738,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -10403,7 +10770,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T16:45:01+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -10523,7 +10890,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -10766,7 +11133,7 @@
    "notify": "sent",
    "direct_link": false,
    "force": true,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -10797,7 +11164,7 @@
    "notify": "sent",
    "direct_link": false,
    "force": true,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -10916,7 +11283,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -10973,7 +11340,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11033,7 +11400,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11117,7 +11484,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11174,7 +11541,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11204,7 +11571,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11234,7 +11601,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11266,7 +11633,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11296,7 +11663,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-09T16:45:01+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11328,7 +11695,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11360,7 +11727,40 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-08T18:00:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
+  },
+  {
+   "v": 2,
+   "id": "jazzhr:IdAkqtp11q",
+   "ats": "jazzhr",
+   "src": "JazzHR",
+   "via": "stapply",
+   "board": "jazzhr/Delmar Aerospace Corporation",
+   "title": "Operations Training and Stan Eval Specialist (B-52)- Minot",
+   "company": "Delmar Aerospace Corporation",
+   "location": "Minot, ND",
+   "url": "https://delmaraero.applytojob.com/apply/jobs/details/IdAkqtp11q",
+   "posted": "2026-11-08T00:00:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "Active SECRET clearance, or a previously held SECRET clearance that expired and was not revoked",
+    "Minimum two (2) years of experience with PEX or a similar proprietary scheduling program",
+    "Minimum two (2) years of experience with Microsoft Access, Excel and SharePoint",
+    "Minimum two (2) years of experience in a squadron, group and/or wing training and/or stan eval shop — OR — three (3) years in a DoD flying squadron,…"
+   ],
+   "kind": "check",
+   "why": "Office city listed, but the description says remote",
+   "ai": true,
+   "degree": "none",
+   "stale": false,
+   "notify": "skip",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "check"
   },
   {
    "v": 2,
@@ -11415,7 +11815,7 @@
    "stale": false,
    "notify": "skip",
    "loc": "check",
-   "last_seen": "2026-12-09T16:45:01+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11446,6 +11846,39 @@
    "notify": "skip",
    "loc": "ok",
    "last_seen": "2026-12-09T16:45:01+00:00"
+  },
+  {
+   "v": 2,
+   "id": "careerplug:3681443",
+   "ats": "careerplug",
+   "src": "Careerplug",
+   "via": "stapply",
+   "board": "careerplug/Softthink Solutions Inc",
+   "title": "Scrum Master - Business Analyst - QA Tester",
+   "company": "Softthink Solutions Inc",
+   "location": "Washington-20019 Fully Remote - US, DC",
+   "url": "https://softthink-solutions-inc.careerplug.com/jobs/3681443",
+   "posted": "2026-11-06T13:44:33+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "Hands-on experience working in Agile/Scrum software development environments",
+    "Experience facilitating Scrum ceremonies and coordinating Agile delivery activities",
+    "Strong business analysis experience, including requirements gathering, user stories, and acceptance criteria",
+    "Experience developing and executing software test plans, test cases, and test scripts"
+   ],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "skip",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
   },
   {
    "v": 2,
@@ -11509,6 +11942,105 @@
   },
   {
    "v": 2,
+   "id": "eightfold:JR43463",
+   "ats": "eightfold",
+   "src": "Eightfold",
+   "via": "stapply",
+   "board": "eightfold/Netflix",
+   "title": "Software Engineer in Test 5 - Discovery & Viewing Experiences",
+   "company": "Netflix",
+   "location": "Remote, United States (+1 more)",
+   "url": "https://explore.jobs.netflix.net/careers/job/790319386313",
+   "posted": "2026-11-06T00:00:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "$266,000 – $442,000",
+   "reqs": [
+    "8+ years of professional experience in software testing and test automation, with a strong record of leading testing for large, cross-team features…",
+    "Experience with mocking, test data, or other ways to make hard-to-reproduce situations repeatable in tests",
+    "Experience with live streaming, video playback, ads, or other systems where split-second timing matters",
+    "Hands-on experience with testing frameworks on several platforms, such as Jest, Puppeteer, Espresso, or XCUITest"
+   ],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "skip",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
+  },
+  {
+   "v": 2,
+   "id": "phenom:JR-14791",
+   "ats": "phenom",
+   "src": "Phenom",
+   "via": "stapply",
+   "board": "phenom/LivaNova",
+   "title": "Senior Manager, Software Quality Assurance",
+   "company": "LivaNova",
+   "location": "Remote, Texas, United States of America",
+   "url": "https://careers.livanova.com/us/en/job/JR-14791",
+   "posted": "2026-11-06T00:00:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "$150,000 – $175,000",
+   "reqs": [
+    "Engineering Degree — BS in Computer Engineering, Computer Science, Electrical Engineering, or related field. Advanced Degree Preferred — MS or…",
+    "8+ years of medical device experience and 3+ years of prior team management experience",
+    "Medical Device Software and Quality Expertise: Deep knowledge of software development principles, ISO 13485, IEC 62304, FDA QMSR, ISO 14971, and…",
+    "Demonstrated experience developing software or firmware in the medical device industry, combined with software quality leadership experience and…"
+   ],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "alt",
+   "stale": false,
+   "notify": "skip",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
+  },
+  {
+   "v": 2,
+   "id": "zoho_recruit:58158000025963441",
+   "ats": "zoho_recruit",
+   "src": "Zoho_Recruit",
+   "via": "stapply",
+   "board": "zoho_recruit/Exavalu Solutions India Pvt Ltd",
+   "title": "QA Manager",
+   "company": "Exavalu Solutions India Pvt Ltd",
+   "location": "",
+   "url": "https://exavalu.zohorecruit.in/jobs/Careers/58158000025963441",
+   "posted": "2026-11-06T00:00:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "10+ years of overall QA and software testing experience",
+    "Proven experience as a QA Lead, Test Lead, QA Manager, or Test Manager",
+    "Strong experience in the P&C insurance domain",
+    "Hands-on experience in Workers’ Compensation, Commercial Property, General Liability, and/or GL/WC Audit. Strong experience in API testing and…"
+   ],
+   "kind": "check",
+   "why": "Remote, but country not stated",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "skip",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "check"
+  },
+  {
+   "v": 2,
    "id": "greenhouse:unanet:8165813003",
    "ats": "greenhouse",
    "src": "Greenhouse",
@@ -11535,7 +12067,41 @@
    "stale": false,
    "notify": "skip",
    "loc": "ok",
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
+  },
+  {
+   "v": 2,
+   "id": "icims:14840",
+   "ats": "icims",
+   "src": "iCIMS",
+   "via": "stapply",
+   "board": "icims/LMI",
+   "title": "Quality Assurance Specialist - Clearance Required",
+   "company": "LMI",
+   "location": "US-Remote",
+   "url": "https://careers-lmi.icims.com/jobs/14840/quality-assurance-specialist---clearance-required/job?in_iframe=1",
+   "posted": "2026-11-05T16:31:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "Bachelor's degree in Computer Science, Information Technology, Engineering, Business, or a related field; equivalent relevant experience may be…",
+    "5+ years of professional software QA or testing experience",
+    "Experience with Jira test management or an equivalent test management tool",
+    "Experience working in Agile environments; Scrum or SAFe experience preferred"
+   ],
+   "kind": "ece",
+   "why": "",
+   "ai": false,
+   "degree": "alt",
+   "stale": false,
+   "notify": "pending",
+   "fit": 2,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok",
+   "tries": 1
   },
   {
    "v": 2,
@@ -11599,7 +12165,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11629,7 +12195,7 @@
    "stale": false,
    "notify": "skip",
    "loc": "check",
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11663,6 +12229,39 @@
   },
   {
    "v": 2,
+   "id": "phenom:R2603745",
+   "ats": "phenom",
+   "src": "Phenom",
+   "via": "stapply",
+   "board": "phenom/ICF",
+   "title": "Test Engineer (Clearance Required) - Remote US",
+   "company": "IIIIIIUS",
+   "location": "Reston, Virginia, United States of America",
+   "url": "https://careers.icf.com/us/en/job/R2603745",
+   "posted": "2026-11-04T00:00:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "$81,499 – $138,549",
+   "reqs": [
+    "Active Top Secret clearance (interim ok)",
+    "5+ years of experience in QA, UAT, and/or software testing roles",
+    "Must be a US Citizen due to federal contract requirements",
+    "Candidate must reside in the U.S., be authorized to work in the U.S., and all work must be performed in the U.S"
+   ],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "skip",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
+  },
+  {
+   "v": 2,
    "id": "paylocity:cc77082a-1115-4eff-a755-30e586eed3aa:4638289",
    "ats": "paylocity",
    "src": "Paylocity",
@@ -11684,7 +12283,39 @@
    "stale": false,
    "notify": "skip",
    "loc": "check",
-   "last_seen": "2026-12-09T16:45:01+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
+  },
+  {
+   "v": 2,
+   "id": "icims:76797",
+   "ats": "icims",
+   "src": "iCIMS",
+   "via": "stapply",
+   "board": "icims/General Dynamics Mission Systems, Inc",
+   "title": "MBSE Systems Engineer – AI Reliability Engineering",
+   "company": "General Dynamics Mission Systems, Inc",
+   "location": "UNAVAILABLE, UNAVAILABLE, US",
+   "url": "https://careers-gdms.icims.com/jobs/76797/mbse-systems-engineer-%e2%80%93-ai-reliability-engineering/job?in_iframe=1",
+   "posted": "2026-11-03T11:10:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "Experience in Model-Based Systems Engineering (MBSE), including direct hands-on experience with industry-leading MSBE tools, such as Cameo Systems…",
+    "Demonstrated ability to develop and maintain SysML models, including behavioral, structural, and requirements diagrams",
+    "Experience using AI-driven approaches to MBSE for continuous improvement and innovation"
+   ],
+   "kind": "check",
+   "why": "Office city listed, but the description says remote",
+   "ai": true,
+   "degree": "alt",
+   "stale": false,
+   "notify": "skip",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "check"
   },
   {
    "v": 2,
@@ -11778,6 +12409,36 @@
   },
   {
    "v": 2,
+   "id": "catsone:16870456",
+   "ats": "catsone",
+   "src": "Catsone",
+   "via": "stapply",
+   "board": "catsone/Central Business Solutions, Inc",
+   "title": "SDET (UIPath) - Remote - Only W2 - (JK)",
+   "company": "Central Business Solutions, Inc",
+   "location": "Remote, Remote, United States",
+   "url": "https://cbsinfosys.catsone.com/careers/4147/jobs/16870456",
+   "posted": "2026-11-02T17:33:07+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [
+    "Hands-on proficiency with enterprise Linux operating systems, including CLI utilities, permissions, process management, and automation across…"
+   ],
+   "kind": "ok",
+   "why": "",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "skip",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "ok"
+  },
+  {
+   "v": 2,
    "id": "greenhouse:careaccess:4474553009",
    "ats": "greenhouse",
    "src": "Greenhouse",
@@ -11804,7 +12465,7 @@
    "stale": false,
    "notify": "skip",
    "loc": "ok",
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -11944,7 +12605,7 @@
    "stale": false,
    "notify": "skip",
    "loc": "ok",
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -12034,7 +12695,35 @@
    "stale": false,
    "notify": "skip",
    "loc": "ok",
-   "last_seen": "2026-12-09T17:15:35+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
+  },
+  {
+   "v": 2,
+   "id": "teamtailor:8632589",
+   "ats": "teamtailor",
+   "src": "Teamtailor",
+   "via": "stapply",
+   "board": "teamtailor/TECDATA ENGINEERING",
+   "title": "QA Automation Engineer JavaScript/TypeScript",
+   "company": "TECDATA ENGINEERING",
+   "location": "",
+   "url": "https://job.tecdata.es/jobs/8632589-qa-automation-engineer-javascript-typescript",
+   "posted": "2026-10-28T16:40:51+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "",
+   "reqs": [],
+   "kind": "check",
+   "why": "Remote, but country not stated",
+   "ai": false,
+   "degree": "none",
+   "stale": false,
+   "notify": "skip",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "check"
   },
   {
    "v": 2,
@@ -12094,7 +12783,7 @@
    "stale": false,
    "notify": "skip",
    "loc": "ok",
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -12124,7 +12813,7 @@
    "stale": false,
    "notify": "skip",
    "loc": "check",
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -12154,7 +12843,7 @@
    "stale": false,
    "notify": "skip",
    "loc": "ok",
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -12184,7 +12873,7 @@
    "stale": false,
    "notify": "skip",
    "loc": "ok",
-   "last_seen": "2026-12-09T17:45:00+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -12213,7 +12902,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "check",
-   "last_seen": "2026-12-09T16:45:01+00:00"
+   "last_seen": "2026-12-09T18:15:00+00:00"
   },
   {
    "v": 2,
@@ -12274,6 +12963,34 @@
    "notify": "skip",
    "loc": "ok",
    "last_seen": "2026-12-09T16:45:01+00:00"
+  },
+  {
+   "v": 2,
+   "id": "oracle:ecnf.fa.us2.oraclecloud.com:301988",
+   "ats": "oracle",
+   "src": "Oracle Cloud",
+   "via": "stapply",
+   "board": "oracle/Ecnf",
+   "title": "Software Development Engineer in Test",
+   "company": "Ecnf",
+   "location": "Jersey City, NJ, United States",
+   "url": "https://ecnf.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/301988",
+   "posted": "2026-10-26T00:00:00+00:00",
+   "date_est": false,
+   "first_seen": "2026-12-09T18:15:00+00:00",
+   "salary": "$130,000 – $180,000",
+   "reqs": [],
+   "kind": "check",
+   "why": "Office city listed, but the description says remote",
+   "ai": false,
+   "degree": "alt",
+   "stale": false,
+   "notify": "skip",
+   "fit": null,
+   "by_req": false,
+   "direct_link": false,
+   "link_ats": null,
+   "loc": "check"
   }
  ]
 }
