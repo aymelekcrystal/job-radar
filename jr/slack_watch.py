@@ -118,7 +118,7 @@ def start_buttons(watch):
             return
         user = (p.get("user") or {}).get("id", "")
         for a in p.get("actions", []):
-            if a.get("action_id") in ("ds_send", "ds_skip") and a.get("value"):
+            if a.get("action_id") == "ds_skip" and a.get("value"):   # Gönder / Düzelt are links (her Chrome does the work)
                 try:
                     watch.dispatch({"job": a["value"][:200], "act": a["action_id"], "user": user[:20]})
                     print(f"slack button: {a['action_id']} started", flush=True)
