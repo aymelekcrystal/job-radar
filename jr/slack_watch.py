@@ -61,9 +61,10 @@ class Watch:
             raise RuntimeError(f"dispatch token should see exactly one private repo, sees {len(names)}")
         return names[0]
 
-    def dispatch(self):
+    def dispatch(self, inputs=None):
         self.repo = self.repo or self._repo()
-        r = requests.post(f"https://api.github.com/repos/{self.repo}/actions/workflows/quick.yml/dispatches", json={"ref": "main"},
+        body = {"ref": "main", **({"inputs": inputs} if inputs else {})}
+        r = requests.post(f"https://api.github.com/repos/{self.repo}/actions/workflows/quick.yml/dispatches", json=body,
                           headers={"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}, timeout=20)
         if r.status_code != 204:
             raise RuntimeError(f"dispatch failed: HTTP {r.status_code}")
@@ -92,3 +93,51 @@ class Watch:
             print(f"slack watch: {str(e)[:120]}", flush=True)
             self.next = time.time() + 600                  # back off on errors
             return False
+
+
+def start_buttons(watch):
+    """Slack buttons (Gönder / Atla) arrive over Socket Mode: a websocket this job keeps open while it runs.
+    Each press starts the helper's quick workflow with the job id, the button and who pressed it (the helper
+    checks that it was the owner). Needs SLACK_APP_TOKEN (xapp-, connections:write) and SYNC_DISPATCH_TOKEN."""
+    import threading
+
+    app = (os.getenv("SLACK_APP_TOKEN") or "").strip()
+    if not (app and watch.gh):
+        return None
+
+    def handle(ws, raw):
+        try:
+            m = json.loads(raw)
+        except ValueError:
+            return
+        if m.get("envelope_id"):
+            ws.send(json.dumps({"envelope_id": m["envelope_id"]}))      # ack within 3 s
+        p = m.get("payload") or {}
+        if m.get("type") != "interactive" or p.get("type") != "block_actions":
+            return
+        user = (p.get("user") or {}).get("id", "")
+        for a in p.get("actions", []):
+            if a.get("action_id") in ("ds_send", "ds_skip") and a.get("value"):
+                try:
+                    watch.dispatch({"job": a["value"][:200], "act": a["action_id"], "user": user[:20]})
+                    print(f"slack button: {a['action_id']} started", flush=True)
+                except Exception as e:
+                    print(f"slack button: {str(e)[:120]}", flush=True)
+
+    def run():
+        import websocket                                   # websocket-client
+        while True:
+            try:
+                r = requests.post(SLACK + "apps.connections.open", headers={"Authorization": f"Bearer {app}"}, timeout=20).json()
+                if not r.get("ok"):
+                    print(f"slack buttons: {r.get('error')}", flush=True)
+                    time.sleep(300)
+                    continue
+                websocket.WebSocketApp(r["url"], on_message=handle).run_forever(ping_interval=30, ping_timeout=10)
+            except Exception as e:
+                print(f"slack buttons: {str(e)[:120]}", flush=True)
+            time.sleep(5)                                  # Slack asks clients to reconnect now and then
+
+    t = threading.Thread(target=run, daemon=True)
+    t.start()
+    return t

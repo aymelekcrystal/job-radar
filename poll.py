@@ -11,7 +11,7 @@ from pathlib import Path
 import requests
 
 from jr.vault import load_applied, save_applied, sync_copy
-from jr.slack_watch import Watch
+from jr.slack_watch import Watch, start_buttons
 
 ROOT = Path(__file__).parent
 TG, JOBS = ROOT / "data/tg.json", ROOT / "docs/jobs.json"
@@ -116,6 +116,7 @@ def main():
     tg = load(TG, {})
     allowed = json.dumps(["message", "callback_query", "channel_post"])
     watch = Watch()                                  # optional: Slack clicks -> private helper (jr/slack_watch.py)
+    start_buttons(watch)
     while time.time() < until - 10:
         watch.tick()
         wait = int(min(50 if not watch.on else 25, until - time.time() - 10))
