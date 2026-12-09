@@ -48,7 +48,8 @@ next() {
 finish() { [ -n "${POLL:-}" ] && kill "$POLL" 2>/dev/null; wait 2>/dev/null; save; next; }
 trap finish EXIT TERM        # whatever happens, save and hand over to a fresh run
 
-sig() { git rev-parse HEAD:scripts/loop.sh HEAD:.github/workflows/$WF HEAD:requirements.txt 2>/dev/null | tr '\n' ' '; }
+# poll.py runs for the whole job, so changes to it (or jr/) also restart the loop
+sig() { git rev-parse HEAD:scripts/loop.sh HEAD:.github/workflows/$WF HEAD:requirements.txt HEAD:poll.py HEAD:jr 2>/dev/null | tr '\n' ' '; }
 START_SIG="$(sig)"
 END=$(( $(date +%s) + 5*3600 + 15*60 ))
 python poll.py "$END" & POLL=$!                 # answers the Telegram "Applied" button within seconds
