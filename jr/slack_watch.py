@@ -48,7 +48,7 @@ class Watch:
         if self.parts:
             diff = sorted(k for k in set(now) | set(self.parts) if now.get(k) != self.parts.get(k))
             if diff:
-                print(f"slack watch: changed {len(diff)}: " + "; ".join(f"{k} {self.parts.get(k)} -> {now.get(k)}" for k in diff[:3])[:400], flush=True)
+                print(f"slack watch: {len(diff)} message(s) changed", flush=True)   # counts only: this log is public
         self.parts = now
         return hashlib.sha256(json.dumps(sorted(parts)).encode()).hexdigest()
 
@@ -90,9 +90,15 @@ class Watch:
             changed = True
             return changed
         except Exception as e:
-            print(f"slack watch: {str(e)[:120]}", flush=True)
+            print(f"slack watch: {_err(e)}", flush=True)
             self.next = time.time() + 600                  # back off on errors
             return False
+
+
+def _err(e):
+    """Error text safe for a public log: our own messages (Slack error codes, HTTP status), else only the kind of
+    error (network errors carry URLs that name the private repository)."""
+    return str(e)[:120] if isinstance(e, RuntimeError) else type(e).__name__
 
 
 def start_buttons(watch):
@@ -123,7 +129,7 @@ def start_buttons(watch):
                     watch.dispatch({"job": a["value"][:200], "act": a["action_id"], "user": user[:20]})
                     print(f"slack button: {a['action_id']} started", flush=True)
                 except Exception as e:
-                    print(f"slack button: {str(e)[:120]}", flush=True)
+                    print(f"slack button: {_err(e)}", flush=True)
 
     def run():
         import websocket                                   # websocket-client
@@ -137,7 +143,7 @@ def start_buttons(watch):
                 print("slack buttons: connected", flush=True)
                 websocket.WebSocketApp(r["url"], on_message=handle).run_forever(ping_interval=30, ping_timeout=10)
             except Exception as e:
-                print(f"slack buttons: {str(e)[:120]}", flush=True)
+                print(f"slack buttons: {_err(e)}", flush=True)
             time.sleep(5)                                  # Slack asks clients to reconnect now and then
 
     t = threading.Thread(target=run, daemon=True)
