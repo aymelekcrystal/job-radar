@@ -17,6 +17,7 @@ save() {
 # before the restart trap is set, so a missing key fails this run instead of restarting it over and over
 [ -n "${APPLIED_KEY:-}" ] || { echo "::error::APPLIED_KEY secret is missing: the Applied button will not work"; exit 1; }
 
+{ [ -n "${SLACK_BOT_TOKEN:-}" ] && [ -n "${SYNC_DISPATCH_TOKEN:-}" ]; } || echo "::notice::Slack watcher off (SLACK_BOT_TOKEN / SYNC_DISPATCH_TOKEN not set)"
 [ -n "${SYNC_KEY:-}" ] || echo "::notice::SYNC_KEY is not set: no applied-list copy for the private helper"
 
 git config user.name "job-radar"
