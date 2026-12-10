@@ -9,7 +9,7 @@ Sources (all open):
 
 sync() runs once a day and only ever adds companies; a company that stops answering is skipped after 3 failures.
 """
-import csv, io, json, re
+import csv, io, re
 from pathlib import Path
 
 from .common import http

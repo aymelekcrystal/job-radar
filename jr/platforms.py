@@ -1,12 +1,7 @@
 """Job platforms, used only to top the day up to the target when company sites give fewer postings."""
-import re
-
-from .common import http, iso, money
+from .common import http, money
 from .sources import cand
 from .wide import ats_of
-
-ORDER = ["linkedin", "indeed", "remotive", "himalayas", "remoteok", "jobicy", "wwr", "workingnomads"]
-
 
 def _val(r, k):
     v = r.get(k)

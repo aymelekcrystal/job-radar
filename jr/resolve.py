@@ -37,9 +37,13 @@ def verify(answer, text):
 
 
 def ask(title, location, text, key, model):
-    body = {"model": model, "temperature": 0, "max_tokens": 300, "response_format": {"type": "json_object"},
+    # gpt-oss is a reasoning model: its thinking counts against max_tokens, so keep it short and leave room for the
+    # answer (with 300 tokens the JSON was often cut off and Groq refused the call, every run, for the same postings)
+    body = {"model": model, "temperature": 0, "max_tokens": 1500, "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": PROMPT},
                          {"role": "user", "content": f"Title: {title}\nLocation field: {location}\n\nPosting:\n{text[:6000]}"}]}
+    if "gpt-oss" in model:
+        body.update(reasoning_effort="low", include_reasoning=False)
     r = http(URL, method="POST", retries=1, timeout=60, json=body, headers={"Authorization": f"Bearer {key}"})
     content = r.json()["choices"][0]["message"]["content"]
     try:
@@ -57,18 +61,27 @@ def resolve(jobs, desc, state, cfg, report):
     cache = state.setdefault("resolved", {})
     model, limit = rc.get("model", "openai/gpt-oss-20b"), int(rc.get("per_run", 15))
     st = {"asked": 0, "yes": 0, "no": 0, "unclear": 0, "errors": 0}
+    fails = state.setdefault("resolve_fails", {})
+    errs = {}
     todo = [j for j in jobs.values() if j["kind"] == "check" and j["why"] in REASONS and j["id"] not in cache and desc.get(j["id"])]
     todo.sort(key=lambda j: j["posted"], reverse=True)
+    todo.sort(key=lambda j: fails.get(j["id"], 0))     # stable: newest first among postings with the same number of failures
     for j in todo[:limit]:
         try:
             ans = ask(j["title"], j["location"], desc[j["id"]], key, model)
-        except Exception:
+        except Exception as ex:
+            e = str(ex)[:20] if isinstance(ex, RuntimeError) else type(ex).__name__
+            errs[e] = errs.get(e, 0) + 1
             st["errors"] += 1
-            if st["errors"] >= 3:
-                break                                  # limit reached or service down: try again next run
+            fails[j["id"]] = fails.get(j["id"], 0) + 1
+            if fails[j["id"]] >= 3:
+                cache[j["id"]] = "unclear"             # this posting keeps failing: stop blocking the ones behind it
+            if any(c in e for c in ("401", "403", "429")) or st["errors"] >= 5:
+                break                                  # key problem, daily limit or service down: try again next run
             continue
         v = verify(ans, desc[j["id"]])
         cache[j["id"]] = v
+        fails.pop(j["id"], None)
         st["asked"] += 1
         st[v] += 1
     for j in jobs.values():
@@ -76,4 +89,6 @@ def resolve(jobs, desc, state, cfg, report):
             j["kind"], j["why"], j["loc"] = "ok", "Remote US (confirmed from the description)", "ok"
     keep = {j for j in jobs}
     state["resolved"] = {k: v for k, v in cache.items() if k in keep}
-    report.append({"source": "check tab resolver", "ok": 1, **st, "waiting": max(0, len(todo) - limit)})
+    state["resolve_fails"] = {k: v for k, v in fails.items() if k in keep and k not in state["resolved"]}
+    report.append({"source": "check tab resolver", "ok": 1, **st, "error_types": ", ".join(f"{k}×{v}" for k, v in errs.items()),
+                   "waiting": max(0, len(todo) - st["asked"])})

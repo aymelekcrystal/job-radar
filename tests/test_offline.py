@@ -1,10 +1,10 @@
 """Offline tests: rules and parsers, no network. Run: python tests/test_offline.py"""
 import json, pathlib, sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 import yaml
 from jr import filters as F, notify, sources, wide
-from jr.common import to_lines, iso, money, ld_jobposting, NOW, ET
+from jr.common import to_lines, iso, ld_jobposting, NOW, ET
 import radar
 
 cfg = yaml.safe_load(open(pathlib.Path(__file__).parent.parent / "config.yaml"))
@@ -317,6 +317,27 @@ _st, _rep = {"resolved": {"a": "yes"}}, []
 os.environ["GROQ_API_KEY"] = "k"
 resolve.resolve(_jobs, {"a": _d}, _st, {"check_resolver": {"per_run": 0}}, _rep)
 eq("resolve applies cached yes", (_jobs["a"]["kind"], _jobs["a"]["loc"]), ("ok", "ok"))
+# a posting the model keeps failing on no longer blocks the queue; a 429 stops the run at once
+_real_ask, _calls = resolve.ask, []
+def _fail(t, *a):
+    _calls.append(t)
+    if t == "bad":
+        raise RuntimeError("HTTP 400")
+    return {"us_remote": "yes", "quote": "open to candidates anywhere in the United States"}
+resolve.ask = _fail
+_jobs = {i: {"id": i, "kind": "check", "why": resolve.REASONS[0], "posted": p, "title": i, "location": "Remote"}
+         for i, p in (("bad", "2026-12-09"), ("good", "2026-12-01"))}
+_st = {}
+for _ in range(4):
+    resolve.resolve(_jobs, {"bad": _d, "good": _d}, _st, {"check_resolver": {"per_run": 1}}, [])
+eq("resolve failing posting retried then parked", (_st["resolved"].get("bad"), _st.get("resolve_fails", {}).get("bad")), ("unclear", None))
+eq("resolve failing posting goes last", _calls, ["bad", "good", "bad", "bad"])
+eq("resolve good one confirmed", _jobs["good"]["kind"], "ok")
+_calls.clear(); _jobs["bad"]["kind"], _rep = "check", []
+resolve.ask = lambda *a: (_ for _ in ()).throw(RuntimeError("HTTP 429"))
+resolve.resolve({"x": dict(_jobs["bad"], id="x"), "y": dict(_jobs["bad"], id="y")}, {"x": _d, "y": _d}, {}, {"check_resolver": {"per_run": 5}}, _rep)
+eq("resolve 429 stops", (_rep[0]["errors"], _rep[0]["error_types"]), (1, "HTTP 429×1"))
+resolve.ask = _real_ask
 os.environ["GROQ_API_KEY"] = ""
 from jr.common import Pacer
 _pc = Pacer()

@@ -209,7 +209,6 @@ class Radar:
     def workday(self):                      # manual full pass: python radar.py --only workday
         self.scan("workday", read_list(ROOT / "data/watch/workday.txt"), 5)
         self.workday_verify()
-        self.state["workday_last"] = STAMP
 
     def workday_verify(self):
         gone = 0
@@ -453,7 +452,7 @@ class Radar:
                 cs = [c for c in platforms.SITES[site](self.cfg) if self.titles.qa(c["title"])]
                 self.discover(cs)
                 before = set(self.jobs)
-                st = self.decide(cs, platform=True)
+                self.decide(cs, platform=True)
                 new = [self.jobs[i] for i in list(self.jobs) if i not in before]
                 for j in [j for j in new if age_hours(j["posted"]) > 36]:
                     self.drop(j["id"])

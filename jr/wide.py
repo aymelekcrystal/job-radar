@@ -9,7 +9,7 @@ from collections import defaultdict
 
 import requests
 
-from .common import UA, http, iso
+from .common import http
 from .sources import cand, page_detail, pretty
 
 MANIFEST = "https://storage.stapply.ai/jobhive/v1/manifest.json"

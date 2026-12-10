@@ -14,9 +14,14 @@ def hid(job_id):
     return hashlib.md5(job_id.encode()).hexdigest()[:16]
 
 
-def button(job_id, applied=False):
+def markup(h, applied=False):
+    """The "Mark as applied" button for the posting with hash h (poll.py flips it when tapped)."""
     return json.dumps({"inline_keyboard": [[{"text": "✅ Applied · tap to undo" if applied else "☐ Mark as applied",
-                                              "callback_data": f"ap:{hid(job_id)}"}]]})
+                                              "callback_data": f"ap:{h}"}]]})
+
+
+def button(job_id, applied=False):
+    return markup(hid(job_id), applied)
 
 
 ICON = {"ok": "🟢", "check": "🟡", "platform": "🔵", "ece": "🟣"}
@@ -145,30 +150,6 @@ def diagnose(tok):
 def send_all(text, tok, chats):
     ok = [send(text, tok, c) for c in chats]
     return any(ok)
-
-
-def greet_new_chats(tok, chats, state):
-    """A chat or channel the bot was just added to gets a message with its own ID, so it can be added to the settings."""
-    try:
-        base = f"https://api.telegram.org/bot{tok.strip()}"
-        ups = requests.get(base + "/getUpdates", timeout=20, params={"timeout": 0}).json().get("result", [])
-        seen, last = set(), None
-        for u in ups:
-            last = u["update_id"]
-            m = u.get("message") or u.get("channel_post") or u.get("my_chat_member") or {}
-            cid = str((m.get("chat") or {}).get("id") or "")
-            made = m.get("forum_topic_created")
-            if cid and made and m.get("message_thread_id"):          # a tab the owner created by hand
-                state.setdefault("tg_named", {}).setdefault(cid[-6:], {})[str(made.get("name", "")).lower()] = m["message_thread_id"]
-            if not cid or cid in chats or cid in seen:
-                continue
-            seen.add(cid)
-            send(f"👋 This chat's ID is <code>{cid}</code>\nTo receive Job Radar postings here, add it to the "
-                 f"TELEGRAM_CHAT_ID setting (several IDs are separated by commas).", tok, cid)
-        if last is not None:
-            requests.get(base + "/getUpdates", timeout=20, params={"offset": last + 1, "timeout": 0})
-    except Exception:
-        pass
 
 
 def broadcast(text):

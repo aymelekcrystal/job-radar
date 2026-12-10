@@ -4,12 +4,13 @@ greets new chats with their ID and remembers tabs created by hand.
 
 Usage: python poll.py <unix time to stop at>
 """
-import hashlib, html, json, os, sys, time
+import html, json, os, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
 
+from jr.notify import hid, markup
 from jr.vault import load_applied, save_applied, sync_copy
 from jr.slack_watch import Watch, start_buttons
 
@@ -40,15 +41,6 @@ def call(method, **params):
         return {}
 
 
-def hid(job_id):
-    return hashlib.md5(job_id.encode()).hexdigest()[:16]
-
-
-def button(h, applied):
-    return json.dumps({"inline_keyboard": [[{"text": "✅ Applied · tap to undo" if applied else "☐ Mark as applied",
-                                              "callback_data": f"ap:{h}"}]]})
-
-
 def on_button(q):
     h = (q.get("data") or "")[3:]
     msg = q.get("message") or {}
@@ -75,7 +67,7 @@ def on_button(q):
     save_applied(applied)
     call("answerCallbackQuery", callback_query_id=q["id"], text=note)
     if msg:
-        call("editMessageReplyMarkup", chat_id=msg["chat"]["id"], message_id=msg["message_id"], reply_markup=button(h, now_applied))
+        call("editMessageReplyMarkup", chat_id=msg["chat"]["id"], message_id=msg["message_id"], reply_markup=markup(h, now_applied))
 
 
 def on_message(m, tg):

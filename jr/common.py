@@ -1,6 +1,6 @@
 """Shared helpers: HTTP, dates, money, HTML -> text lines."""
 import html, json, re, threading, time
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from urllib.parse import urlparse
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo

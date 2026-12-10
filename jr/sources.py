@@ -251,9 +251,6 @@ def breezy(board):
 
 
 # ---------- Rippling ----------
-_RIP_KEYS = []
-
-
 def rippling(board):
     out = []
     for j in http(f"https://api.rippling.com/platform/api/ats/v1/board/{board}/jobs").json():
@@ -264,9 +261,6 @@ def rippling(board):
                 d = http(f"https://api.rippling.com/platform/api/ats/v1/board/{board}/jobs/{uuid}", retries=1).json()
             except Exception:
                 return page_detail(c)
-            if not _RIP_KEYS:
-                _RIP_KEYS.append(1)
-                print("rippling detail keys:", sorted(d.keys()), {k: sorted(v.keys()) for k, v in d.items() if isinstance(v, dict)})
             ds = d.get("description")
             c["desc"] = "".join(str(v) for v in ds.values() if v) if isinstance(ds, dict) else str(ds or "")
             for k in ("createdOn", "createdAt", "created_on", "publishedAt", "postedAt", "datePosted"):
@@ -625,7 +619,7 @@ def adp(board):
 
 # ---------- Paycom (session from the portal page, then keyword search) ----------
 def paycom(board, terms, title_ok):
-    import base64, json as _json
+    import json as _json
     portal = f"https://www.paycomonline.net/v4/ats/web.php/portal/{board}/career-page"
     m = re.search(r"var configsFromHost = (\{.*?\});\s*var Mountable", http(portal, retries=1).text, re.S)
     if not m:
