@@ -340,6 +340,8 @@ class Radar:
         kind, why = filters.classify(c["locs"], c["remote"], c["title"], text, move)
         if kind == "drop":
             return "location"
+        if kind == "move":
+            why = "Relocation: office in " + show_loc(c["locs"])[:60]
         ece = not platform and not self.titles.qa(c["title"])
         if ece:
             if kind == "move" or (kind == "check" and not why.startswith("Remote")):
