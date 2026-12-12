@@ -62,6 +62,19 @@ exclude:
   - '\b(plc|scada|robotics|industrial|controls?|building automation|marketing automation|penetration tester|pen tester)\b'
   - '\b(qa/qc|qc|devsecops|devops|network automation|rpa|cnc)\b'
 
+# Other professions that share a word with hers ("Tax Specialist - AI Evaluator", "Stan Eval Specialist"):
+# rejected unless the title is plainly a QA / testing title.
+other_profession:
+  - '\b(sme|subject matter experts?|attorney|legal|lawyer|tax|accounting|payroll|labor|designers?|pedagogy|mathematics|theorem|physician|medical)\b'
+  - '\b(general manager|product manager|program manager|impact evaluation|stan eval|research (engineer|scientist)|phd|linguist\w*|translat\w+)\b'
+
+# AI roles next to testing. She wants these below senior level only, and not "AI engineer" roles.
+ai_roles:
+  - '\b(ai|llm|genai|gen ai|generative ai|prompt) (trainer|specialist|analyst|associate|operations (specialist|analyst|associate)|product specialist)\b'
+  - '\bprompt (engineer|specialist|analyst|writer)\b'
+senior:
+  - '\b(senior|sr|staff|principal|lead|manager|head|architect|expert|iii|iv)\b'
+
 # Rejected unless the title also matches "strong" below (keeps software roles, drops factory/compliance "QA").
 exclude_soft:
   - '\b(compliance|audit|auditor|call|claims|customer|supplier|vendor|regulatory|gmp|gcp|glp|validation|device|materials)\b'
@@ -79,6 +92,12 @@ skip_companies: [jobgether, crossover, turing, braintrust, toptal, lensa, dice, 
 
 # ---- Check tab: a free model (Groq, secret GROQ_API_KEY) reads unsure remote postings; code verifies its quote ----
 check_resolver: {enabled: true, model: "openai/gpt-oss-20b", per_run: 15}
+
+# ---- where ----
+# Remote US first, then the Raleigh area. Office jobs in other states are kept as a third group ("move"):
+# shown on the page only (no Telegram alert) and used by AutoApply last, because she would have to relocate.
+other_states: true
+other_states_per_run: 150   # how many of them are read per run (newest first); the rest waits for the next run
 
 # ---- how old ----
 max_age_days: 45          # postings older than this are dropped (31-45 day postings are used last by AutoApply)

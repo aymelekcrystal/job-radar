@@ -84,8 +84,9 @@ def _one(text, country, remote_flag, title):
     return "drop"
 
 
-def classify(locs, remote_flag=None, title="", desc_text=""):
-    """locs: list of (text, country). Returns (kind, why). kind: 'ok' | 'check' | 'drop'."""
+def classify(locs, remote_flag=None, title="", desc_text="", move=False):
+    """locs: list of (text, country). Returns (kind, why). kind: 'ok' | 'check' | 'move' | 'drop'.
+    move=True keeps office jobs in other US states as 'move' (used last: she would have to relocate)."""
     locs = [(t, c) for t, c in (locs or []) if (t or c)] or [("", "")]
     denied = bool(desc_text and NOT_REMOTE.search(desc_text[:400]))
     if denied:
@@ -105,6 +106,8 @@ def classify(locs, remote_flag=None, title="", desc_text=""):
         return "check", "US location, remote not confirmed"
     if "uscity" in res and not denied and desc_text and STRONG_REMOTE_DESC.search(desc_text[:6000]):
         return "check", "Office city listed, but the description says remote"
+    if move and "uscity" in res:
+        return "move", "Office in another state (relocation)"
     return "drop", ""
 
 
@@ -139,20 +142,32 @@ def software_role(strong, text):
 
 
 # ---------- title ----------
+_CORE_QA = re.compile(r"(?i)\b(qa|sdet|qe|quality (assurance|engineer\w*)|test(er|ing)?|in test|automation)\b")
+
+
 class Titles:
     def __init__(self, cfg):
         j = lambda k: re.compile("|".join(f"(?:{p})" for p in cfg.get(k) or ["(?!)"]), re.I)
         self.inc, self.hard, self.soft, self.strong = j("include"), j("exclude"), j("exclude_soft"), j("strong")
         self.ai = j("ai_terms")
+        self.ai_role, self.senior, self.other = j("ai_roles"), j("senior"), j("other_profession")
         self.ece_inc, self.ece_exc = j("ece_include"), j("ece_exclude")
         self.skip = {s.lower() for s in cfg.get("skip_companies", [])}
 
     def qa(self, title):
         """The main target: software testing / QA / AI evaluation titles."""
         t = title or ""
-        if not self.inc.search(t) or self.hard.search(t):
-            return False
+        if self.hard.search(t) or (self.other.search(t) and not _CORE_QA.search(t)):
+            return False                                  # "Tax Specialist - AI Evaluator" is another profession
+        if not self.inc.search(t):
+            return self.ai_only(t)
         return not self.soft.search(t) or bool(self.strong.search(t))
+
+    def ai_only(self, title):
+        """AI roles next to testing (trainer, analyst, prompt work): wanted below senior level only."""
+        t = title or ""
+        return bool(self.ai_role.search(t)) and not self.inc.search(t) and not self.senior.search(t) \
+            and not self.hard.search(t) and not self.other.search(t)
 
     def ece(self, title):
         """Neighbouring roles for the "Ece" tab (support, solutions, implementation, analyst, product owner ...)."""
@@ -178,11 +193,29 @@ class Titles:
 DEG = re.compile(r"(?i)\bbachelor|\bbaccalaureate|\bundergraduate degree|\bmaster'?s?\s+(?:degree|of|in)\b|\bdoctorate\b|\bdegree\b|"
                  r"(?-i:\b(?:BS|BA|BSc|B\.S\.?|B\.A\.?|MS|M\.S\.?|MSc|PhD|Ph\.D\.?)\b(?=\s*(?:/|or\b|in\b|degree|,|\()))")
 DEG_NOISE = re.compile(r"(?i)\b(high|some|certain|greater|large|significant|varying)\s+degrees?\b|\bdegrees? of\b|\d+[- ]degree|\bMS (office|sql|excel|word|teams|azure|dynamics|project|access)\b")
+# A degree line passes only when the posting itself accepts experience instead, or marks the degree as a wish.
+# "or a related field", "or equivalent degree", "Master's preferred" and "5 or more years" are not alternatives.
+_EXP = r"(?:experience|expertise|work\b|training|military|background|combination)"
+ALT_STRONG = re.compile(
+    r"(?i)equivalent[^.;]{0,40}\b" + _EXP + r"|\b" + _EXP + r"[^.;]{0,25}\bequivalent|"
+    r"\b(experience|years)\b[^.;]{0,60}\b(substitut\w+|in lieu|in place of|instead of|considered|accepted)|"
+    r"\b(in lieu of|in place of|instead of|substitut\w+ for)\b[^.;]{0,40}\b(degree|education|bachelor)|"
+    r"\b(degree|education|bachelor\S*)\b[^.;]{0,40}\b(not required|not necessary|optional|may be waived)|no degree (is )?(required|needed)")
 ALT = re.compile(
-    r"(?i)equivalent|\bor\b[^.;]{0,60}\bexperience|experience[^.;]{0,40}(substitut|in lieu|considered|accepted)|in lieu|"
-    r"\bprefer(red|ably|ence)?\b|\ba plus\b|nice[- ]to[- ]have|desir(ed|able)|\bbonus\b|not required|\boptional\b|\bideally\b|"
-    r"\bor\s+\d+\+?\s*(years|yrs)|\bor (related|relevant|comparable|commensurate|similar|practical)\b[^.;]{0,30}(experience|training)|"
-    r"\bstrongly? preferred|\bhelpful\b|\bbeneficial\b|pursuing")
+    r"(?i)\bor\s+(?:an?\s+|the\s+|at least\s+|a minimum of\s+|minimum\s+)?(?:equivalent|relevant|related|comparable|commensurate|similar|practical|"
+    r"professional|significant|demonstrated|proven|industry|hands[- ]on|work|\d+\+?)\b[^.;,]{0,40}\b(?:experience|expertise|years|yrs)\b|"
+    r"\bor\s+(?:\w+\s+){0,2}experience\b|\band/or\s+(?:\w+\s+){0,3}experience\b|\bin lieu\b|"
+    r"\bprefer(?:red|ence)\b|\bpreferably\b(?!,?\s+(?:in|with|from)\b)|\ba plus\b|nice[- ]to[- ]have|desir(?:ed|able)|\bbonus\b|\bnot required\b|"
+    r"\boptional\b|\bideally\b|\bhelpful\b|\bbeneficial\b|\bpursuing\b|"
+    r"\b(?:degree|bachelor'?s?|diploma|BS|BA|B\.S\.?|B\.A\.?),?\s+or\s+(?:the\s+|its\s+)?equivalent\b(?!\s+(?:\w+\s+)?(?:degree|field|discipline|major|certificat|education|qualification))")
+# removed before a clause is judged: wishes about a higher degree, and other fields of study
+_HIGHER = re.compile(r"(?i)\(?\b(master\S*|mba|m\.?s\.?c?|ph\.?d\.?|doctorate|advanced|graduate|post[- ]?graduate|higher)\b[^.;,()]{0,50}"
+                     r"\b(prefer\w*|a plus|desir\w+|bonus|ideal\w*|helpful|beneficial|nice[- ]to[- ]have)\b\)?")
+_FIELD = re.compile(r"(?i),?\s*\b(and/)?or\s+(in\s+)?(an?\s+|any\s+|other\s+)?(closely[- ])?(related|similar|equivalent|relevant|comparable|other|foreign|associated)?\s*"
+                    r"((technical|quantitative|engineering|scientific|science|stem|it|computing|academic)\s+)*"
+                    r"(fields?|disciplines?|degrees?|majors?|areas?|subjects?|stud(y|ies)|programs?|concentrations?)\b( of study)?|\bforeign equivalent\b|"
+                    r"\b\d+\s+or\s+more\b|\bor\s+(more|greater|higher|above)\b")
+_CLAUSE = re.compile(r"(?<=[.;!?])\s+|\s+[–—]\s+")
 PREF_HEAD = re.compile(r"(?i)prefer|nice[- ]to[- ]have|bonus|plus|desir|extra|stand ?out|good to have|ideal")
 
 
@@ -192,6 +225,10 @@ def is_heading(ln):
     if ln.startswith("• ") or len(ln) > 80:
         return False
     return ln.endswith(":") or (len(ln) < 60 and not re.search(r"[.!?]$", ln) and len(ln.split()) <= 8)
+
+
+def _deg_here(t):
+    return bool(DEG.search(t)) and not (DEG_NOISE.search(t) and not re.search(r"(?i)bachelor|master|B\.?S\b|PhD", t))
 
 
 def degree(lines):
@@ -204,14 +241,59 @@ def degree(lines):
             pref = bool(PREF_HEAD.search(ln))
             if not DEG.search(ln):
                 continue
-        if not DEG.search(ln) or (DEG_NOISE.search(ln) and not re.search(r"(?i)bachelor|master|B\.?S\b|PhD", ln)):
+        if not _deg_here(ln):
             continue
         seen = True
-        ctx = ln + " " + (lines[i + 1] if i + 1 < n and lines[i + 1].lower().lstrip("• ").startswith(("or ", "and/or ")) else "")
-        if pref or ALT.search(ctx):
+        nxt = lines[i + 1] if i + 1 < n else ""
+        cont = nxt.lower().lstrip("• ").startswith(("or ", "and/or "))
+        if pref or ALT_STRONG.search(ln) or (cont and (ALT_STRONG.search(nxt) or ALT.search(nxt))) or \
+                (nxt and not _deg_here(nxt) and len(nxt) < 220 and ALT_STRONG.search(nxt) and re.search(r"(?i)degree|education|lieu|substitut", nxt)):
             continue
-        return "required"
+        for cl in _CLAUSE.split(ln):
+            if not _deg_here(cl):
+                continue
+            rest = _FIELD.sub(" ", _HIGHER.sub(" ", cl))
+            if _deg_here(rest) and not ALT.search(rest):
+                return "required"
     return "alt" if seen else "none"
+
+
+# ---------- security clearance ----------
+# She holds no clearance: postings that ask for one she must already have are dropped.
+# "Ability to obtain", "preferred" and Public Trust checks done after hiring are fine (she is a US citizen).
+_LEVEL = r"(?:top[- ]secret|secret|ts/sci|ts\b|sci\b|confidential|interim|dod|doe|q|l|non[- ]critical sensitive|it-?ii?i?|mbi|tier [2-5]|naclc|polygraph)"
+_CLR = re.compile(r"(?i)\bclearances?\b|\bTS/SCI\b|\b(?:tier [2-5]|naclc|anaci|non[- ]critical sensitive)\b[^.;]{0,40}\binvestigation\b|(?-i:\bTop Secret\b|\bTOP SECRET\b)")
+_CLR_HAVE = re.compile(r"(?i)\b(active|current|currently|existing|possess\w*|hold|holds|holding|held|cleared|must have|required to have|maintain an active)\b")
+_CLR_LEVEL = re.compile(r"(?i)\b" + _LEVEL + r"\b[\s\w/()-]{0,30}\bclearances?\b|\bclearances?\b[^.;]{0,35}[:\-–]\s*\(?(?:active\s+|dod\s+)?(?:top[- ]secret|secret|ts/sci|confidential)\b|"
+                        r"\bclearances?\b[^.;]{0,25}\b(is|are)?\s*required\b[^.;]{0,20}\b(top[- ]secret|secret|ts/sci)\b|\bTS/SCI\b|(?-i:\bTop Secret\b|\bTOP SECRET\b)")
+_CLR_SOFT = re.compile(r"(?i)\bobtain\w*|\b(able|ability|eligible|eligibility|willing\w*) to (get|acquire|receive|secure|be granted|undergo|pass)\b|\beligib\w+|\bprefer\w*|"
+                       r"\ba plus\b|\bdesir\w+|\bbonus\b|\bnice[- ]to[- ]have\b|\bnot (be )?required\b|\bno clearance\b|\bmay (be )?require|\bsome (roles|positions)\b|"
+                       r"\bif (required|applicable|needed)\b|\bwhen required\b|\bsponsor\w*|\bwill be (subject|required) to\b|\bapplicable\b|\bmany of\b")
+_CLR_PUBLIC = re.compile(r"(?i)\bpublic trust\b|\bsuitability\b")
+_CLR_HARD = re.compile(r"(?i)\b(secret|ts/sci|sensitive|mbi|tier [2-5]|dod|polygraph)\b")
+_CLR_TITLE = re.compile(r"(?i)\bclearance (required|needed)\b|\b(active|with|requires?)\b[^|]{0,25}\bclearance\b|\bTS/SCI\b|\b(top[- ]secret|secret)\b|\bcleared\b|\bpoly(graph)?\b")
+_CLR_HEAD = re.compile(r"(?i)^[#•*\s]*(required |security |minimum )?clearances?( and screenings?)?( requirements?| required| level)?\s*:?\s*$")
+_SENT = re.compile(r"(?<=[.;!?])\s+")
+
+
+def clearance(title, lines):
+    """True when the posting asks for a security clearance the applicant must already hold."""
+    if _CLR_TITLE.search(title or "") and not re.search(r"(?i)public trust|obtain|secret ?(sauce|ingredient|shopper)", title or ""):
+        return True
+    pref = False
+    for ln in lines or []:
+        if is_heading(ln):
+            pref = bool(PREF_HEAD.search(ln)) and not re.search(r"(?i)requir", ln)
+        if pref or not _CLR.search(ln) or _CLR_HEAD.match(ln):
+            continue
+        for s in _SENT.split(ln):
+            if not _CLR.search(s) or _CLR_SOFT.search(s) or _CLR_HEAD.match(s):
+                continue
+            if _CLR_PUBLIC.search(s) and not _CLR_HARD.search(s):
+                continue
+            if _CLR_HAVE.search(s) or _CLR_LEVEL.search(s):
+                return True
+    return False
 
 
 # ---------- requirements ----------

@@ -91,6 +91,7 @@ class Radar:
         rules = hashlib.md5((ROOT / "config.yaml").read_bytes() + (ROOT / "jr/filters.py").read_bytes()).hexdigest()
         if self.state.get("rules") != rules:          # rules changed: postings rejected under the old rules get a fresh look
             self.state["seen"], self.state["rules"] = {}, rules
+            self.rules_changed = True
         self.jobs = {j["id"]: j for j in load(JOBS, {}).get("jobs", []) if j.get("v") == 2}
         self.desc = load(DESC, {})
         self.report, self.cands, self.present = [], [], {}
@@ -312,9 +313,12 @@ class Radar:
             return "recruiter"
         if c["posted"] and not c["date_est"] and age_hours(c["posted"]) > self.cfg["max_age_days"] * 24:
             return "old"
-        kind, why = filters.classify(c["locs"], c["remote"], c["title"], " ".join(to_lines(c["desc"])) if c["desc"] else "")
+        move = bool(self.cfg.get("other_states")) and not platform
+        kind, why = filters.classify(c["locs"], c["remote"], c["title"], " ".join(to_lines(c["desc"])) if c["desc"] else "", move)
         if kind == "drop" and not c.get("multi"):
             return "location"
+        if kind == "move" and c.get("_later"):
+            return "later"                             # other-state office jobs: a limited number per run
         if c.get("detail") and not c["desc"]:
             try:
                 c["detail"](c)
@@ -333,24 +337,27 @@ class Radar:
                 c["desc"] = before
         lines = to_lines(c["desc"])
         text = " ".join(lines)
-        kind, why = filters.classify(c["locs"], c["remote"], c["title"], text)
+        kind, why = filters.classify(c["locs"], c["remote"], c["title"], text, move)
         if kind == "drop":
             return "location"
         ece = not platform and not self.titles.qa(c["title"])
         if ece:
-            if kind == "check" and not why.startswith("Remote"):
+            if kind == "move" or (kind == "check" and not why.startswith("Remote")):
                 return "location"                      # related roles: only remote US / Raleigh, no office-city guesses
             if not filters.software_role(False, text):
                 return "not software"
             if not filters.ece_fit(lines, strict=bool(c.get("by_req"))):
                 return "not a fit"                     # requirements must be testing work, nothing else
-        elif not filters.software_role(self.titles.is_strong(c["title"]), text) or not filters.testing_role(c["title"], text):
+        elif not filters.software_role(self.titles.is_strong(c["title"]) and not self.titles.ai_only(c["title"]), text) \
+                or not filters.testing_role(c["title"], text):
             return "not software"
         if c["posted"] and not c["date_est"] and age_hours(c["posted"]) > self.cfg["max_age_days"] * 24:
             return "old"
         deg = filters.degree(lines)
         if deg == "required":
             return "degree"
+        if filters.clearance(c["title"], lines):
+            return "clearance"
         if not lines and not platform:
             kind, why = "check", (why + "; " if why and kind == "check" else "") + "Description could not be read"
         posted = c["posted"] or STAMP
@@ -361,7 +368,7 @@ class Radar:
                 "kind": "platform" if platform else "ece" if ece else kind, "why": "" if platform else why, "ai": self.titles.is_ai(c["title"]),
                 "degree": deg, "stale": bool((c.get("boot") or c.get("newboard")) and (c["date_est"] or not c["posted"])),
                 # notify: 31-45 day postings are page only, no alert
-                "notify": "hold" if ece else "skip" if posted and age_hours(posted) > 30 * 24 else "pending",
+                "notify": "hold" if ece else "skip" if kind == "move" or (posted and age_hours(posted) > 30 * 24) else "pending",
                 "fit": 2 if ece else None, "by_req": bool(c.get("by_req")), "direct_link": bool(c.get("direct_link")), "link_ats": c.get("link_ats"),
                 "loc": kind, "_text": "\n".join(lines)[:7000]}
 
@@ -383,12 +390,17 @@ class Radar:
                 continue
             seen_ids.add(c["id"])
             todo.append(c)
+        if self.cfg.get("other_states") and not platform:      # other-state office jobs: newest first, a limited number per run
+            far = [c for c in todo if filters.classify(c["locs"], c["remote"], c["title"], "", True)[0] == "move"]
+            far.sort(key=lambda c: c["posted"] or "", reverse=True)
+            for c in far[int(self.cfg.get("other_states_per_run", 150)):]:
+                c["_later"] = True
         stats = Counter()
         with ThreadPoolExecutor(16) as ex:
             for c, res in zip(todo, ex.map(lambda c: self.judge(c, platform), todo)):
                 if isinstance(res, str):
                     stats[res] += 1
-                    if res != "detail error" and (c.get("_detailed") or res == "degree" or c.get("by_req")):
+                    if res not in ("detail error", "later") and (c.get("_detailed") or res in ("degree", "clearance") or c.get("by_req")):
                         self.state["seen"][c["id"]] = STAMP[:10]
                     continue
                 k, u = (norm(res["title"]), norm(res["company"])), res["url"].split("?")[0].rstrip("/").lower()
@@ -417,6 +429,12 @@ class Radar:
 
     def prune(self):
         closed = 0
+        if getattr(self, "rules_changed", False):      # listed postings get the new degree / clearance rules too
+            for j in list(self.jobs.values()):
+                lines = (self.desc.get(j["id"]) or "").split("\n")
+                if j["kind"] != "platform" and (filters.clearance(j["title"], lines) or (self.desc.get(j["id"]) and filters.degree(lines) == "required")):
+                    self.state["seen"][j["id"]] = STAMP[:10]
+                    self.drop(j["id"])
         allowed = {platforms.NAMES.get(s, s) for s in self.cfg["platform_order"]}
         for j in list(self.jobs.values()):
             if (j["kind"] == "platform" and j["src"] not in allowed) or (j["kind"] == "ece" and j.get("fit") != 2):

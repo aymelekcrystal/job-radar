@@ -90,6 +90,63 @@ for name, got, exp in [
     ("no remote", C([("United States - no remote", "")], desc="x"), "drop"), ("india", C([("Remote", "India")]), "drop")]:
     eq("loc " + name, got, exp)
 
+# ---- degree: only a real experience alternative or a wish passes ----
+_d = lambda *l: F.degree(list(l))
+for ln in ("• Bachelor's degree in Computer Science or a related field and 5 years of experience",
+           "• Bachelor's degree with five or more years of relevant experience",
+           "• Bachelor's degree required; Master's preferred",
+           "• Bachelor's degree in Engineering (Master's preferred)",
+           "• Bachelor’s degree, preferably in computer science or a related field",
+           "• Bachelor's degree in Engineering, Computer Science, or an equivalent technical degree",
+           "• BS in Computer Science or foreign equivalent",
+           "• BA/BS and 3 years in QA roles",
+           "• University degree required; STEM background preferred. An advanced degree is a plus."):
+    eq("deg strict " + ln[:40], _d(ln), "required")
+for ln in ("• Bachelor's degree in Computer Science or a related field, or equivalent work experience",
+           "• BS in Computer Science or 4+ years of relevant experience",
+           "• Bachelor's degree or equivalent",
+           "• Bachelor's degree in CS. Equivalent experience may be substituted for the degree.",
+           "• Bachelor's degree in CS or related field preferred",
+           "• Degree in Computer Science or similar experience",
+           "• Bachelor's degree in a technical field; experience will be considered in lieu of a degree",
+           "• 5 years of relevant experience and a Bachelor's degree or its equivalent"):
+    eq("deg alt " + ln[:40], _d(ln), "alt")
+eq("deg alt next line", _d("• Bachelor's degree in Computer Science", "• Additional years of experience may be substituted for education"), "alt")
+
+# ---- clearance: one she must already hold ----
+_c = lambda title, *l: F.clearance(title, list(l))
+for t, ln in (("Test Engineer", "• Active Secret clearance required."), ("Test Engineer", "• Active or Current DoD Secret Clearance"),
+              ("QA Engineer", "Security Clearance Required: Secret"), ("QA Engineer", "Security Clearance: TS/SCI"),
+              ("QA Engineer", "Applicants may need to meet eligibility requirements; Secret clearance is required."),
+              ("QA Engineer", "• Must possess an active IT-II Non-Critical Sensitive security clearance or Tier 3 (T3) investigation."),
+              ("QA Engineer", "• Active Top Secret clearance (interim ok)"), ("Tester Engineer - Secret", ""),
+              ("Test Engineer (Clearance Required) - Remote", ""), ("QA Engineer", "We are seeking a Senior Quality Engineer with a Secret Clearance.")):
+    eq("clearance yes " + (ln or t)[:40], _c(t, ln), True)
+for t, ln in (("QA Engineer", "• Ability to obtain and maintain a Public Trust clearance."), ("QA Engineer", "• Active Secret clearance highly preferred."),
+              ("QA Engineer", "• U.S. citizenship and an active DoD SECRET clearance, or the ability to obtain one."),
+              ("QA Engineer", "• Must obtain a USMS clearance. An existing clearance is not required."),
+              ("QA Engineer", "• Candidates must be able to get a secret clearance."), ("QA Engineer", "The secret ingredients that make us special"),
+              ("QA Engineer", "Pay depends on location, applicable security clearance requirements and market conditions."),
+              ("QA Tester DHS Public Trust - Remote", "• Active Public Trust Clearance (any agency)"),
+              ("QA Engineer", "Department of Defense Secret security clearance obtainable within reasonable time.")):
+    eq("clearance no " + ln[:40], _c(t, ln), False)
+eq("clearance pref head", _c("QA Engineer", "Preferred Qualifications:", "• Active USA TS/SCI clearance"), False)
+eq("clearance heading only", _c("QA Engineer", "## Clearance Required:", "• Ability to obtain a Government security clearance"), False)
+
+# ---- AI roles below senior level; other professions out ----
+for t, exp in (("AI Trainer", True), ("Prompt Engineer", True), ("Senior AI Specialist", False), ("AI Engineer", False), ("Lead Prompt Engineer", False),
+               ("Tax Specialist (SME) - AI Evaluator", False), ("Operations Training and Stan Eval Specialist (B-52)", False),
+               ("QA Engineer, Tax Platform", True), ("Senior AI Quality Engineer", True), ("AI Evaluation Specialist", True),
+               ("Research Engineer, AI Evals", False), ("U.S. Real Estate Attorney for AI Evaluation", False)):
+    eq("title " + t, T.qa(t), exp)
+
+# ---- office jobs in other states: a third group, only when asked for ----
+eq("move off", F.classify([("Austin, TX", "")], None, "QA Engineer", "On site role"), ("drop", ""))
+eq("move on", F.classify([("Austin, TX", "")], None, "QA Engineer", "On site role", True)[0], "move")
+eq("move remote wins", F.classify([("Austin, TX", ""), ("Remote, US", "")], None, "QA Engineer", "", True)[0], "ok")
+eq("move raleigh wins", F.classify([("Austin, TX", ""), ("Durham, NC", "")], None, "QA Engineer", "", True), ("ok", "Raleigh area"))
+eq("move foreign", F.classify([("Toronto, Canada", "")], None, "QA Engineer", "", True)[0], "drop")
+
 # ---- degree ----
 D = lambda html: F.degree(to_lines(html))
 eq("deg required", D("<h3>Requirements</h3><ul><li>Bachelor's degree in Computer Science</li><li>5 years QA</li></ul>"), "required")
