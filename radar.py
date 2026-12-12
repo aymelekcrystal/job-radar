@@ -80,6 +80,24 @@ def posting_key(url):
     return ("oracle", m.group(1).lower(), m.group(2)) if m else None
 
 
+_TAIL = re.compile(r"(group|technologies|technology|tech|inc|llc|corp|corporation|careers|career|jobs|usa|us|global|holdings|company|co|ltd|external|\d+)$")
+
+
+def board_names(board):
+    """Names a company's address may be known by: "icwgroup|wd5|ICW" -> icwgroup, icw; "CognizantTechnologies2" ->
+    cognizanttechnologies2, cognizant. Used to match a company seen on a job platform with its own career site."""
+    k = norm(re.split(r"[|.]", board.replace("careers-", ""))[0])
+    out, cur = set(), k
+    for _ in range(4):
+        if len(cur) >= 4 or (len(cur) == 3 and cur != k):
+            out.add(cur)
+        nxt = _TAIL.sub("", cur)
+        if nxt == cur or len(nxt) < 3:
+            break
+        cur = nxt
+    return out
+
+
 class Radar:
     def __init__(self):
         self.cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
@@ -459,8 +477,7 @@ class Radar:
             self._names = defaultdict(set)
             for f in (ROOT / "data/boards").glob("*.txt"):
                 for b in read_list(f):
-                    k = norm(re.split(r"[|.]", b.replace("careers-", ""))[0])
-                    if len(k) >= 4:
+                    for k in board_names(b):
                         self._names[k].add((f.stem, b))
         found = defaultdict(set)
         for c in cs:

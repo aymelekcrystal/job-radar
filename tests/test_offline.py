@@ -90,6 +90,8 @@ for name, got, exp in [
     ("no remote", C([("United States - no remote", "")], desc="x"), "drop"), ("india", C([("Remote", "India")]), "drop")]:
     eq("loc " + name, got, exp)
 
+eq("board names", (radar.board_names("icwgroup|wd5|ICW"), radar.board_names("CognizantTechnologies2"), radar.board_names("acme")), ({"icwgroup", "icw"}, {"cognizanttechnologies2", "cognizanttechnologies", "cognizant"}, {"acme"}))
+
 # ---- startups: YC names tried on the startup systems, career links read out of Hacker News comments ----
 from jr import lists as _L
 _g = _L.startup_guesses([{"slug": "acme-ai"}, {"slug": "x"}, {"slug": None}])
