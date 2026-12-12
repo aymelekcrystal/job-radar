@@ -6,7 +6,7 @@ url, posted (ISO or ''), date_est (bool), salary, desc (HTML/plain or ''), detai
 import re
 from datetime import datetime, timedelta
 
-from .common import NOW, NotFound, http, iso, money, ld_jobposting
+from .common import NOW, BotCheck, NotFound, http, iso, money, ld_jobposting
 
 LABEL = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "workday": "Workday",
          "smartrecruiters": "SmartRecruiters", "breezy": "Breezy", "rippling": "Rippling", "recruitee": "Recruitee",
@@ -101,13 +101,27 @@ def workday_age(text):
     return int(m.group(2)) + (1 if "+" in w else 0)
 
 
+# Since 2026-11-15 most Workday data centers (wd1, wd3, wd5, ...) sit behind a Cloudflare bot check that refuses
+# GitHub's servers on the first request, at any speed (measured 2026-12-12: 150 of 153 refused; wd10, wd12, wd102,
+# wd105, wd108 answered 13 of 13). A data center that shows the check three times in a row is left alone for the
+# rest of the run, so the reachable ones are read in full. Postings of the others come from open dataset A.
+WD_REFUSED = {}
+
+
 def workday(board, terms, title_ok):
     tenant, wd, site = board.split("|")
+    if WD_REFUSED.get(wd, 0) >= 3:
+        raise BotCheck("bot check")
     base = f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{site}"
     seen, out = {}, []
     for term in terms:
-        r = http(base + "/jobs", method="POST", headers={"Content-Type": "application/json"},
-                 json={"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": term}, retries=1)
+        try:
+            r = http(base + "/jobs", method="POST", headers={"Content-Type": "application/json"},
+                     json={"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": term}, retries=1)
+        except BotCheck:
+            WD_REFUSED[wd] = WD_REFUSED.get(wd, 0) + 1
+            raise
+        WD_REFUSED[wd] = 0
         for p in r.json().get("jobPostings", []):
             path = p.get("externalPath")
             if path and path not in seen:
