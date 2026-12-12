@@ -50,7 +50,12 @@ _ICI = re.compile(r"https?://([a-z0-9.\-]+\.icims\.com)", re.I)
 _UKG = re.compile(r"https://([a-z0-9.\-]+)/([A-Za-z0-9]+)/JobBoard/([0-9a-fA-F\-]{36})")
 
 
-PROVEN = set(WATCHED) - {"oracle", "icims", "ukg", "paycom", "dayforce", "paylocity", "personio", "jobvite", "jazzhr"}    # direct readers that replace the dataset copy entirely
+# direct readers that replace the dataset copy entirely. Workday is not one of them any more: its own reader is
+# refused by a bot check for ~90% of companies since 2026-11-15 (see sources.workday), so the dataset copy is kept
+# and the same posting from both sources is merged in radar.decide (same tenant + requisition).
+PROVEN = set(WATCHED) - {"workday", "oracle", "icims", "ukg", "paycom", "dayforce", "paylocity", "personio", "jobvite", "jazzhr"}
+# Oracle addresses carry a pod code, not the company ("edmn.fa.us2.oraclecloud.com"): the dataset knows the names
+ORACLE_NAMES = {}
 
 
 def board_of(ats, url):
@@ -141,6 +146,10 @@ def stapply(manifest, cfg, titles):
         if ats in NOT_COMPANY or not titles.ok(title):
             continue
         counts[ats] += 1
+        if ats == "oracle" and company:
+            ob = board_of("oracle", u) or board_of("oracle", apply_url)
+            if ob and company.strip().lower() != ob.split(".")[0]:
+                ORACLE_NAMES[ob] = ORACLE_NAMES[ob.split("|")[0]] = host_company(company)
         if ats in WATCHED:
             b = board_of(ats, u) or board_of(ats, apply_url)
             if b:

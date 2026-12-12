@@ -27,6 +27,11 @@ class NotFound(Exception):
     pass
 
 
+class BotCheck(RuntimeError):
+    """The site answered with a "prove you are human" page (Cloudflare challenge). Waiting or retrying does not
+    help and we never try to pass such checks: the caller should leave this site alone for the rest of the run."""
+
+
 class Pacer:
     """Spreads requests per career system so it does not answer 429 (Too Many Requests).
     No delay while a system answers normally. Each 429 doubles the gap between two requests to that system
@@ -107,6 +112,8 @@ def http(url, method="GET", retries=2, timeout=30, **kw):
             continue
         if r.status_code in (404, 410):
             raise NotFound(url)
+        if r.status_code in (403, 429, 503) and r.headers.get("cf-mitigated") == "challenge":
+            raise BotCheck("bot check")
         if r.status_code == 429:
             last = "HTTP 429"
             PACER.throttled(url, _retry_after(r))

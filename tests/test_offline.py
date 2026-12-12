@@ -13,6 +13,14 @@ fails = []
 def eq(name, got, exp):
     if got != exp: fails.append(f"{name}: got {got!r}, expected {exp!r}")
 
+# ---- same posting through two doors ----
+eq("workday key", radar.posting_key("https://acme.wd1.myworkdayjobs.com/en-US/Careers/job/Remote-USA/Senior-QA-Engineer_R-12345?src=x"), ("workday", "acme", "r-12345"))
+eq("workday key 2", radar.posting_key("https://acme.wd1.myworkdayjobs.com/Careers/job/Remote/Senior-QA-Engineer_R-12345"), ("workday", "acme", "r-12345"))
+eq("oracle key", radar.posting_key("https://edmn.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_6001/job/92440"), ("oracle", "edmn.fa.us2.oraclecloud.com", "92440"))
+eq("oracle key 2", radar.posting_key("https://edmn.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/92440/apply/email"), ("oracle", "edmn.fa.us2.oraclecloud.com", "92440"))
+eq("no key", radar.posting_key("https://boards.greenhouse.io/acme/jobs/1"), None)
+assert "workday" not in wide.PROVEN and "greenhouse" in wide.PROVEN
+
 # ---- titles ----
 for _t in ("Cloud Validation & Release Engineer", "UAT Analyst", "Release Engineer", "AI Trainer", "Accessibility Specialist", "Test Lead"):
     assert T.ok(_t), _t

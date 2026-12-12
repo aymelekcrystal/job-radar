@@ -13,7 +13,7 @@ from pathlib import Path
 import yaml
 
 from jr import filters, lists, notify, platforms, resolve, sources, wide
-from jr.common import ET, NOW, NotFound, age_hours, iso, to_lines
+from jr.common import ET, NOW, BotCheck, NotFound, age_hours, iso, to_lines
 
 ROOT = Path(__file__).parent
 JOBS, DESC, STATE = ROOT / "docs/jobs.json", ROOT / "docs/desc.json", ROOT / "data/state.json"
@@ -65,6 +65,21 @@ def show_loc(locs):
     return out[0] + (f" (+{len(out) - 1} more)" if len(out) > 1 else "") if out else ""
 
 
+_WD_JOB = re.compile(r"https://([^./]+)\.wd\d+\.myworkdayjobs\.com/.*_([A-Za-z0-9\-]+)$")
+_ORA_JOB = re.compile(r"https://([a-z0-9.\-]+oraclecloud\.com)/.*/job/(\d+)", re.I)
+
+
+def posting_key(url):
+    """The posting itself, however it was reached: Workday tenant + requisition number, Oracle host + job number
+    (one job is listed on several sites of a host: .../sites/CX_1/job/92440 and .../sites/CX_6001/job/92440)."""
+    u = (url or "").split("?")[0].rstrip("/")
+    m = _WD_JOB.match(u)
+    if m:
+        return ("workday", m.group(1).lower(), m.group(2).lower())
+    m = _ORA_JOB.match(u)
+    return ("oracle", m.group(1).lower(), m.group(2)) if m else None
+
+
 class Radar:
     def __init__(self):
         self.cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
@@ -102,6 +117,8 @@ class Radar:
             return ats, board, "ok", keep, ids, len(cs)
         except NotFound:
             return ats, board, "404", [], None, 0
+        except BotCheck:
+            return ats, board, "bot check", [], None, 0
         except Exception as ex:
             return ats, board, f"{type(ex).__name__}: {str(ex)[:40]}", [], None, 0
 
@@ -212,7 +229,7 @@ class Radar:
 
     def workday_verify(self):
         gone = 0
-        for j in [j for j in self.jobs.values() if j["ats"] == "workday"]:
+        for j in [j for j in self.jobs.values() if j["ats"] == "workday" and j["via"] == "direct"]:   # dataset copies close with the dataset
             tenant, wd, site = j["board"].split("/", 1)[1].split("|")
             path = j["url"].split(f".myworkdayjobs.com/{site}", 1)[-1]
             if sources.workday_open(f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{site}", path) is False:
@@ -270,6 +287,8 @@ class Radar:
                                     "by_system": dict(sorted(counts.items(), key=lambda kv: -kv[1])),
                                     "watch_added": self.promote(promote), "snapshot": man.get("generated_at"), "ok": 1})
                 self.state["stapply_gen"] = man.get("generated_at")
+                if wide.ORACLE_NAMES:
+                    self.state.setdefault("oracle_names", {}).update(wide.ORACLE_NAMES)
         except Exception as ex:
             self.report.append({"source": "open dataset A (60+ career systems)", "ok": 0, "errors": 1, "error_types": f"{type(ex).__name__}: {str(ex)[:80]}"})
         try:
@@ -349,6 +368,12 @@ class Radar:
     def decide(self, cands, platform=False):
         keys = {(norm(j["title"]), norm(j["company"])): j["id"] for j in self.jobs.values()}
         urls = {j["url"].split("?")[0].rstrip("/").lower() for j in self.jobs.values()}
+        reqs = {posting_key(j["url"]): j["id"] for j in self.jobs.values() if posting_key(j["url"])}
+        names = self.state.get("oracle_names", {})
+        for c in list(cands) + list(self.jobs.values()):      # Oracle: the pod code is not a company name
+            if c["ats"] == "oracle" and c.get("via", "direct") == "direct" and c["board"].startswith("oracle/"):
+                b = c["board"].split("/", 1)[1]
+                c["company"] = names.get(b) or names.get(b.split("|")[0]) or c["company"]
         todo, seen_ids = [], set()
         for c in cands:
             if c["id"] in self.jobs:
@@ -367,17 +392,20 @@ class Radar:
                         self.state["seen"][c["id"]] = STAMP[:10]
                     continue
                 k, u = (norm(res["title"]), norm(res["company"])), res["url"].split("?")[0].rstrip("/").lower()
-                old = self.jobs.get(keys.get(k, ""))
+                rk = posting_key(res["url"])
+                old = self.jobs.get(keys.get(k, "")) or self.jobs.get(reqs.get(rk, ""))
                 if old and old["via"] in ("stapply", "feashliaa") and res["via"] == "direct":
                     # the same posting, now read from the company's system itself: keep its history, switch the source
                     res.update(notify=old["notify"], first_seen=old["first_seen"], stale=old.get("stale", False))
                     self.drop(old["id"])
                     stats["now direct"] += 1
                     stats["accepted"] -= 1          # not a new posting, only a better source for a known one
-                elif k in keys or u in urls:
+                elif k in keys or u in urls or (rk and rk in reqs):
                     stats["duplicate"] += 1
                     continue
                 keys[k] = res["id"]; urls.add(u)
+                if rk:
+                    reqs[rk] = res["id"]
                 self.desc[res["id"]] = res.pop("_text")
                 self.jobs[res["id"]] = res
                 stats["accepted"] += 1
