@@ -21,6 +21,16 @@ eq("oracle key 2", radar.posting_key("https://edmn.fa.us2.oraclecloud.com/hcmUI/
 eq("no key", radar.posting_key("https://boards.greenhouse.io/acme/jobs/1"), None)
 assert "workday" not in wide.PROVEN and "greenhouse" in wide.PROVEN
 
+# ---- mail worth starting the helper for ----
+from jr.mail_watch import worth_a_look as _hot
+assert _hot("Acme <noreply@applytojob.com>", "Application Status and Next Steps", "Thank you for applying. We have received your application.\n\nWe invite you to complete our challenge.")
+assert _hot("A <notifications@recruitment.acme.com>", "Your application: still interested?", "We've tried to get in touch. If you're still interested, please let us know your availability so we can arrange a suitable time for a call.")
+assert _hot("Dana <dana@acme.com>", "Re: QA Engineer", "Unfortunately Tuesday no longer works. Are you available Wednesday?")
+assert not _hot("Acme <no-reply@acme.com>", "Thank you for applying", "We received your application. If your background is a match, we will reach out to schedule an interview.")
+assert not _hot("Acme <no-reply@acme.com>", "Update on your application", "Unfortunately we will not be moving forward at this time.")
+assert not _hot("N <n@staffing.com>", "Excellent Opportunity for the position of Tester", "Job Title: Tester\nLocation: Remote\nDuration: 12 months. We can schedule a call.")
+assert not _hot("LinkedIn <jobs-noreply@linkedin.com>", "New jobs", "Interview tips")
+
 # ---- titles ----
 for _t in ("Cloud Validation & Release Engineer", "UAT Analyst", "Release Engineer", "AI Trainer", "Accessibility Specialist", "Test Lead"):
     assert T.ok(_t), _t
@@ -79,6 +89,72 @@ for name, got, exp in [
     ("empty", C([]), "drop"), ("poland code", C([("POL Remote - USVP", "")]), "drop"),
     ("no remote", C([("United States - no remote", "")], desc="x"), "drop"), ("india", C([("Remote", "India")]), "drop")]:
     eq("loc " + name, got, exp)
+
+eq("board names", (radar.board_names("icwgroup|wd5|ICW"), radar.board_names("CognizantTechnologies2"), radar.board_names("acme")), ({"icwgroup", "icw"}, {"cognizanttechnologies2", "cognizanttechnologies", "cognizant"}, {"acme"}))
+
+# ---- startups: YC names tried on the startup systems, career links read out of Hacker News comments ----
+from jr import lists as _L
+_g = _L.startup_guesses([{"slug": "acme-ai"}, {"slug": "x"}, {"slug": None}])
+eq("yc guess", (_g["ashby"], _g["lever"]), ({"acme-ai", "acmeai"}, {"acme-ai", "acmeai"}))
+_h = _L.links_in('Acme | QA Engineer | Remote (US) <a href="https:&#x2F;&#x2F;jobs.ashbyhq.com&#x2F;acme&#x2F;123">apply</a> or https://boards.greenhouse.io/betaco/jobs/9 and https://gamma.wd5.myworkdayjobs.com/en-US/External/job/1')
+eq("hn links", (_h.get("ashby"), _h.get("greenhouse"), _h.get("workday")), ({"acme"}, {"betaco"}, {"gamma|wd5|External"}))
+
+# ---- degree: only a real experience alternative or a wish passes ----
+_d = lambda *l: F.degree(list(l))
+for ln in ("• Bachelor's degree in Computer Science or a related field and 5 years of experience",
+           "• Bachelor's degree with five or more years of relevant experience",
+           "• Bachelor's degree required; Master's preferred",
+           "• Bachelor's degree in Engineering (Master's preferred)",
+           "• Bachelor’s degree, preferably in computer science or a related field",
+           "• Bachelor's degree in Engineering, Computer Science, or an equivalent technical degree",
+           "• BS in Computer Science or foreign equivalent",
+           "• BA/BS and 3 years in QA roles",
+           "• University degree required; STEM background preferred. An advanced degree is a plus."):
+    eq("deg strict " + ln[:40], _d(ln), "required")
+for ln in ("• Bachelor's degree in Computer Science or a related field, or equivalent work experience",
+           "• BS in Computer Science or 4+ years of relevant experience",
+           "• Bachelor's degree or equivalent",
+           "• Bachelor's degree in CS. Equivalent experience may be substituted for the degree.",
+           "• Bachelor's degree in CS or related field preferred",
+           "• Degree in Computer Science or similar experience",
+           "• Bachelor's degree in a technical field; experience will be considered in lieu of a degree",
+           "• 5 years of relevant experience and a Bachelor's degree or its equivalent"):
+    eq("deg alt " + ln[:40], _d(ln), "alt")
+eq("deg alt next line", _d("• Bachelor's degree in Computer Science", "• Additional years of experience may be substituted for education"), "alt")
+
+# ---- clearance: one she must already hold ----
+_c = lambda title, *l: F.clearance(title, list(l))
+for t, ln in (("Test Engineer", "• Active Secret clearance required."), ("Test Engineer", "• Active or Current DoD Secret Clearance"),
+              ("QA Engineer", "Security Clearance Required: Secret"), ("QA Engineer", "Security Clearance: TS/SCI"),
+              ("QA Engineer", "Applicants may need to meet eligibility requirements; Secret clearance is required."),
+              ("QA Engineer", "• Must possess an active IT-II Non-Critical Sensitive security clearance or Tier 3 (T3) investigation."),
+              ("QA Engineer", "• Active Top Secret clearance (interim ok)"), ("Tester Engineer - Secret", ""),
+              ("Test Engineer (Clearance Required) - Remote", ""), ("QA Engineer", "We are seeking a Senior Quality Engineer with a Secret Clearance.")):
+    eq("clearance yes " + (ln or t)[:40], _c(t, ln), True)
+for t, ln in (("QA Engineer", "• Ability to obtain and maintain a Public Trust clearance."), ("QA Engineer", "• Active Secret clearance highly preferred."),
+              ("QA Engineer", "• U.S. citizenship and an active DoD SECRET clearance, or the ability to obtain one."),
+              ("QA Engineer", "• Must obtain a USMS clearance. An existing clearance is not required."),
+              ("QA Engineer", "• Candidates must be able to get a secret clearance."), ("QA Engineer", "The secret ingredients that make us special"),
+              ("QA Engineer", "Pay depends on location, applicable security clearance requirements and market conditions."),
+              ("QA Tester DHS Public Trust - Remote", "• Active Public Trust Clearance (any agency)"),
+              ("QA Engineer", "Department of Defense Secret security clearance obtainable within reasonable time.")):
+    eq("clearance no " + ln[:40], _c(t, ln), False)
+eq("clearance pref head", _c("QA Engineer", "Preferred Qualifications:", "• Active USA TS/SCI clearance"), False)
+eq("clearance heading only", _c("QA Engineer", "## Clearance Required:", "• Ability to obtain a Government security clearance"), False)
+
+# ---- AI roles below senior level; other professions out ----
+for t, exp in (("AI Trainer", True), ("Prompt Engineer", True), ("Senior AI Specialist", False), ("AI Engineer", False), ("Lead Prompt Engineer", False),
+               ("Tax Specialist (SME) - AI Evaluator", False), ("Operations Training and Stan Eval Specialist (B-52)", False),
+               ("QA Engineer, Tax Platform", True), ("Senior AI Quality Engineer", True), ("AI Evaluation Specialist", True),
+               ("Research Engineer, AI Evals", False), ("U.S. Real Estate Attorney for AI Evaluation", False)):
+    eq("title " + t, T.qa(t), exp)
+
+# ---- office jobs in other states: a third group, only when asked for ----
+eq("move off", F.classify([("Austin, TX", "")], None, "QA Engineer", "On site role"), ("drop", ""))
+eq("move on", F.classify([("Austin, TX", "")], None, "QA Engineer", "On site role", True)[0], "move")
+eq("move remote wins", F.classify([("Austin, TX", ""), ("Remote, US", "")], None, "QA Engineer", "", True)[0], "ok")
+eq("move raleigh wins", F.classify([("Austin, TX", ""), ("Durham, NC", "")], None, "QA Engineer", "", True), ("ok", "Raleigh area"))
+eq("move foreign", F.classify([("Toronto, Canada", "")], None, "QA Engineer", "", True)[0], "drop")
 
 # ---- degree ----
 D = lambda html: F.degree(to_lines(html))

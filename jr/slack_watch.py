@@ -71,7 +71,7 @@ class Watch:
         if r.status_code != 204:
             raise RuntimeError(f"dispatch failed: HTTP {r.status_code}")
 
-    def backup_run(self, t=None, slots=((8, 17), (20, 17))):
+    def backup_run(self, t=None, slots=((2, 17), (8, 17), (14, 17), (20, 17))):
         """GitHub runs scheduled workflows late or not at all at busy times: 40 minutes after each of the helper's
         run times (UTC), if no run of it has started since, start one."""
         t = t or time.time()

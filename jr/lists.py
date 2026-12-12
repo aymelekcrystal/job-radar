@@ -9,7 +9,7 @@ Sources (all open):
 
 sync() runs once a day and only ever adds companies; a company that stops answering is skipped after 3 failures.
 """
-import csv, io, re
+import csv, html, io, re
 from pathlib import Path
 
 from .common import http
@@ -147,6 +147,64 @@ def from_other_lists():
                 v = parse(ats, "", str(c["slug"]))
                 if v:
                     found.setdefault(ats, set()).add(v)
+    except Exception:
+        pass
+    return found
+
+
+YC_HIRING = "https://raw.githubusercontent.com/yc-oss/api/main/companies/hiring.json"
+HN = "https://hn.algolia.com/api/v1/"
+STARTUP_SYSTEMS = ("ashby", "greenhouse", "lever", "workable")     # where small startups usually keep their postings
+
+
+def startup_guesses(companies):
+    """YC companies that are hiring: their short name is tried as the company address on the startup systems.
+    A wrong guess answers "not found" three times and is then left alone (state.dead), so guessing is cheap."""
+    found = {a: set() for a in STARTUP_SYSTEMS}
+    for c in companies:
+        slug = str(c.get("slug") or "").strip().lower()
+        if not re.fullmatch(r"[a-z0-9][a-z0-9\-]{2,40}", slug):
+            continue
+        for v in {slug, slug.replace("-", "")}:
+            for a in STARTUP_SYSTEMS:
+                found[a].add(v)
+    return found
+
+
+def links_in(text):
+    """Every career-system address written in a piece of text (a Hacker News hiring comment, a list, a page)."""
+    text = html.unescape(text or "")
+    found = {}
+    for ats in SYSTEMS:
+        if ats in ("jibe", "successfactors"):
+            continue
+        for url in re.findall(r"https?://[^\s\"'<>)]+", text):
+            v = parse(ats, url) if (ats not in PAT or re.search(PAT[ats], url, re.I)) else None
+            if v:
+                found.setdefault(ats, set()).add(v)
+    return found
+
+
+def from_startups(months=3):
+    """Small companies the big lists miss: YC companies that are hiring, and the career pages linked in
+    Hacker News "Who is hiring?" threads of the last months."""
+    found = {}
+    try:
+        for ats, ids in startup_guesses(http(YC_HIRING, retries=1, timeout=90).json()).items():
+            found.setdefault(ats, set()).update(ids)
+    except Exception:
+        pass
+    try:
+        stories = http(HN + "search_by_date?tags=story,author_whoishiring&hitsPerPage=12", retries=1).json().get("hits", [])
+        stories = [h for h in stories if "who is hiring" in (h.get("title") or "").lower()][:months]
+        for st in stories:
+            page, pages = 0, 1
+            while page < pages and page < 5:
+                d = http(HN + f"search?tags=comment,story_{st['objectID']}&hitsPerPage=1000&page={page}", retries=1, timeout=60).json()
+                pages, page = d.get("nbPages", 1), page + 1
+                for h in d.get("hits", []):
+                    for ats, ids in links_in(h.get("comment_text") or "").items():
+                        found.setdefault(ats, set()).update(ids)
     except Exception:
         pass
     return found
