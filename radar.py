@@ -253,7 +253,7 @@ class Radar:
     def sync_lists(self, man):
         """python radar.py --sync-lists : pull every open company list again (run by the loop once a day, in the background)."""
         found = defaultdict(set)
-        steps = [("open lists", lists.from_open_lists), ("other lists", lists.from_other_lists)]
+        steps = [("open lists", lists.from_open_lists), ("other lists", lists.from_other_lists), ("startups", lists.from_startups)]
         if man:
             steps.append(("dataset companies", lambda: lists.from_dataset(man)))
         done = []

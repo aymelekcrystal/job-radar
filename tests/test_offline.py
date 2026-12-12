@@ -90,6 +90,13 @@ for name, got, exp in [
     ("no remote", C([("United States - no remote", "")], desc="x"), "drop"), ("india", C([("Remote", "India")]), "drop")]:
     eq("loc " + name, got, exp)
 
+# ---- startups: YC names tried on the startup systems, career links read out of Hacker News comments ----
+from jr import lists as _L
+_g = _L.startup_guesses([{"slug": "acme-ai"}, {"slug": "x"}, {"slug": None}])
+eq("yc guess", (_g["ashby"], _g["lever"]), ({"acme-ai", "acmeai"}, {"acme-ai", "acmeai"}))
+_h = _L.links_in('Acme | QA Engineer | Remote (US) <a href="https:&#x2F;&#x2F;jobs.ashbyhq.com&#x2F;acme&#x2F;123">apply</a> or https://boards.greenhouse.io/betaco/jobs/9 and https://gamma.wd5.myworkdayjobs.com/en-US/External/job/1')
+eq("hn links", (_h.get("ashby"), _h.get("greenhouse"), _h.get("workday")), ({"acme"}, {"betaco"}, {"gamma|wd5|External"}))
+
 # ---- degree: only a real experience alternative or a wish passes ----
 _d = lambda *l: F.degree(list(l))
 for ln in ("• Bachelor's degree in Computer Science or a related field and 5 years of experience",
