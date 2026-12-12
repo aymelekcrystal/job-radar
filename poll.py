@@ -13,6 +13,7 @@ import requests
 from jr.notify import hid, markup
 from jr.vault import load_applied, save_applied, sync_copy
 from jr.slack_watch import Watch, start_buttons
+from jr.mail_watch import MailWatch
 
 ROOT = Path(__file__).parent
 TG, JOBS = ROOT / "data/tg.json", ROOT / "docs/jobs.json"
@@ -109,8 +110,10 @@ def main():
     allowed = json.dumps(["message", "callback_query", "channel_post"])
     watch = Watch()                                  # optional: Slack clicks -> private helper (jr/slack_watch.py)
     start_buttons(watch)
+    mail = MailWatch(watch.dispatch if watch.gh else None)   # optional: invitations reach Slack in minutes (jr/mail_watch.py)
     while time.time() < until - 10:
         watch.tick()
+        mail.tick()
         wait = int(min(50 if not watch.on else 25, until - time.time() - 10))
         try:
             r = requests.get(f"{BASE}/getUpdates", timeout=wait + 20,

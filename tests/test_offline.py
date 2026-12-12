@@ -21,6 +21,16 @@ eq("oracle key 2", radar.posting_key("https://edmn.fa.us2.oraclecloud.com/hcmUI/
 eq("no key", radar.posting_key("https://boards.greenhouse.io/acme/jobs/1"), None)
 assert "workday" not in wide.PROVEN and "greenhouse" in wide.PROVEN
 
+# ---- mail worth starting the helper for ----
+from jr.mail_watch import worth_a_look as _hot
+assert _hot("Acme <noreply@applytojob.com>", "Application Status and Next Steps", "Thank you for applying. We have received your application.\n\nWe invite you to complete our challenge.")
+assert _hot("A <notifications@recruitment.acme.com>", "Your application: still interested?", "We've tried to get in touch. If you're still interested, please let us know your availability so we can arrange a suitable time for a call.")
+assert _hot("Dana <dana@acme.com>", "Re: QA Engineer", "Unfortunately Tuesday no longer works. Are you available Wednesday?")
+assert not _hot("Acme <no-reply@acme.com>", "Thank you for applying", "We received your application. If your background is a match, we will reach out to schedule an interview.")
+assert not _hot("Acme <no-reply@acme.com>", "Update on your application", "Unfortunately we will not be moving forward at this time.")
+assert not _hot("N <n@staffing.com>", "Excellent Opportunity for the position of Tester", "Job Title: Tester\nLocation: Remote\nDuration: 12 months. We can schedule a call.")
+assert not _hot("LinkedIn <jobs-noreply@linkedin.com>", "New jobs", "Interview tips")
+
 # ---- titles ----
 for _t in ("Cloud Validation & Release Engineer", "UAT Analyst", "Release Engineer", "AI Trainer", "Accessibility Specialist", "Test Lead"):
     assert T.ok(_t), _t
