@@ -22,6 +22,7 @@ class Watch:
         self.seen = []          # recent signatures: a value seen before is not a new action
         self.parts = {}
         self.last_dispatch = 0.0
+        self.mail_done = None   # backup start of the helper's three daily mail checks
         self.slot_done = None   # backup start of the helper's twice-daily run (GitHub's own schedule can be skipped)
 
     def _s(self, method, **params):
@@ -92,6 +93,26 @@ class Watch:
             print("slack watch: helper run started (backup for a skipped schedule)", flush=True)
         self.slot_done = due[0]
 
+    def backup_mail(self, t=None, slots=((15, 0), (19, 30), (21, 45))):
+        """Her mail check times (10:00, 14:30, 16:45 New York, winter time; UTC here). GitHub skipped these schedules
+        too: 10 minutes after each, if its scheduled quick run has not started, start the mail check."""
+        t = t or time.time()
+        now = time.gmtime(t)
+        day = t - (now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec)
+        due = [d for d in (day + h * 3600 + m * 60 for h, m in slots) if 10 * 60 <= t - d <= 60 * 60]
+        if not due or self.mail_done == due[-1]:
+            return
+        self.repo = self.repo or self._repo()
+        r = requests.get(f"https://api.github.com/repos/{self.repo}/actions/workflows/quick.yml/runs", params={"per_page": 5, "event": "schedule"},
+                         headers={"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}, timeout=20)
+        if r.status_code != 200:
+            raise RuntimeError(f"run list failed: HTTP {r.status_code}")
+        started = [calendar.timegm(time.strptime(x["created_at"], "%Y-%m-%dT%H:%M:%SZ")) for x in r.json().get("workflow_runs", [])]
+        if not any(s >= due[-1] - 300 for s in started):
+            self.dispatch(inputs={"act": "mail"})
+            print("slack watch: mail check started (backup for a skipped schedule)", flush=True)
+        self.mail_done = due[-1]
+
     def tick(self, every=120):
         """Call often; checks Slack at most every `every` seconds. Never raises."""
         if not self.on or time.time() < self.next:
@@ -99,6 +120,7 @@ class Watch:
         self.next = time.time() + every
         try:
             self.backup_run()
+            self.backup_mail()
             sig = self.signature()
             if self.sig is None or sig == self.sig or sig in self.seen:
                 self.sig = sig                             # first look, nothing new, or a state seen before
