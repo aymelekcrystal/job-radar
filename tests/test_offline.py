@@ -436,5 +436,18 @@ _bt = sources.box_text(_page)
 assert "Playwright" in _bt and "Menu" not in _bt and "footer" not in _bt, _bt[:80]
 eq("box_text short", sources.box_text('<div class="description">tiny</div>'), "")
 
+# mail backup: one start per slot, however often the loop asks (real clock times are fractional)
+import calendar as _cal
+from unittest import mock as _mock
+from jr import slack_watch as _sw
+_w = _sw.Watch.__new__(_sw.Watch); _w.gh = "x"; _w.repo = "o/r"; _w.mail_done = None
+_starts = []
+_w.dispatch = lambda inputs=None, workflow="quick.yml": _starts.append(inputs)
+_resp = _mock.Mock(status_code=200); _resp.json = lambda: {"workflow_runs": []}
+_t0 = _cal.timegm((2026, 12, 12, 22, 0, 0))
+with _mock.patch.object(_sw.requests, "get", return_value=_resp), _mock.patch("builtins.print"):
+    for _k in range(12): _w.backup_mail(_t0 + 0.37 + _k * 120.013)
+eq("mail backup once per slot", _starts, [{"act": "mail"}])
+
 print("FAILED:\n  " + "\n  ".join(fails) if fails else "offline tests ok")
 sys.exit(1 if fails else 0)
