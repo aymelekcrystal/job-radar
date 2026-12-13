@@ -96,10 +96,10 @@ class Watch:
     def backup_mail(self, t=None, slots=((15, 0), (19, 30), (21, 45))):
         """Her mail check times (10:00, 14:30, 16:45 New York, winter time; UTC here). GitHub skipped these schedules
         too: 10 minutes after each, if its scheduled quick run has not started, start the mail check."""
-        t = t or time.time()
+        t = int(t or time.time())                    # whole seconds: a slot must compare equal on the next call
         now = time.gmtime(t)
         day = t - (now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec)
-        due = [d for d in (day + h * 3600 + m * 60 for h, m in slots) if 10 * 60 <= t - d <= 60 * 60]
+        due = [d for d in (day + h * 3600 + m * 60 for h, m in slots) if 10 * 60 <= t - d <= 40 * 60]
         if not due or self.mail_done == due[-1]:
             return
         self.repo = self.repo or self._repo()
