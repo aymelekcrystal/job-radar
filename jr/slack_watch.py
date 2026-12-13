@@ -73,13 +73,14 @@ class Watch:
             raise RuntimeError(f"dispatch failed: HTTP {r.status_code}")
 
     def backup_run(self, t=None, slots=((2, 17), (8, 17), (14, 17), (20, 17))):
-        """GitHub runs scheduled workflows late or not at all at busy times: 40 minutes after each of the helper's
-        run times (UTC), if no run of it has started since, start one."""
-        t = t or time.time()
+        """GitHub runs scheduled workflows late or not at all at busy times (Crystal 2026-12-13: "15:17 was an hour
+        ago, why has it not started?"): 2 minutes after each of the helper's run times (UTC), if no run of it has
+        started since, start one. A late scheduled run that comes after it finds the slot taken and stops at once."""
+        t = int(t or time.time())                    # whole seconds: a slot must compare equal on the next call
         now = time.gmtime(t)
         day = t - (now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec)
         due = [day + h * 3600 + m * 60 for h, m in slots]
-        due = [d for d in due + [d - 86400 for d in due] if 40 * 60 <= t - d <= 4 * 3600]
+        due = [d for d in due + [d - 86400 for d in due] if 2 * 60 <= t - d <= 4 * 3600]
         if not due or self.slot_done == due[0]:
             return
         self.repo = self.repo or self._repo()
@@ -95,11 +96,11 @@ class Watch:
 
     def backup_mail(self, t=None, slots=((15, 0), (19, 30), (21, 45))):
         """Her mail check times (10:00, 14:30, 16:45 New York, winter time; UTC here). GitHub skipped these schedules
-        too: 10 minutes after each, if its scheduled quick run has not started, start the mail check."""
+        too: 3 minutes after each, if its scheduled quick run has not started, start the mail check."""
         t = int(t or time.time())                    # whole seconds: a slot must compare equal on the next call
         now = time.gmtime(t)
         day = t - (now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec)
-        due = [d for d in (day + h * 3600 + m * 60 for h, m in slots) if 10 * 60 <= t - d <= 40 * 60]
+        due = [d for d in (day + h * 3600 + m * 60 for h, m in slots) if 3 * 60 <= t - d <= 40 * 60]
         if not due or self.mail_done == due[-1]:
             return
         self.repo = self.repo or self._repo()
