@@ -451,12 +451,18 @@ eq("mail backup once per slot", _starts, [{"act": "mail"}])
 
 # helper run backup: starts 2 minutes after the slot, once, however often the loop asks
 _w.slot_done = None; _starts.clear()
-_t1 = _cal.timegm((2026, 12, 13, 20, 17, 0))
+_t1 = _cal.timegm((2026, 12, 13, 14, 17, 0))
 with _mock.patch.object(_sw.requests, "get", return_value=_resp), _mock.patch("builtins.print"):
     _w.backup_run(_t1 + 60.5)                                  # 1 minute after: GitHub may still start it
     eq("run backup waits for the schedule", _starts, [])
     for _k in range(10): _w.backup_run(_t1 + 120.37 + _k * 120.013)
 eq("run backup once per slot", _starts, [None])
+# two runs a day since 2026-12-14 (free minutes): 08:17 and 20:17 UTC are no longer slots
+_w.slot_done = None; _starts.clear()
+with _mock.patch.object(_sw.requests, "get", return_value=_resp), _mock.patch("builtins.print"):
+    _w.backup_run(_cal.timegm((2026, 12, 13, 8, 19, 0)))
+    _w.backup_run(_cal.timegm((2026, 12, 13, 20, 19, 0)))
+eq("no run backup for the dropped slots", _starts, [])
 
 print("FAILED:\n  " + "\n  ".join(fails) if fails else "offline tests ok")
 sys.exit(1 if fails else 0)
