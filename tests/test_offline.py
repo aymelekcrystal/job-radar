@@ -443,7 +443,7 @@ from unittest import mock as _mock
 from jr import slack_watch as _sw
 def _watch():
     w = _sw.Watch.__new__(_sw.Watch); w.gh = "x"; w.repo = "o/r"; w.mail_done = None; w.slot_done = None
-    w.lock = _sw.threading.Lock(); w.presses = []; w.first_press = w.last_press = 0.0
+    w.lock = _sw.threading.Lock(); w.send_lock = _sw.threading.Lock(); w.presses = []; w.first_press = w.last_press = 0.0
     w.parts = None; w.seen = set()
     return w
 _w = _watch()
@@ -494,10 +494,12 @@ eq("no run 10 hours after a slot", _starts, [])
 # only what people do starts a quick run: the bot's own posts, edits and deletions do not
 _w3 = _watch()
 eq("first look starts nothing", _w3.changed({"C/1": "a"}), [])
-_w3.parts = {"C/1": "a"}
+_w3.remember({"C/1": "a"}); _w3.parts = {"C/1": "a"}
 eq("bot posts/deletions are not actions", _w3.changed({}), [])
 eq("a message coming back unchanged is not new", _w3.changed({"C/1": "a"}), [])
 eq("her new reaction is new", _w3.changed({"C/1": "a", "C/2": "b"}), ["C/2"])
+eq("still new until remembered (a failed check must not lose it)", _w3.changed({"C/1": "a", "C/2": "b"}), ["C/2"])
+_w3.remember({"C/1": "a", "C/2": "b"})
 eq("her changed reaction is new", _w3.changed({"C/1": "a2", "C/2": "b"}), ["C/1"])
 
 # her reply in a thread is an action; the bot's own later replies in that thread are not
@@ -520,7 +522,12 @@ with _mock.patch.object(_sw.requests, "get", return_value=_busy), _mock.patch("b
     _w8.run_slot(_cal.timegm((2026, 12, 14, 2, 20, 0)))
 eq("a manual check run is not the slot run", _s8, ["run.yml"])
 # no mail check start while a full run is going (it reads mail itself); retried on the next tick
-_busy.json = lambda: {"workflow_runs": [], "total_count": 1}
+_busy.json = lambda: {"workflow_runs": [{"created_at": "2026-12-14T14:17:00Z", "display_title": "recheck"}]}
+with _mock.patch.object(_sw.requests, "get", return_value=_busy), _mock.patch("builtins.print"):
+    _w8.mail_slot(_cal.timegm((2026, 12, 14, 15, 2, 0)))
+eq("a manual recheck does not hold the mail check", _s8, ["run.yml", "quick.yml"])
+_s8[:] = ["run.yml"]; _w8.mail_done = None
+_busy.json = lambda: {"workflow_runs": [{"created_at": "2026-12-14T14:17:00Z", "display_title": "slot run"}]}
 with _mock.patch.object(_sw.requests, "get", return_value=_busy), _mock.patch("builtins.print"):
     _w8.mail_slot(_cal.timegm((2026, 12, 14, 15, 2, 0)))
 eq("mail check waits for a full run", (_s8, _w8.mail_done), (["run.yml"], None))
@@ -540,6 +547,23 @@ with _mock.patch("builtins.print"):
     eq("tick: busy full run holds the start", (_w9.tick(), _s9, _w9.pending), (False, [], True))
     _w9.next = 0
     eq("tick: started after the full run", (_w9.tick(), _s9, _w9.pending), (True, ["quick.yml"], False))
+
+# a failed thread-reply check keeps her action for the next tick
+_w10 = _watch(); _w10.on = True; _w10.next = 0; _w10.pending = False; _w10.last_dispatch = 0.0; _s10 = []
+_w10.dispatch = lambda inputs=None, workflow="quick.yml": _s10.append(workflow)
+_w10.run_slot = _w10.mail_slot = lambda: None; _w10.full_run_busy = lambda: False
+_o1 = json.dumps([[], ["U1"], "4.0"]); _n1 = json.dumps([[], ["U1"], "6.0"])
+_v10 = iter([{"C/1.0": _o1}, {"C/1.0": _n1}, {"C/1.0": _n1}])
+_w10.touched = lambda: next(_v10)
+_calls10 = []
+def _bo(k, o, n):
+    _calls10.append(1)
+    if len(_calls10) == 1: raise RuntimeError("slack conversations.replies: ratelimited")
+    return False
+_w10.bot_only = _bo
+with _mock.patch("builtins.print"):
+    _w10.tick(); _w10.next = 0; _w10.tick(); _w10.next = 0
+    eq("reply kept after a failed check", (_w10.tick(), _s10), (True, ["quick.yml"]))
 
 # Atla presses close together go out as one run per presser, ids one per line
 _w4 = _watch(); _sent = []

@@ -88,7 +88,7 @@ def _text(msg):
 
 
 class MailWatch:
-    def __init__(self, dispatch):
+    def __init__(self, dispatch, busy=None):
         self.user = (os.getenv("GMAIL_USER") or "").strip()
         self.pw = (os.getenv("GMAIL_APP_PASSWORD") or "").replace(" ", "").strip()
         self.dispatch = dispatch
@@ -96,6 +96,7 @@ class MailWatch:
         self.last = None                  # highest mail number seen; the first look only notes where the inbox ends
         self.next = 0.0
         self.pending = False
+        self.busy = busy or (lambda: False)   # a full run of the helper is going: it reads mail itself; wait
         self.last_start = 0.0
         print(f"mail watch: {'on' if self.on else 'off (GMAIL_USER / GMAIL_APP_PASSWORD not set)'}", flush=True)
 
@@ -134,7 +135,7 @@ class MailWatch:
         self.next = time.time() + every
         try:
             self.pending = self._new() or self.pending
-            if self.pending and time.time() - self.last_start >= 600:      # at most one helper start per 10 minutes
+            if self.pending and time.time() - self.last_start >= 600 and not self.busy():   # one start per 10 min, none during a full run
                 self.dispatch({"act": "mail"})
                 self.pending, self.last_start = False, time.time()
                 print("mail watch: helper started", flush=True)

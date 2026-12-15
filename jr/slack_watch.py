@@ -31,6 +31,7 @@ class Watch:
         self.mail_done = None   # mail check slot already handled
         self.slot_done = None   # run slot already handled
         self.lock = threading.Lock()
+        self.send_lock = threading.Lock()   # one flush at a time: a final flush waits for one that is sending
         self.presses = []       # Atla presses waiting to be sent as one run: (job id, user)
         self.first_press = 0.0
         self.last_press = 0.0
@@ -53,7 +54,7 @@ class Watch:
         for c in chans:
             if not c.get("is_member"):
                 continue
-            for m in self._s("conversations.history", channel=c["id"], oldest=oldest, limit=100).get("messages", []):
+            for m in self._history(c["id"], oldest):
                 if m.get("user") != self.bot and not m.get("bot_id"):
                     continue                          # only the helper's own posts matter
                 reacts = sorted(f"{r['name']}:{','.join(sorted(h))}" for r in m.get("reactions", []) if (h := [u for u in r.get("users", []) if u != self.bot]))
@@ -62,17 +63,27 @@ class Watch:
                     out[f"{c['id']}/{m['ts']}"] = json.dumps([reacts, people, m.get("latest_reply", "") if people else ""])
         return out
 
+    def _history(self, channel, oldest, pages=5):
+        """The channel's messages since `oldest`, newest first, following Slack's pages (100 per page)."""
+        cursor = None
+        for _ in range(pages):
+            r = self._s("conversations.history", channel=channel, oldest=oldest, limit=100, **({"cursor": cursor} if cursor else {}))
+            yield from r.get("messages", [])
+            cursor = (r.get("response_metadata") or {}).get("next_cursor")
+            if not (r.get("has_more") and cursor):
+                return
+
     def changed(self, now):
         """Messages whose people-actions are new since the last look. A message that drops out (deleted, older than
-        14 days) or comes back unchanged is not new."""
+        14 days) or comes back unchanged is not new. Call remember(now) once the new ones are handled."""
         if self.parts is None:
-            self.seen.update(now.items())
             return []
-        new = sorted(k for k, v in now.items() if (k, v) not in self.seen)
+        return sorted(k for k, v in now.items() if (k, v) not in self.seen)
+
+    def remember(self, now):
         self.seen.update(now.items())
         if len(self.seen) > 5000:
             self.seen = set(now.items())
-        return new
 
     def _repo(self):
         # the token is limited to the helper's repository: the only private repo it can see
@@ -106,11 +117,12 @@ class Watch:
         minute) and her action would wait for the next full run. Starts are held back until it is done."""
         self.repo = self.repo or self._repo()
         for status in ("in_progress", "queued"):
-            r = requests.get(f"https://api.github.com/repos/{self.repo}/actions/workflows/run.yml/runs", params={"per_page": 1, "status": status},
+            r = requests.get(f"https://api.github.com/repos/{self.repo}/actions/workflows/run.yml/runs", params={"per_page": 20, "status": status},
                              headers={"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}, timeout=20)
             if r.status_code != 200:
                 raise RuntimeError(f"run list failed: HTTP {r.status_code}")
-            if r.json().get("total_count"):
+            # only full runs read Slack and mail; a manual recheck or check does not, so it holds nothing back
+            if any((x.get("display_title") or "") in ("slot run", "run") for x in r.json().get("workflow_runs", [])):
                 return True
         return False
 
@@ -163,6 +175,14 @@ class Watch:
         """Send queued presses as one run once none came for BATCH_WAIT seconds (at most 3 minutes after the
         first). One run per presser (the helper checks the presser is its owner); ids one per line, under ~900
         characters per run."""
+        if not self.send_lock.acquire(timeout=60 if force else 0):
+            return 0
+        try:
+            return self._flush(now, force)
+        finally:
+            self.send_lock.release()
+
+    def _flush(self, now, force):
         now = now or time.time()
         with self.lock:
             if not self.presses or not (force or now - self.last_press >= BATCH_WAIT or now - self.first_press >= 180):
@@ -221,6 +241,7 @@ class Watch:
             old = self.parts or {}
             new = [k for k in self.changed(now) if not (k in old and self.bot_only(k, old[k], now[k]))]
             self.parts = now
+            self.remember(now)                             # only after every check above worked: nothing is lost
             if new:
                 print(f"slack watch: {len(new)} new action(s) of people", flush=True)   # counts only: this log is public
                 self.pending = True
