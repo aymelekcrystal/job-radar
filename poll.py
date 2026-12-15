@@ -4,7 +4,7 @@ greets new chats with their ID and remembers tabs created by hand.
 
 Usage: python poll.py <unix time to stop at>
 """
-import html, json, os, sys, time
+import html, json, os, signal, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -110,6 +110,8 @@ def main():
     allowed = json.dumps(["message", "callback_query", "channel_post"])
     watch = Watch()                                  # optional: Slack clicks -> private helper (jr/slack_watch.py)
     start_buttons(watch)
+    # Atla presses wait up to a few minutes to go out together: never lose them when the loop hands over
+    signal.signal(signal.SIGTERM, lambda *_: (watch.flush_presses(force=True), sys.exit(0)))
     mail = MailWatch(watch.dispatch if watch.gh else None)   # optional: invitations reach Slack in minutes (jr/mail_watch.py)
     while time.time() < until - 10:
         watch.tick()
@@ -134,6 +136,7 @@ def main():
             except Exception as ex:
                 print("poll: update failed:", type(ex).__name__, flush=True)
         dump(TG, tg)
+    watch.flush_presses(force=True)                  # presses still waiting go out before this job ends
 
 
 if __name__ == "__main__":

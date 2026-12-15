@@ -101,6 +101,19 @@ class Watch:
         return [(calendar.timegm(time.strptime(x["created_at"], "%Y-%m-%dT%H:%M:%SZ")), x.get("display_title") or "")
                 for x in r.json().get("workflow_runs", [])]
 
+    def full_run_busy(self):
+        """A full run is going or waiting: it reads Slack and mail itself, and quick.yml would only skip (a billed
+        minute) and her action would wait for the next full run. Starts are held back until it is done."""
+        self.repo = self.repo or self._repo()
+        for status in ("in_progress", "queued"):
+            r = requests.get(f"https://api.github.com/repos/{self.repo}/actions/workflows/run.yml/runs", params={"per_page": 1, "status": status},
+                             headers={"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}, timeout=20)
+            if r.status_code != 200:
+                raise RuntimeError(f"run list failed: HTTP {r.status_code}")
+            if r.json().get("total_count"):
+                return True
+        return False
+
     @staticmethod
     def _due(t, slots, after, until):
         """Slot times (today's and yesterday's) that are between `after` and `until` seconds ago."""
@@ -117,7 +130,7 @@ class Watch:
         due = self._due(t, slots, 60, 4 * 3600)
         if not due or self.slot_done == due[-1]:
             return
-        if not any(s >= due[-1] - 600 for s, _ in self._runs("run.yml")):
+        if not any(s >= due[-1] - 600 and name in ("slot run", "run") for s, name in self._runs("run.yml")):
             self.dispatch({"slot": "yes"}, workflow="run.yml")
             print("slack watch: helper run started", flush=True)
         self.slot_done = due[-1]
@@ -130,6 +143,8 @@ class Watch:
         if not due or self.mail_done == due[-1]:
             return
         if not any(s >= due[-1] - 60 and name == "mail check" for s, name in self._runs("quick.yml")):
+            if self.full_run_busy():
+                return                                   # asked again next tick, inside the 40-minute window
             self.dispatch(inputs={"act": "mail"})
             print("slack watch: mail check started", flush=True)
         self.mail_done = due[-1]
@@ -140,7 +155,7 @@ class Watch:
         with self.lock:
             if not self.presses:
                 self.first_press = now
-            if all(j != job for j, _ in self.presses):
+            if (job, user) not in self.presses:
                 self.presses.append((job, user))
             self.last_press = now
 
@@ -176,32 +191,51 @@ class Watch:
                 chunk = [job] if job is not None else []
         return sent
 
+    def bot_only(self, key, old, new):
+        """True when the only change on a message is a newer thread reply, and every reply since the last look is the
+        bot's own (outcome notes, screenshots, questions it posts): no run needed for that."""
+        o, n = json.loads(old), json.loads(new)
+        if o[:2] != n[:2] or not o[2]:
+            return False
+        channel, ts = key.split("/", 1)
+        msgs = self._s("conversations.replies", channel=channel, ts=ts, oldest=o[2], limit=200).get("messages", [])
+        return all(m.get("user") == self.bot or m.get("bot_id") for m in msgs if m.get("ts") != ts and float(m.get("ts", 0)) > float(o[2]))
+
     def tick(self, every=120):
-        """Call often; checks Slack at most every `every` seconds. Never raises."""
+        """Call often; checks Slack at most every `every` seconds. Never raises. The run slot, the mail slot and the
+        Slack look are tried separately, so a failure in one never holds up the others."""
         self.flush_presses()
         if not self.on or time.time() < self.next:
             return False
         self.next = time.time() + every
+        failed = False
+        for part in (self.run_slot, self.mail_slot):
+            try:
+                part()
+            except Exception as e:
+                print(f"slack watch: {_err(e)}", flush=True)
+                failed = True
+        started = False
         try:
-            self.run_slot()
-            self.mail_slot()
             now = self.touched()
-            new = self.changed(now)
+            old = self.parts or {}
+            new = [k for k in self.changed(now) if not (k in old and self.bot_only(k, old[k], now[k]))]
             self.parts = now
             if new:
                 print(f"slack watch: {len(new)} new action(s) of people", flush=True)   # counts only: this log is public
                 self.pending = True
-            if not self.pending or time.time() - self.last_dispatch < 300:
-                return False                               # nothing new, or at most one start per 5 minutes
-            self.dispatch()
-            self.last_dispatch = time.time()
-            self.pending = False
-            print("slack watch: helper started", flush=True)
-            return True
+            if self.pending and time.time() - self.last_dispatch >= 300 and not self.full_run_busy():
+                self.dispatch()                            # at most one start per 5 minutes; none while a full run goes
+                self.last_dispatch = time.time()
+                self.pending = False
+                started = True
+                print("slack watch: helper started", flush=True)
         except Exception as e:
             print(f"slack watch: {_err(e)}", flush=True)
+            failed = True
+        if failed:
             self.next = time.time() + 600                  # back off on errors
-            return False
+        return started
 
 
 def _err(e):

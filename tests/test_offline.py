@@ -500,6 +500,47 @@ eq("a message coming back unchanged is not new", _w3.changed({"C/1": "a"}), [])
 eq("her new reaction is new", _w3.changed({"C/1": "a", "C/2": "b"}), ["C/2"])
 eq("her changed reaction is new", _w3.changed({"C/1": "a2", "C/2": "b"}), ["C/1"])
 
+# her reply in a thread is an action; the bot's own later replies in that thread are not
+_w6 = _watch(); _w6.bot = "B"
+_w6._s = lambda method, **p: {"messages": [{"ts": "1.0"}, {"ts": "5.0", "user": "B"}]}
+_o = json.dumps([[], ["U1"], "4.0"]); _n = json.dumps([[], ["U1"], "5.0"])
+eq("bot reply in her thread is not an action", _w6.bot_only("C/1.0", _o, _n), True)
+_w6._s = lambda method, **p: {"messages": [{"ts": "1.0"}, {"ts": "5.0", "user": "B"}, {"ts": "6.0", "user": "U1"}]}
+eq("her new reply is an action", _w6.bot_only("C/1.0", _o, json.dumps([[], ["U1"], "6.0"])), False)
+eq("a new reaction is an action", _w6.bot_only("C/1.0", _o, json.dumps([["ok:U1"], ["U1"], "4.0"])), False)
+# her press is kept even when someone else pressed the same job first
+_w7 = _watch(); _w7.press("job:a", "OTHER", now=1); _w7.press("job:a", "U1", now=2)
+eq("presses kept per presser", _w7.presses, [("job:a", "OTHER"), ("job:a", "U1")])
+# a manual check/poll run does not count as the slot's run
+_w8 = _watch(); _s8 = []
+_w8.dispatch = lambda inputs=None, workflow="quick.yml": _s8.append(workflow)
+_runs[:] = [{"created_at": "2026-12-14T02:10:00Z", "display_title": "check"}]
+_busy = _mock.Mock(status_code=200); _busy.json = lambda: {"workflow_runs": _runs, "total_count": 0}
+with _mock.patch.object(_sw.requests, "get", return_value=_busy), _mock.patch("builtins.print"):
+    _w8.run_slot(_cal.timegm((2026, 12, 14, 2, 20, 0)))
+eq("a manual check run is not the slot run", _s8, ["run.yml"])
+# no mail check start while a full run is going (it reads mail itself); retried on the next tick
+_busy.json = lambda: {"workflow_runs": [], "total_count": 1}
+with _mock.patch.object(_sw.requests, "get", return_value=_busy), _mock.patch("builtins.print"):
+    _w8.mail_slot(_cal.timegm((2026, 12, 14, 15, 2, 0)))
+eq("mail check waits for a full run", (_s8, _w8.mail_done), (["run.yml"], None))
+_runs.clear()
+
+# tick: a new action of hers waits while a full run goes, then starts one quick run; a slot failure does not block it
+_w9 = _watch(); _w9.on = True; _w9.next = 0; _w9.pending = False; _w9.last_dispatch = 0.0; _s9 = []
+_w9.dispatch = lambda inputs=None, workflow="quick.yml": _s9.append(workflow)
+def _boom(*a, **k): raise RuntimeError("run list failed: HTTP 500")
+_w9.run_slot = _boom; _w9.mail_slot = lambda: None
+_views = iter([{}, {"C/1": "x"}, {"C/1": "x"}])
+_w9.touched = lambda: next(_views)
+_states = iter([True, False])
+_w9.full_run_busy = lambda: next(_states)
+with _mock.patch("builtins.print"):
+    _w9.tick(); _w9.next = 0
+    eq("tick: busy full run holds the start", (_w9.tick(), _s9, _w9.pending), (False, [], True))
+    _w9.next = 0
+    eq("tick: started after the full run", (_w9.tick(), _s9, _w9.pending), (True, ["quick.yml"], False))
+
 # Atla presses close together go out as one run per presser, ids one per line
 _w4 = _watch(); _sent = []
 _w4.dispatch = lambda inputs=None, workflow="quick.yml": _sent.append(inputs)
