@@ -1,13 +1,19 @@
 """Optional watcher for a private helper: when a person reacts or replies to the helper bot's messages in Slack,
-start the helper's quick workflow so the change is acted on within minutes. Also starts the helper's twice-daily
-run when GitHub skipped its schedule. Reads only; keeps no data on disk.
+start the helper's quick workflow so the change is acted on within minutes. Also the helper's clock: its private
+repository spends paid-for Actions minutes and GitHub started its schedules hours late, so this always-on loop (a
+public repository, free minutes) starts its twice-daily run and her three mail checks. Reads only; no data on disk.
 Env (all optional; without them nothing runs): SLACK_BOT_TOKEN, SYNC_DISPATCH_TOKEN (a fine-grained GitHub token
 that can only start workflows of the helper's private repository)."""
-import calendar, hashlib, json, os, time
+import calendar, json, os, threading, time
 
 import requests
 
 SLACK = "https://slack.com/api/"
+
+
+RUN_SLOTS = ((2, 17), (14, 17))              # the helper's two daily runs (UTC); its own repo has no schedule
+MAIL_SLOTS = ((15, 0), (19, 30), (21, 45))   # her mail checks: 10:00, 14:30, 16:45 New York (winter time)
+BATCH_WAIT = 45                              # Atla presses within this many seconds of each other share one run
 
 
 class Watch:
@@ -15,15 +21,20 @@ class Watch:
         self.slack = (os.getenv("SLACK_BOT_TOKEN") or "").strip()
         self.gh = (os.getenv("SYNC_DISPATCH_TOKEN") or "").strip()
         self.on = bool(self.slack and self.gh)
-        self.sig = None
         self.bot = None
         self.repo = None
         self.next = 0.0
-        self.seen = []          # recent signatures: a value seen before is not a new action
-        self.parts = {}
+        self.parts = None       # message -> what people did on it, at the last look
+        self.seen = set()       # (message, what people did) pairs seen before: never a new action twice
+        self.pending = False    # a new action waits for the 5-minute spacing
         self.last_dispatch = 0.0
-        self.mail_done = None   # backup start of the helper's three daily mail checks
-        self.slot_done = None   # backup start of the helper's twice-daily run (GitHub's own schedule can be skipped)
+        self.mail_done = None   # mail check slot already handled
+        self.slot_done = None   # run slot already handled
+        self.lock = threading.Lock()
+        self.send_lock = threading.Lock()   # one flush at a time: a final flush waits for one that is sending
+        self.presses = []       # Atla presses waiting to be sent as one run: (job id, user)
+        self.first_press = 0.0
+        self.last_press = 0.0
 
     def _s(self, method, **params):
         r = requests.get(SLACK + method, params=params, headers={"Authorization": f"Bearer {self.slack}"}, timeout=20).json()
@@ -31,29 +42,48 @@ class Watch:
             raise RuntimeError(f"slack {method}: {r.get('error')}")
         return r
 
-    def signature(self):
+    def touched(self):
+        """The helper bot's messages (last 14 days) that people reacted to or answered in the thread, with what they
+        did. The bot's own posts, edits and deletions are left out: they never need a run (before 2026-12-15 every
+        full run's new posts started an empty quick run, about one wasted Actions minute each)."""
         if not self.bot:
             self.bot = self._s("auth.test")["user_id"]
-        parts = []
+        out = {}
         chans = self._s("conversations.list", types="public_channel,private_channel", exclude_archived="true", limit=200)["channels"]
         oldest = str(time.time() - 14 * 86400)
         for c in chans:
             if not c.get("is_member"):
                 continue
-            for m in self._s("conversations.history", channel=c["id"], oldest=oldest, limit=100).get("messages", []):
+            for m in self._history(c["id"], oldest):
                 if m.get("user") != self.bot and not m.get("bot_id"):
                     continue                          # only the helper's own posts matter
-                # only what people did: their reactions and their thread replies (the bot's own are ignored)
                 reacts = sorted(f"{r['name']}:{','.join(sorted(h))}" for r in m.get("reactions", []) if (h := [u for u in r.get("users", []) if u != self.bot]))
                 people = sorted(u for u in m.get("reply_users", []) if u != self.bot)
-                parts.append([c["id"], m["ts"], reacts, people, m.get("latest_reply", "") if people else ""])
-        now = {f"{p[0]}/{p[1]}": json.dumps(p[2:]) for p in parts}
-        if self.parts:
-            diff = sorted(k for k in set(now) | set(self.parts) if now.get(k) != self.parts.get(k))
-            if diff:
-                print(f"slack watch: {len(diff)} message(s) changed", flush=True)   # counts only: this log is public
-        self.parts = now
-        return hashlib.sha256(json.dumps(sorted(parts)).encode()).hexdigest()
+                if reacts or people:
+                    out[f"{c['id']}/{m['ts']}"] = json.dumps([reacts, people, m.get("latest_reply", "") if people else ""])
+        return out
+
+    def _history(self, channel, oldest, pages=5):
+        """The channel's messages since `oldest`, newest first, following Slack's pages (100 per page)."""
+        cursor = None
+        for _ in range(pages):
+            r = self._s("conversations.history", channel=channel, oldest=oldest, limit=100, **({"cursor": cursor} if cursor else {}))
+            yield from r.get("messages", [])
+            cursor = (r.get("response_metadata") or {}).get("next_cursor")
+            if not (r.get("has_more") and cursor):
+                return
+
+    def changed(self, now):
+        """Messages whose people-actions are new since the last look. A message that drops out (deleted, older than
+        14 days) or comes back unchanged is not new. Call remember(now) once the new ones are handled."""
+        if self.parts is None:
+            return []
+        return sorted(k for k, v in now.items() if (k, v) not in self.seen)
+
+    def remember(self, now):
+        self.seen.update(now.items())
+        if len(self.seen) > 5000:
+            self.seen = set(now.items())
 
     def _repo(self):
         # the token is limited to the helper's repository: the only private repo it can see
@@ -72,74 +102,161 @@ class Watch:
         if r.status_code != 204:
             raise RuntimeError(f"dispatch failed: HTTP {r.status_code}")
 
-    def backup_run(self, t=None, slots=((2, 17), (14, 17))):
-        """GitHub runs scheduled workflows late or not at all at busy times (Crystal 2026-12-13: "15:17 was an hour
-        ago, why has it not started?"): 2 minutes after each of the helper's run times (UTC), if no run of it has
-        started since, start one. A late scheduled run that comes after it finds the slot taken and stops at once."""
-        t = int(t or time.time())                    # whole seconds: a slot must compare equal on the next call
+    def _runs(self, workflow):
+        """Recent runs of a helper workflow: (start time, run name)."""
+        self.repo = self.repo or self._repo()
+        r = requests.get(f"https://api.github.com/repos/{self.repo}/actions/workflows/{workflow}/runs", params={"per_page": 20},
+                         headers={"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}, timeout=20)
+        if r.status_code != 200:
+            raise RuntimeError(f"run list failed: HTTP {r.status_code}")
+        return [(calendar.timegm(time.strptime(x["created_at"], "%Y-%m-%dT%H:%M:%SZ")), x.get("display_title") or "")
+                for x in r.json().get("workflow_runs", [])]
+
+    def full_run_busy(self):
+        """A full run is going or waiting: it reads Slack and mail itself, and quick.yml would only skip (a billed
+        minute) and her action would wait for the next full run. Starts are held back until it is done."""
+        self.repo = self.repo or self._repo()
+        for status in ("in_progress", "queued"):
+            r = requests.get(f"https://api.github.com/repos/{self.repo}/actions/workflows/run.yml/runs", params={"per_page": 20, "status": status},
+                             headers={"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}, timeout=20)
+            if r.status_code != 200:
+                raise RuntimeError(f"run list failed: HTTP {r.status_code}")
+            # only full runs read Slack and mail; a manual recheck or check does not, so it holds nothing back
+            if any((x.get("display_title") or "") in ("slot run", "run") for x in r.json().get("workflow_runs", [])):
+                return True
+        return False
+
+    @staticmethod
+    def _due(t, slots, after, until):
+        """Slot times (today's and yesterday's) that are between `after` and `until` seconds ago."""
         now = time.gmtime(t)
         day = t - (now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec)
         due = [day + h * 3600 + m * 60 for h, m in slots]
-        due = [d for d in due + [d - 86400 for d in due] if 2 * 60 <= t - d <= 4 * 3600]
-        if not due or self.slot_done == due[0]:
-            return
-        self.repo = self.repo or self._repo()
-        r = requests.get(f"https://api.github.com/repos/{self.repo}/actions/workflows/run.yml/runs", params={"per_page": 5},
-                         headers={"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}, timeout=20)
-        if r.status_code != 200:
-            raise RuntimeError(f"run list failed: HTTP {r.status_code}")
-        started = [calendar.timegm(time.strptime(x["created_at"], "%Y-%m-%dT%H:%M:%SZ")) for x in r.json().get("workflow_runs", [])]
-        if not any(s >= due[0] - 600 for s in started):
-            self.dispatch(workflow="run.yml")
-            print("slack watch: helper run started (backup for a skipped schedule)", flush=True)
-        self.slot_done = due[0]
+        return sorted(d for d in due + [d - 86400 for d in due] if after <= t - d <= until)
 
-    def backup_mail(self, t=None, slots=((15, 0), (19, 30), (21, 45))):
-        """Her mail check times (10:00, 14:30, 16:45 New York, winter time; UTC here). GitHub skipped these schedules
-        too: 3 minutes after each, if its scheduled quick run has not started, start the mail check."""
+    def run_slot(self, t=None, slots=RUN_SLOTS):
+        """The helper's twice-daily run. Its own repository has no schedule since 2026-12-15 (GitHub started those
+        runs minutes to nine hours late, each late start billed in minutes; one redid a whole run): from 1 minute
+        after a slot (up to 4 hours, in case this loop was restarting), if no run started since, start one."""
         t = int(t or time.time())                    # whole seconds: a slot must compare equal on the next call
-        now = time.gmtime(t)
-        day = t - (now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec)
-        due = [d for d in (day + h * 3600 + m * 60 for h, m in slots) if 3 * 60 <= t - d <= 40 * 60]
+        due = self._due(t, slots, 60, 4 * 3600)
+        if not due or self.slot_done == due[-1]:
+            return
+        if not any(s >= due[-1] - 600 and name in ("slot run", "run") for s, name in self._runs("run.yml")):
+            self.dispatch({"slot": "yes"}, workflow="run.yml")
+            print("slack watch: helper run started", flush=True)
+        self.slot_done = due[-1]
+
+    def mail_slot(self, t=None, slots=MAIL_SLOTS):
+        """Her mail checks, from 1 minute after each slot (up to 40 minutes): if no run named "mail check" started
+        since the slot (a restarted loop must not start a second one), start it."""
+        t = int(t or time.time())
+        due = self._due(t, slots, 60, 40 * 60)
         if not due or self.mail_done == due[-1]:
             return
-        self.repo = self.repo or self._repo()
-        r = requests.get(f"https://api.github.com/repos/{self.repo}/actions/workflows/quick.yml/runs", params={"per_page": 5, "event": "schedule"},
-                         headers={"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}, timeout=20)
-        if r.status_code != 200:
-            raise RuntimeError(f"run list failed: HTTP {r.status_code}")
-        started = [calendar.timegm(time.strptime(x["created_at"], "%Y-%m-%dT%H:%M:%SZ")) for x in r.json().get("workflow_runs", [])]
-        if not any(s >= due[-1] - 300 for s in started):
+        if not any(s >= due[-1] - 60 and name == "mail check" for s, name in self._runs("quick.yml")):
+            if self.full_run_busy():
+                return                                   # asked again next tick, inside the 40-minute window
             self.dispatch(inputs={"act": "mail"})
-            print("slack watch: mail check started (backup for a skipped schedule)", flush=True)
+            print("slack watch: mail check started", flush=True)
         self.mail_done = due[-1]
 
+    def press(self, job, user, now=None):
+        """An Atla press from the Socket Mode thread: queued, sent with the presses that follow it closely."""
+        now = now or time.time()
+        with self.lock:
+            if not self.presses:
+                self.first_press = now
+            if (job, user) not in self.presses:
+                self.presses.append((job, user))
+            self.last_press = now
+
+    def flush_presses(self, now=None, force=False):
+        """Send queued presses as one run once none came for BATCH_WAIT seconds (at most 3 minutes after the
+        first). One run per presser (the helper checks the presser is its owner); ids one per line, under ~900
+        characters per run."""
+        if not self.send_lock.acquire(timeout=60 if force else 0):
+            return 0
+        try:
+            return self._flush(now, force)
+        finally:
+            self.send_lock.release()
+
+    def _flush(self, now, force):
+        now = now or time.time()
+        with self.lock:
+            if not self.presses or not (force or now - self.last_press >= BATCH_WAIT or now - self.first_press >= 180):
+                return 0
+            batch, self.presses = self.presses, []
+        sent = 0
+        by_user = {}
+        for job, user in batch:
+            by_user.setdefault(user, []).append(job)
+        for user, jobs in by_user.items():
+            chunk = []
+            for job in jobs + [None]:
+                if job is not None and len("\n".join(chunk + [job])) <= 900:
+                    chunk.append(job)
+                    continue
+                if chunk:
+                    try:
+                        self.dispatch({"job": "\n".join(chunk), "act": "ds_skip", "user": user})
+                        sent += 1
+                        print(f"slack button: {len(chunk)} press(es) started", flush=True)
+                    except Exception as e:
+                        print(f"slack button: {_err(e)}", flush=True)
+                        with self.lock:              # retried at the next flush
+                            self.presses = [(j, user) for j in chunk] + self.presses
+                            self.first_press = self.last_press = now
+                chunk = [job] if job is not None else []
+        return sent
+
+    def bot_only(self, key, old, new):
+        """True when the only change on a message is a newer thread reply, and every reply since the last look is the
+        bot's own (outcome notes, screenshots, questions it posts): no run needed for that."""
+        o, n = json.loads(old), json.loads(new)
+        if o[:2] != n[:2] or not o[2]:
+            return False
+        channel, ts = key.split("/", 1)
+        msgs = self._s("conversations.replies", channel=channel, ts=ts, oldest=o[2], limit=200).get("messages", [])
+        return all(m.get("user") == self.bot or m.get("bot_id") for m in msgs if m.get("ts") != ts and float(m.get("ts", 0)) > float(o[2]))
+
     def tick(self, every=120):
-        """Call often; checks Slack at most every `every` seconds. Never raises."""
+        """Call often; checks Slack at most every `every` seconds. Never raises. The run slot, the mail slot and the
+        Slack look are tried separately, so a failure in one never holds up the others."""
+        self.flush_presses()
         if not self.on or time.time() < self.next:
             return False
         self.next = time.time() + every
+        failed = False
+        for part in (self.run_slot, self.mail_slot):
+            try:
+                part()
+            except Exception as e:
+                print(f"slack watch: {_err(e)}", flush=True)
+                failed = True
+        started = False
         try:
-            self.backup_run()
-            self.backup_mail()
-            sig = self.signature()
-            if self.sig is None or sig == self.sig or sig in self.seen:
-                self.sig = sig                             # first look, nothing new, or a state seen before
-                self.seen = (self.seen + [sig])[-20:]
-                return False
-            if time.time() - self.last_dispatch < 300:
-                return False                               # at most one start per 5 minutes; retried next tick
-            self.dispatch()
-            self.last_dispatch = time.time()
-            self.sig = sig
-            self.seen = (self.seen + [sig])[-20:]
-            print("slack watch: change seen, helper started", flush=True)
-            changed = True
-            return changed
+            now = self.touched()
+            old = self.parts or {}
+            new = [k for k in self.changed(now) if not (k in old and self.bot_only(k, old[k], now[k]))]
+            self.parts = now
+            self.remember(now)                             # only after every check above worked: nothing is lost
+            if new:
+                print(f"slack watch: {len(new)} new action(s) of people", flush=True)   # counts only: this log is public
+                self.pending = True
+            if self.pending and time.time() - self.last_dispatch >= 300 and not self.full_run_busy():
+                self.dispatch()                            # at most one start per 5 minutes; none while a full run goes
+                self.last_dispatch = time.time()
+                self.pending = False
+                started = True
+                print("slack watch: helper started", flush=True)
         except Exception as e:
             print(f"slack watch: {_err(e)}", flush=True)
+            failed = True
+        if failed:
             self.next = time.time() + 600                  # back off on errors
-            return False
+        return started
 
 
 def _err(e):
@@ -150,10 +267,9 @@ def _err(e):
 
 def start_buttons(watch):
     """Slack buttons (Gönder / Atla) arrive over Socket Mode: a websocket this job keeps open while it runs.
-    Each press starts the helper's quick workflow with the job id, the button and who pressed it (the helper
-    checks that it was the owner). Needs SLACK_APP_TOKEN (xapp-, connections:write) and SYNC_DISPATCH_TOKEN."""
-    import threading
-
+    Presses are queued and sent together once none came for BATCH_WAIT seconds: one quick run with the job ids (one
+    per line), the button and who pressed it (the helper checks that it was the owner); a row of Atla presses costs
+    one Actions minute instead of one each. Needs SLACK_APP_TOKEN (xapp-, connections:write) and SYNC_DISPATCH_TOKEN."""
     app = (os.getenv("SLACK_APP_TOKEN") or "").strip()
     if not (app and watch.gh):
         print(f"slack buttons: off (app token {'set' if app else 'missing'}, dispatch {'ready' if watch.gh else 'missing'})", flush=True)
@@ -172,11 +288,13 @@ def start_buttons(watch):
         user = (p.get("user") or {}).get("id", "")
         for a in p.get("actions", []):
             if a.get("action_id") == "ds_skip" and a.get("value"):   # Gönder / Düzelt are links (her Chrome does the work)
-                try:
-                    watch.dispatch({"job": a["value"][:200], "act": a["action_id"], "user": user[:20]})
-                    print(f"slack button: {a['action_id']} started", flush=True)
-                except Exception as e:
-                    print(f"slack button: {_err(e)}", flush=True)
+                watch.press(a["value"][:200], user[:20])               # sent as one run with presses that follow
+                print("slack button: ds_skip queued", flush=True)
+
+    def flusher():
+        while True:                                        # presses go out even while the main loop waits on Telegram
+            time.sleep(5)
+            watch.flush_presses()
 
     def run():
         import websocket                                   # websocket-client
@@ -193,6 +311,7 @@ def start_buttons(watch):
                 print(f"slack buttons: {_err(e)}", flush=True)
             time.sleep(5)                                  # Slack asks clients to reconnect now and then
 
+    threading.Thread(target=flusher, daemon=True).start()
     t = threading.Thread(target=run, daemon=True)
     t.start()
     return t

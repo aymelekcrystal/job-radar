@@ -436,33 +436,158 @@ _bt = sources.box_text(_page)
 assert "Playwright" in _bt and "Menu" not in _bt and "footer" not in _bt, _bt[:80]
 eq("box_text short", sources.box_text('<div class="description">tiny</div>'), "")
 
-# mail backup: one start per slot, however often the loop asks (real clock times are fractional)
+# the helper's clock (its repo has no schedule): one start per slot, however often the loop asks (real clock times
+# are fractional), and none when the run list shows one already started
 import calendar as _cal
 from unittest import mock as _mock
 from jr import slack_watch as _sw
-_w = _sw.Watch.__new__(_sw.Watch); _w.gh = "x"; _w.repo = "o/r"; _w.mail_done = None
+def _watch():
+    w = _sw.Watch.__new__(_sw.Watch); w.gh = "x"; w.repo = "o/r"; w.mail_done = None; w.slot_done = None
+    w.lock = _sw.threading.Lock(); w.send_lock = _sw.threading.Lock(); w.presses = []; w.first_press = w.last_press = 0.0
+    w.parts = None; w.seen = set()
+    return w
+_w = _watch()
 _starts = []
-_w.dispatch = lambda inputs=None, workflow="quick.yml": _starts.append(inputs)
-_resp = _mock.Mock(status_code=200); _resp.json = lambda: {"workflow_runs": []}
+_w.dispatch = lambda inputs=None, workflow="quick.yml": _starts.append((workflow, inputs))
+_runs = []
+_resp = _mock.Mock(status_code=200); _resp.json = lambda: {"workflow_runs": _runs}
 _t0 = _cal.timegm((2026, 12, 12, 22, 0, 0))
 with _mock.patch.object(_sw.requests, "get", return_value=_resp), _mock.patch("builtins.print"):
-    for _k in range(12): _w.backup_mail(_t0 + 0.37 + _k * 120.013)
-eq("mail backup once per slot", _starts, [{"act": "mail"}])
+    for _k in range(12): _w.mail_slot(_t0 + 0.37 + _k * 120.013)
+eq("mail check once per slot", _starts, [("quick.yml", {"act": "mail"})])
+# a restarted loop (fresh memory) sees the run named "mail check" and starts none
+_w2 = _watch(); _w2.dispatch = _w.dispatch; _starts.clear()
+_runs[:] = [{"created_at": "2026-12-12T21:47:10Z", "display_title": "mail check"}]
+with _mock.patch.object(_sw.requests, "get", return_value=_resp), _mock.patch("builtins.print"):
+    _w2.mail_slot(_t0 + 600)
+eq("mail check not twice after a restart", _starts, [])
+_runs[:] = [{"created_at": "2026-12-12T21:47:10Z", "display_title": "inbox"}]   # another quick run is no mail check
+with _mock.patch.object(_sw.requests, "get", return_value=_resp), _mock.patch("builtins.print"):
+    _w2.mail_done = None; _w2.mail_slot(_t0 + 600)
+eq("other quick runs do not count as the mail check", _starts, [("quick.yml", {"act": "mail"})])
+_runs.clear()
 
-# helper run backup: starts 2 minutes after the slot, once, however often the loop asks
+# helper run: starts 1 minute after the slot, once, as a slot run
 _w.slot_done = None; _starts.clear()
 _t1 = _cal.timegm((2026, 12, 13, 14, 17, 0))
 with _mock.patch.object(_sw.requests, "get", return_value=_resp), _mock.patch("builtins.print"):
-    _w.backup_run(_t1 + 60.5)                                  # 1 minute after: GitHub may still start it
-    eq("run backup waits for the schedule", _starts, [])
-    for _k in range(10): _w.backup_run(_t1 + 120.37 + _k * 120.013)
-eq("run backup once per slot", _starts, [None])
-# two runs a day since 2026-12-14 (free minutes): 08:17 and 20:17 UTC are no longer slots
+    _w.run_slot(_t1 + 30.5)
+    eq("run waits until a minute after the slot", _starts, [])
+    for _k in range(10): _w.run_slot(_t1 + 60.37 + _k * 120.013)
+eq("run once per slot", _starts, [("run.yml", {"slot": "yes"})])
 _w.slot_done = None; _starts.clear()
 with _mock.patch.object(_sw.requests, "get", return_value=_resp), _mock.patch("builtins.print"):
-    _w.backup_run(_cal.timegm((2026, 12, 13, 8, 19, 0)))
-    _w.backup_run(_cal.timegm((2026, 12, 13, 20, 19, 0)))
-eq("no run backup for the dropped slots", _starts, [])
+    _w.run_slot(_cal.timegm((2026, 12, 13, 8, 19, 0)))
+    _w.run_slot(_cal.timegm((2026, 12, 13, 20, 19, 0)))
+eq("no run outside the two slots", _starts, [])
+# a run already started for the slot (by hand, or before a loop restart): none started
+_runs[:] = [{"created_at": "2026-12-14T02:18:00Z", "display_title": "slot run"}]
+with _mock.patch.object(_sw.requests, "get", return_value=_resp), _mock.patch("builtins.print"):
+    _w.run_slot(_cal.timegm((2026, 12, 14, 2, 40, 0)))
+eq("run not twice", _starts, [])
+# just after midnight UTC, the 14:17 slot of the day before is still the latest one (up to 4 hours)
+_runs.clear(); _w.slot_done = None
+with _mock.patch.object(_sw.requests, "get", return_value=_resp), _mock.patch("builtins.print"):
+    _w.run_slot(_cal.timegm((2026, 12, 14, 0, 30, 0)))
+eq("no run 10 hours after a slot", _starts, [])
+
+# only what people do starts a quick run: the bot's own posts, edits and deletions do not
+_w3 = _watch()
+eq("first look starts nothing", _w3.changed({"C/1": "a"}), [])
+_w3.remember({"C/1": "a"}); _w3.parts = {"C/1": "a"}
+eq("bot posts/deletions are not actions", _w3.changed({}), [])
+eq("a message coming back unchanged is not new", _w3.changed({"C/1": "a"}), [])
+eq("her new reaction is new", _w3.changed({"C/1": "a", "C/2": "b"}), ["C/2"])
+eq("still new until remembered (a failed check must not lose it)", _w3.changed({"C/1": "a", "C/2": "b"}), ["C/2"])
+_w3.remember({"C/1": "a", "C/2": "b"})
+eq("her changed reaction is new", _w3.changed({"C/1": "a2", "C/2": "b"}), ["C/1"])
+
+# her reply in a thread is an action; the bot's own later replies in that thread are not
+_w6 = _watch(); _w6.bot = "B"
+_w6._s = lambda method, **p: {"messages": [{"ts": "1.0"}, {"ts": "5.0", "user": "B"}]}
+_o = json.dumps([[], ["U1"], "4.0"]); _n = json.dumps([[], ["U1"], "5.0"])
+eq("bot reply in her thread is not an action", _w6.bot_only("C/1.0", _o, _n), True)
+_w6._s = lambda method, **p: {"messages": [{"ts": "1.0"}, {"ts": "5.0", "user": "B"}, {"ts": "6.0", "user": "U1"}]}
+eq("her new reply is an action", _w6.bot_only("C/1.0", _o, json.dumps([[], ["U1"], "6.0"])), False)
+eq("a new reaction is an action", _w6.bot_only("C/1.0", _o, json.dumps([["ok:U1"], ["U1"], "4.0"])), False)
+# her press is kept even when someone else pressed the same job first
+_w7 = _watch(); _w7.press("job:a", "OTHER", now=1); _w7.press("job:a", "U1", now=2)
+eq("presses kept per presser", _w7.presses, [("job:a", "OTHER"), ("job:a", "U1")])
+# a manual check/poll run does not count as the slot's run
+_w8 = _watch(); _s8 = []
+_w8.dispatch = lambda inputs=None, workflow="quick.yml": _s8.append(workflow)
+_runs[:] = [{"created_at": "2026-12-14T02:10:00Z", "display_title": "check"}]
+_busy = _mock.Mock(status_code=200); _busy.json = lambda: {"workflow_runs": _runs, "total_count": 0}
+with _mock.patch.object(_sw.requests, "get", return_value=_busy), _mock.patch("builtins.print"):
+    _w8.run_slot(_cal.timegm((2026, 12, 14, 2, 20, 0)))
+eq("a manual check run is not the slot run", _s8, ["run.yml"])
+# no mail check start while a full run is going (it reads mail itself); retried on the next tick
+_busy.json = lambda: {"workflow_runs": [{"created_at": "2026-12-14T14:17:00Z", "display_title": "recheck"}]}
+with _mock.patch.object(_sw.requests, "get", return_value=_busy), _mock.patch("builtins.print"):
+    _w8.mail_slot(_cal.timegm((2026, 12, 14, 15, 2, 0)))
+eq("a manual recheck does not hold the mail check", _s8, ["run.yml", "quick.yml"])
+_s8[:] = ["run.yml"]; _w8.mail_done = None
+_busy.json = lambda: {"workflow_runs": [{"created_at": "2026-12-14T14:17:00Z", "display_title": "slot run"}]}
+with _mock.patch.object(_sw.requests, "get", return_value=_busy), _mock.patch("builtins.print"):
+    _w8.mail_slot(_cal.timegm((2026, 12, 14, 15, 2, 0)))
+eq("mail check waits for a full run", (_s8, _w8.mail_done), (["run.yml"], None))
+_runs.clear()
+
+# tick: a new action of hers waits while a full run goes, then starts one quick run; a slot failure does not block it
+_w9 = _watch(); _w9.on = True; _w9.next = 0; _w9.pending = False; _w9.last_dispatch = 0.0; _s9 = []
+_w9.dispatch = lambda inputs=None, workflow="quick.yml": _s9.append(workflow)
+def _boom(*a, **k): raise RuntimeError("run list failed: HTTP 500")
+_w9.run_slot = _boom; _w9.mail_slot = lambda: None
+_views = iter([{}, {"C/1": "x"}, {"C/1": "x"}])
+_w9.touched = lambda: next(_views)
+_states = iter([True, False])
+_w9.full_run_busy = lambda: next(_states)
+with _mock.patch("builtins.print"):
+    _w9.tick(); _w9.next = 0
+    eq("tick: busy full run holds the start", (_w9.tick(), _s9, _w9.pending), (False, [], True))
+    _w9.next = 0
+    eq("tick: started after the full run", (_w9.tick(), _s9, _w9.pending), (True, ["quick.yml"], False))
+
+# a failed thread-reply check keeps her action for the next tick
+_w10 = _watch(); _w10.on = True; _w10.next = 0; _w10.pending = False; _w10.last_dispatch = 0.0; _s10 = []
+_w10.dispatch = lambda inputs=None, workflow="quick.yml": _s10.append(workflow)
+_w10.run_slot = _w10.mail_slot = lambda: None; _w10.full_run_busy = lambda: False
+_o1 = json.dumps([[], ["U1"], "4.0"]); _n1 = json.dumps([[], ["U1"], "6.0"])
+_v10 = iter([{"C/1.0": _o1}, {"C/1.0": _n1}, {"C/1.0": _n1}])
+_w10.touched = lambda: next(_v10)
+_calls10 = []
+def _bo(k, o, n):
+    _calls10.append(1)
+    if len(_calls10) == 1: raise RuntimeError("slack conversations.replies: ratelimited")
+    return False
+_w10.bot_only = _bo
+with _mock.patch("builtins.print"):
+    _w10.tick(); _w10.next = 0; _w10.tick(); _w10.next = 0
+    eq("reply kept after a failed check", (_w10.tick(), _s10), (True, ["quick.yml"]))
+
+# Atla presses close together go out as one run per presser, ids one per line
+_w4 = _watch(); _sent = []
+_w4.dispatch = lambda inputs=None, workflow="quick.yml": _sent.append(inputs)
+with _mock.patch("builtins.print"):
+    _w4.press("job:a", "U1", now=1000); _w4.press("job:b", "U1", now=1010); _w4.press("job:a", "U1", now=1012)
+    eq("presses wait for a quiet moment", _w4.flush_presses(now=1030), 0)
+    eq("then go out together", _w4.flush_presses(now=1060), 1)
+eq("one run, both ids", _sent, [{"job": "job:a\njob:b", "act": "ds_skip", "user": "U1"}])
+_sent.clear()
+with _mock.patch("builtins.print"):
+    for _k in range(30): _w4.press(f"job:{_k:03d}:" + "x" * 60, "U1", now=2000 + _k * 30)   # one every 30 s
+    _w4.flush_presses(now=2000 + 29 * 30)                       # first press 3+ minutes ago: sent anyway
+eq("a long row is split under 900 characters", (len(_sent) >= 2, all(len(x["job"]) <= 900 for x in _sent),
+   sum(len(x["job"].split("\n")) for x in _sent)), (True, True, 30))
+# a failed start keeps the presses for the next flush
+_w5 = _watch(); _calls = []
+def _fail(inputs=None, workflow="quick.yml"):
+    _calls.append(inputs)
+    if len(_calls) == 1: raise RuntimeError("dispatch failed: HTTP 500")
+_w5.dispatch = _fail
+with _mock.patch("builtins.print"):
+    _w5.press("job:z", "U1", now=100); _w5.flush_presses(now=200); _w5.flush_presses(now=300)
+eq("retry after a failed start", [c["job"] for c in _calls], ["job:z", "job:z"])
 
 print("FAILED:\n  " + "\n  ".join(fails) if fails else "offline tests ok")
 sys.exit(1 if fails else 0)

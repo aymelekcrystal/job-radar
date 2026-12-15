@@ -4,7 +4,7 @@ greets new chats with their ID and remembers tabs created by hand.
 
 Usage: python poll.py <unix time to stop at>
 """
-import html, json, os, sys, time
+import html, json, os, signal, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -99,18 +99,36 @@ def on_message(m, tg):
 
 def main():
     until = float(sys.argv[1]) if len(sys.argv) > 1 else time.time() + 600
-    if not TOK:
-        time.sleep(max(0, until - time.time()))
+    if not TOK:                                  # no Telegram: the helper's clock and Slack watch still run
+        watch = Watch()
+        start_buttons(watch)
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+        try:
+            while time.time() < until - 10:
+                watch.tick()
+                time.sleep(20)
+        finally:
+            watch.flush_presses(force=True)
         return
     try:
         sync_copy()                                  # first run after SYNC_KEY is added creates the copy
     except Exception as e:
         print(f"applied sync copy failed: {str(e)[:120]}")
-    tg = load(TG, {})
-    allowed = json.dumps(["message", "callback_query", "channel_post"])
     watch = Watch()                                  # optional: Slack clicks -> private helper (jr/slack_watch.py)
     start_buttons(watch)
-    mail = MailWatch(watch.dispatch if watch.gh else None)   # optional: invitations reach Slack in minutes (jr/mail_watch.py)
+    # Atla presses wait up to a few minutes to go out together: never lose them when the loop hands over (the
+    # handler only exits; the finally below sends what waits, after any lock the main thread held is released)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    mail = MailWatch(watch.dispatch if watch.gh else None, watch.full_run_busy if watch.gh else None)   # optional: invitations reach Slack in minutes (jr/mail_watch.py)
+    try:
+        _loop(until, watch, mail)
+    finally:
+        watch.flush_presses(force=True)
+
+
+def _loop(until, watch, mail):
+    tg = load(TG, {})
+    allowed = json.dumps(["message", "callback_query", "channel_post"])
     while time.time() < until - 10:
         watch.tick()
         mail.tick()
