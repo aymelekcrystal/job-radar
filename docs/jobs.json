@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-18T23:56:05+00:00",
+ "updated": "2026-12-19T00:15:00+00:00",
  "summary": {
-  "run": 2697,
+  "run": 2698,
   "new": 0,
-  "closed": 1,
+  "closed": 0,
   "rejected": {
-   "location": 730,
-   "later": 172,
-   "not software": 88,
-   "old": 2589,
-   "duplicate": 4,
+   "location": 721,
+   "later": 200,
+   "old": 2616,
+   "not software": 89,
+   "duplicate": 6,
    "recruiter": 51
   },
   "listed": {
@@ -17,82 +17,73 @@
    "ok": 277,
    "check": 68,
    "ece": 29,
-   "platform": 16
+   "platform": 10
   },
-  "telegram": "sent 0 of 0"
+  "telegram": "sent 0 of 0 | tabs: cannot create tab: Bad Request: not enough rights to create a topic"
  },
  "report": [
   {
    "source": "adp",
    "companies": 2201,
-   "scanned": 251,
+   "scanned": 291,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 233,
+   "ok": 274,
    "gone": 0,
-   "errors": 18,
+   "errors": 17,
    "throttled": 0,
-   "error_types": "HTTP 500×18",
-   "postings": 2312,
-   "title_match": 12
+   "error_types": "HTTP 500×17",
+   "postings": 2638,
+   "title_match": 22
   },
   {
    "source": "ashby",
    "companies": 7137,
-   "scanned": 896,
+   "scanned": 872,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 896,
+   "ok": 872,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 26435,
-   "title_match": 894
+   "postings": 25559,
+   "title_match": 895
   },
   {
    "source": "bamboohr",
    "companies": 18742,
-   "scanned": 680,
+   "scanned": 725,
    "not_reached": 0,
-   "watch_added": 1,
-   "ok": 680,
+   "watch_added": 0,
+   "ok": 723,
    "gone": 0,
-   "errors": 0,
+   "errors": 2,
    "throttled": 0,
-   "error_types": "",
-   "postings": 2448,
-   "title_match": 19
+   "error_types": "TooManyRedirects×2",
+   "postings": 2704,
+   "title_match": 34
   },
   {
    "source": "breezy",
    "companies": 3532,
-   "scanned": 208,
+   "scanned": 214,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 207,
-   "gone": 1,
+   "ok": 214,
+   "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 2678,
-   "title_match": 15
+   "postings": 2729,
+   "title_match": 20
   },
   {
    "source": "company lists sync",
    "ok": 1,
-   "when": "2026-12-18T18:39:34+00:00",
+   "when": "2026-12-18T23:55:57+00:00",
    "steps": "open lists, other lists, startups, dataset companies",
-   "added": {
-    "lever": 4,
-    "ashby": 1,
-    "smartrecruiters": 1,
-    "teamtailor": 2,
-    "gem": 1,
-    "jobvite": 1,
-    "jazzhr": 4,
-    "workday": 1
-   },
+   "added": {},
    "companies_total": 151346,
    "per_system": {
     "adp": 2201,
@@ -126,174 +117,6 @@
   {
    "source": "dayforce",
    "companies": 1753,
-   "scanned": 228,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 228,
-   "gone": 0,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 10380,
-   "title_match": 23
-  },
-  {
-   "source": "gem",
-   "companies": 740,
-   "scanned": 97,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 97,
-   "gone": 0,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 542,
-   "title_match": 10
-  },
-  {
-   "source": "greenhouse",
-   "companies": 13426,
-   "scanned": 974,
-   "not_reached": 1107,
-   "watch_added": 0,
-   "ok": 974,
-   "gone": 0,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 50359,
-   "title_match": 1492
-  },
-  {
-   "source": "icims",
-   "companies": 11829,
-   "scanned": 81,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 0,
-   "gone": 0,
-   "errors": 81,
-   "throttled": 0,
-   "error_types": "HTTP 504×81",
-   "postings": 0,
-   "title_match": 0
-  },
-  {
-   "source": "jazzhr",
-   "companies": 8030,
-   "scanned": 666,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 666,
-   "gone": 0,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 7119,
-   "title_match": 42
-  },
-  {
-   "source": "jibe",
-   "companies": 291,
-   "scanned": 25,
-   "not_reached": 51,
-   "watch_added": 0,
-   "ok": 0,
-   "gone": 0,
-   "errors": 25,
-   "throttled": 0,
-   "error_types": "JSONDecodeError: Expec×1, ConnectTimeout×21, ReadTimeout×3",
-   "postings": 0,
-   "title_match": 0
-  },
-  {
-   "source": "jobvite",
-   "companies": 580,
-   "scanned": 135,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 135,
-   "gone": 0,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 2567,
-   "title_match": 34
-  },
-  {
-   "source": "lever",
-   "companies": 6818,
-   "scanned": 628,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 628,
-   "gone": 0,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 34378,
-   "title_match": 848
-  },
-  {
-   "source": "oracle",
-   "companies": 1629,
-   "scanned": 110,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 110,
-   "gone": 0,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 120,
-   "title_match": 120
-  },
-  {
-   "source": "paycom",
-   "companies": 5136,
-   "scanned": 109,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 107,
-   "gone": 0,
-   "errors": 2,
-   "throttled": 0,
-   "error_types": "no portal config×2",
-   "postings": 6,
-   "title_match": 6
-  },
-  {
-   "source": "paylocity",
-   "companies": 12348,
-   "scanned": 51,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 48,
-   "gone": 0,
-   "errors": 3,
-   "throttled": 0,
-   "error_types": "no page data×3",
-   "postings": 324,
-   "title_match": 0
-  },
-  {
-   "source": "personio",
-   "companies": 6791,
-   "scanned": 124,
-   "not_reached": 0,
-   "watch_added": 0,
-   "ok": 124,
-   "gone": 0,
-   "errors": 0,
-   "throttled": 0,
-   "error_types": "",
-   "postings": 706,
-   "title_match": 2
-  },
-  {
-   "source": "pinpoint",
-   "companies": 1684,
    "scanned": 223,
    "not_reached": 0,
    "watch_added": 0,
@@ -302,148 +125,316 @@
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 3595,
-   "title_match": 27
+   "postings": 9344,
+   "title_match": 83
+  },
+  {
+   "source": "gem",
+   "companies": 740,
+   "scanned": 87,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 87,
+   "gone": 0,
+   "errors": 0,
+   "throttled": 0,
+   "error_types": "",
+   "postings": 551,
+   "title_match": 2
+  },
+  {
+   "source": "greenhouse",
+   "companies": 13426,
+   "scanned": 1044,
+   "not_reached": 1088,
+   "watch_added": 0,
+   "ok": 1043,
+   "gone": 1,
+   "errors": 0,
+   "throttled": 0,
+   "error_types": "",
+   "postings": 65478,
+   "title_match": 1680
+  },
+  {
+   "source": "icims",
+   "companies": 11829,
+   "scanned": 78,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 0,
+   "gone": 0,
+   "errors": 78,
+   "throttled": 0,
+   "error_types": "HTTP 504×78",
+   "postings": 0,
+   "title_match": 0
+  },
+  {
+   "source": "jazzhr",
+   "companies": 8030,
+   "scanned": 716,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 716,
+   "gone": 0,
+   "errors": 0,
+   "throttled": 0,
+   "error_types": "",
+   "postings": 9221,
+   "title_match": 53
+  },
+  {
+   "source": "jibe",
+   "companies": 291,
+   "scanned": 27,
+   "not_reached": 52,
+   "watch_added": 0,
+   "ok": 0,
+   "gone": 1,
+   "errors": 26,
+   "throttled": 0,
+   "error_types": "JSONDecodeError: Expec×2, ConnectTimeout×23, ReadTimeout×1",
+   "postings": 0,
+   "title_match": 0
+  },
+  {
+   "source": "jobvite",
+   "companies": 580,
+   "scanned": 162,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 162,
+   "gone": 0,
+   "errors": 0,
+   "throttled": 0,
+   "error_types": "",
+   "postings": 2831,
+   "title_match": 25
+  },
+  {
+   "source": "lever",
+   "companies": 6818,
+   "scanned": 626,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 626,
+   "gone": 0,
+   "errors": 0,
+   "throttled": 0,
+   "error_types": "",
+   "postings": 32383,
+   "title_match": 848
+  },
+  {
+   "source": "oracle",
+   "companies": 1629,
+   "scanned": 112,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 107,
+   "gone": 0,
+   "errors": 5,
+   "throttled": 0,
+   "error_types": "HTTP 503×5",
+   "postings": 66,
+   "title_match": 66
+  },
+  {
+   "source": "paycom",
+   "companies": 5136,
+   "scanned": 94,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 93,
+   "gone": 0,
+   "errors": 1,
+   "throttled": 0,
+   "error_types": "no portal config×1",
+   "postings": 9,
+   "title_match": 9
+  },
+  {
+   "source": "paylocity",
+   "companies": 12348,
+   "scanned": 49,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 48,
+   "gone": 0,
+   "errors": 1,
+   "throttled": 0,
+   "error_types": "no page data×1",
+   "postings": 450,
+   "title_match": 3
+  },
+  {
+   "source": "personio",
+   "companies": 6791,
+   "scanned": 146,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 146,
+   "gone": 0,
+   "errors": 0,
+   "throttled": 0,
+   "error_types": "",
+   "postings": 1064,
+   "title_match": 1
+  },
+  {
+   "source": "pinpoint",
+   "companies": 1684,
+   "scanned": 200,
+   "not_reached": 0,
+   "watch_added": 0,
+   "ok": 200,
+   "gone": 0,
+   "errors": 0,
+   "throttled": 0,
+   "error_types": "",
+   "postings": 2041,
+   "title_match": 41
   },
   {
    "source": "recruitee",
    "companies": 3648,
-   "scanned": 213,
-   "not_reached": 21,
+   "scanned": 226,
+   "not_reached": 0,
    "watch_added": 0,
-   "ok": 211,
-   "gone": 0,
-   "errors": 2,
+   "ok": 225,
+   "gone": 1,
+   "errors": 0,
    "throttled": 0,
-   "error_types": "SSLError×2",
-   "postings": 2830,
+   "error_types": "",
+   "postings": 3124,
    "title_match": 16
   },
   {
    "source": "recruiterbox",
    "companies": 742,
-   "scanned": 96,
+   "scanned": 92,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 96,
+   "ok": 92,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 898,
-   "title_match": 36
+   "postings": 869,
+   "title_match": 8
   },
   {
    "source": "rippling",
    "companies": 2851,
-   "scanned": 156,
+   "scanned": 188,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 156,
+   "ok": 188,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 1403,
-   "title_match": 12
+   "postings": 2019,
+   "title_match": 23
   },
   {
    "source": "smartrecruiters",
    "companies": 11994,
-   "scanned": 700,
+   "scanned": 663,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 700,
+   "ok": 663,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 11616,
-   "title_match": 224
+   "postings": 6829,
+   "title_match": 64
   },
   {
    "source": "successfactors",
    "companies": 2533,
-   "scanned": 119,
+   "scanned": 137,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 90,
+   "ok": 106,
    "gone": 0,
-   "errors": 29,
+   "errors": 31,
    "throttled": 0,
-   "error_types": "ConnectTimeout×29",
-   "postings": 15412,
-   "title_match": 92
+   "error_types": "ConnectTimeout×29, ReadTimeout×1, ParseError: mismatched×1",
+   "postings": 18006,
+   "title_match": 134
   },
   {
    "source": "teamtailor",
    "companies": 4653,
-   "scanned": 285,
+   "scanned": 270,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 285,
+   "ok": 270,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 4110,
-   "title_match": 19
+   "postings": 3640,
+   "title_match": 16
   },
   {
    "source": "ukg",
    "companies": 2186,
-   "scanned": 85,
+   "scanned": 67,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 85,
+   "ok": 67,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 6,
-   "title_match": 6
+   "postings": 10,
+   "title_match": 10
   },
   {
    "source": "workable",
    "companies": 6674,
-   "scanned": 176,
-   "not_reached": 124,
+   "scanned": 74,
+   "not_reached": 213,
    "watch_added": 0,
-   "ok": 131,
-   "gone": 21,
-   "errors": 24,
-   "throttled": 24,
-   "error_types": "HTTP 429×24",
-   "postings": 1726,
-   "title_match": 16
+   "ok": 43,
+   "gone": 6,
+   "errors": 25,
+   "throttled": 25,
+   "error_types": "HTTP 429×25",
+   "postings": 501,
+   "title_match": 5
   },
   {
    "source": "workday (all companies, rotating)",
    "companies": 13398,
-   "scanned": 106,
+   "scanned": 97,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 13,
+   "ok": 16,
    "gone": 0,
-   "errors": 93,
+   "errors": 81,
    "throttled": 0,
-   "error_types": "bot check×93",
+   "error_types": "bot check×81",
    "postings": 0,
    "title_match": 0
   },
   {
    "source": "workday (companies hiring QA)",
    "companies": 2076,
-   "scanned": 511,
+   "scanned": 519,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 42,
+   "ok": 47,
    "gone": 0,
-   "errors": 469,
+   "errors": 472,
    "throttled": 0,
-   "error_types": "bot check×469",
-   "postings": 23,
-   "title_match": 23
+   "error_types": "bot check×471, HTTP 500×1",
+   "postings": 44,
+   "title_match": 44
   },
   {
    "source": "check tab resolver",
@@ -455,6 +446,62 @@
    "errors": 0,
    "error_types": "",
    "waiting": 0
+  },
+  {
+   "source": "discovery: LinkedIn",
+   "ok": 1,
+   "title_match": 69,
+   "watch_added": {}
+  },
+  {
+   "source": "platform: Indeed",
+   "ok": 1,
+   "title_match": 3,
+   "accepted": 0
+  },
+  {
+   "source": "platform: Remotive",
+   "ok": 1,
+   "title_match": 0,
+   "accepted": 0
+  },
+  {
+   "source": "platform: Himalayas",
+   "ok": 1,
+   "title_match": 1,
+   "accepted": 0
+  },
+  {
+   "source": "platform: RemoteOK",
+   "ok": 1,
+   "title_match": 1,
+   "accepted": 0
+  },
+  {
+   "source": "platform: Jobicy",
+   "ok": 1,
+   "title_match": 0,
+   "accepted": 0
+  },
+  {
+   "source": "platform: We Work Remotely",
+   "ok": 1,
+   "title_match": 0,
+   "accepted": 0
+  },
+  {
+   "source": "platform: Working Nomads",
+   "ok": 1,
+   "title_match": 4,
+   "accepted": 0
+  },
+  {
+   "source": "platform top-up",
+   "company_postings_today": 12,
+   "platform_sent_today": 1,
+   "target": 50,
+   "new_this_run": 0,
+   "ok": 1
   }
  ],
  "jobs": [
@@ -490,7 +537,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -556,7 +603,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -590,7 +637,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -781,7 +828,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -815,7 +862,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -882,7 +929,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:00:00+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -950,7 +997,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -1018,7 +1065,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -1051,7 +1098,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -1185,7 +1232,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -1287,7 +1334,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -2087,7 +2134,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -2255,7 +2302,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "check",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -2323,7 +2370,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -2357,7 +2404,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -2391,7 +2438,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -2491,7 +2538,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -2694,140 +2741,6 @@
   },
   {
    "v": 2,
-   "id": "indeed:indeed:in-b078bb2d4ef07f41",
-   "ats": "indeed",
-   "src": "Indeed",
-   "via": "platform",
-   "board": "indeed/indeed",
-   "title": "Senior QA Engineer",
-   "company": "NeoGenomics",
-   "location": "Remote, USA",
-   "url": "https://app.jobvite.com/CompanyJobs/Job.aspx?j=oqOaBfwJ&s=Indeed",
-   "posted": "2026-12-16T00:00:00+00:00",
-   "date_est": true,
-   "first_seen": "2026-12-16T01:00:00+00:00",
-   "salary": "",
-   "reqs": [
-    "Bachelor’s degree in Computer Science or equivalent work experience required",
-    "At least8 years of experience in QA and Software Testing to include but not limited to unit, integration, system, smoke, interface, regression, and…",
-    "Strong skills in Selenium WebDriver and dynamic data-driven test suites",
-    "Experience with Visual Studio, Azure DevOps (VSTS), Git, Coded UI, Microsoft Test Manager, TeamCity, NUnit, Postman/SoapUI, Performance/Load testing…"
-   ],
-   "kind": "platform",
-   "why": "",
-   "ai": false,
-   "degree": "alt",
-   "stale": false,
-   "notify": "sent",
-   "fit": null,
-   "by_req": false,
-   "direct_link": false,
-   "link_ats": null,
-   "loc": "ok",
-   "last_seen": "2026-12-17T00:00:00+00:00"
-  },
-  {
-   "v": 2,
-   "id": "indeed:indeed:in-783038098a101ce4",
-   "ats": "indeed",
-   "src": "Indeed",
-   "via": "platform",
-   "board": "indeed/indeed",
-   "title": "Senior QA Test Engineer",
-   "company": "TISTA Science and Technology Corporation",
-   "location": "Remote, USA",
-   "url": "https://careers.tistatech.com/jobs/7640/job?utm_source=indeed_integration&iis=Job%20Board&iisn=Indeed&indeed-apply-token=73a2d2b2a8d6d5c0a62696875eaebd669103652d3f0c2cd5445d3e66b1592b0f",
-   "posted": "2026-12-16T00:00:00+00:00",
-   "date_est": true,
-   "first_seen": "2026-12-16T02:00:01+00:00",
-   "salary": "$99,546 – $110,875",
-   "reqs": [
-    "At least 6 years of experience in software quality assurance and testing, including building automated tests for web applications",
-    "Experience planning and performing functional, integration, regression, and end-to-end testing for web applications and APIs",
-    "Hands-on experience with test automation tools and frameworks, including unit test frameworks such as Jest, pytest, JUnit, NUnit, or Go’s testing…",
-    "Experience running automated tests in CI/CD pipelines, such as GitHub Actions or Azure DevOps"
-   ],
-   "kind": "platform",
-   "why": "",
-   "ai": false,
-   "degree": "alt",
-   "stale": false,
-   "notify": "sent",
-   "fit": null,
-   "by_req": false,
-   "direct_link": false,
-   "link_ats": null,
-   "loc": "ok",
-   "last_seen": "2026-12-17T01:15:00+00:00"
-  },
-  {
-   "v": 2,
-   "id": "indeed:indeed:in-087d2ae64614da7c",
-   "ats": "indeed",
-   "src": "Indeed",
-   "via": "platform",
-   "board": "indeed/indeed",
-   "title": "Lead Software Test Engineer",
-   "company": "L3Harris",
-   "location": "Rochester, NY, USA",
-   "url": "https://careers.harris.com/job/-/-/4832/104661513808",
-   "posted": "2026-12-16T00:00:00+00:00",
-   "date_est": true,
-   "first_seen": "2026-12-16T12:00:00+00:00",
-   "salary": "$117,000 – $218,000",
-   "reqs": [
-    "Bachelor's Degree with a minimum of 9 years prior relevant experience. Graduate Degree with a minimum of 7 years prior relevant experience. In lieu…",
-    "Minimum of 6 years of experience in software development and software testing"
-   ],
-   "kind": "platform",
-   "why": "",
-   "ai": false,
-   "degree": "alt",
-   "stale": false,
-   "notify": "sent",
-   "fit": null,
-   "by_req": false,
-   "direct_link": false,
-   "link_ats": null,
-   "loc": "ok",
-   "last_seen": "2026-12-17T03:15:00+00:00"
-  },
-  {
-   "v": 2,
-   "id": "indeed:indeed:in-bcf251c4502c6e1b",
-   "ats": "indeed",
-   "src": "Indeed",
-   "via": "platform",
-   "board": "indeed/indeed",
-   "title": "Senior Software Engineer, QA",
-   "company": "Ruxlo",
-   "location": "Manasquan, NJ, USA",
-   "url": "https://ruxlo.bamboohr.com/careers/62?source=indeed&src=indeed&postedDate=2026-12-15",
-   "posted": "2026-12-16T00:00:00+00:00",
-   "date_est": true,
-   "first_seen": "2026-12-16T12:00:00+00:00",
-   "salary": "$125,000 – $140,000",
-   "reqs": [
-    "**Quality expertise:** Hands-on automated testing at every level: unit, integration, API and end-to-end. You build tests, not just run them",
-    "Formal QA experience and a tester's instinct for what needs verifying at each layer of the stack",
-    "A \"QA as code\" habit: tests live in version control, get reviewed, and are built to last",
-    "**Engineering craft:** 5+ years as a software engineer with a fullstack mindset"
-   ],
-   "kind": "platform",
-   "why": "",
-   "ai": false,
-   "degree": "none",
-   "stale": false,
-   "notify": "sent",
-   "fit": null,
-   "by_req": false,
-   "direct_link": true,
-   "link_ats": "bamboohr",
-   "loc": "ok",
-   "last_seen": "2026-12-17T02:15:00+00:00"
-  },
-  {
-   "v": 2,
    "id": "bamboohr:stellartech:293",
    "ats": "bamboohr",
    "src": "BambooHR",
@@ -2859,35 +2772,6 @@
    "link_ats": null,
    "loc": "check",
    "last_seen": "2026-12-18T23:45:01+00:00"
-  },
-  {
-   "v": 2,
-   "id": "indeed:indeed:in-2e78c2e28b12f8d8",
-   "ats": "indeed",
-   "src": "Indeed",
-   "via": "platform",
-   "board": "indeed/indeed",
-   "title": "QA Engineer",
-   "company": "EAPPS TECH LLC dba Magicforce",
-   "location": "Raleigh, NC, USA",
-   "url": "https://EAPPSTECH.oorwin.ai/#/careers/index.html/job/details/77b800d1d0d876be9632f463530079e4ec29d15d?source=indeed&postedby=11",
-   "posted": "2026-12-16T00:00:00+00:00",
-   "date_est": true,
-   "first_seen": "2026-12-16T15:00:00+00:00",
-   "salary": "$55 – $65 / hour",
-   "reqs": [],
-   "kind": "platform",
-   "why": "",
-   "ai": false,
-   "degree": "none",
-   "stale": false,
-   "notify": "sent",
-   "fit": null,
-   "by_req": false,
-   "direct_link": false,
-   "link_ats": null,
-   "loc": "ok",
-   "last_seen": "2026-12-17T13:00:00+00:00"
   },
   {
    "v": 2,
@@ -3058,40 +2942,6 @@
    "link_ats": null,
    "loc": "move",
    "last_seen": "2026-12-18T23:45:01+00:00"
-  },
-  {
-   "v": 2,
-   "id": "indeed:indeed:in-0a023b044adae3e9",
-   "ats": "indeed",
-   "src": "Indeed",
-   "via": "platform",
-   "board": "indeed/indeed",
-   "title": "Senior AI Quality & Validation Engineer – Frontline Operations",
-   "company": "Cerence AI",
-   "location": "Remote, USA",
-   "url": "https://cerence.wd5.myworkdayjobs.com/en-US/Cerence/job/Remote---USA/Senior-AI-Quality---Validation-Engineer---Frontline-Operations_R0006070",
-   "posted": "2026-12-16T00:00:00+00:00",
-   "date_est": true,
-   "first_seen": "2026-12-17T00:00:00+00:00",
-   "salary": "$91,600 – $137,400",
-   "reqs": [
-    "5+ years in QA, SDET, systems validation, embedded systems, or production AI quality",
-    "Strong Python test automation and Linux debugging skills; experience testing on Android or embedded devices",
-    "Experience testing distributed or embedded systems with hardware, sensors, networks, and real-time constraints",
-    "Ability to analyze logs, audio traces, model metrics, timing, resource use, and intermittent failures"
-   ],
-   "kind": "platform",
-   "why": "",
-   "ai": true,
-   "degree": "alt",
-   "stale": false,
-   "notify": "sent",
-   "fit": null,
-   "by_req": false,
-   "direct_link": true,
-   "link_ats": "workday",
-   "loc": "ok",
-   "last_seen": "2026-12-17T23:00:01+00:00"
   },
   {
    "v": 2,
@@ -3592,7 +3442,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -3694,7 +3544,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -3762,7 +3612,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:30:00+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -3830,7 +3680,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -3898,7 +3748,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -4167,7 +4017,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -4470,7 +4320,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -4695,7 +4545,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -4928,7 +4778,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:30:00+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -4962,7 +4812,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -4996,7 +4846,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -5828,7 +5678,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -5961,7 +5811,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -5995,7 +5845,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:30:00+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -6097,7 +5947,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:15:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -6165,7 +6015,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -6940,7 +6790,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -6974,7 +6824,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:15:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -7236,7 +7086,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -7304,7 +7154,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -7372,7 +7222,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -7406,7 +7256,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -7542,7 +7392,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "check",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -8136,7 +7986,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:30:00+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -8404,7 +8254,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -8472,7 +8322,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -8668,7 +8518,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T18:15:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -8837,7 +8687,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -8905,7 +8755,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:30:00+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -9202,7 +9052,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -9234,7 +9084,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00",
+   "last_seen": "2026-12-19T00:15:00+00:00",
    "loc": "ok"
   },
   {
@@ -9267,7 +9117,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -9437,7 +9287,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -9471,7 +9321,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "check",
-   "last_seen": "2026-12-18T22:30:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -9700,7 +9550,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -9765,7 +9615,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -9899,7 +9749,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:00:00+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -9999,7 +9849,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -10132,7 +9982,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -10166,7 +10016,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -10467,7 +10317,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -10601,7 +10451,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -11313,7 +11163,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -11413,7 +11263,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -11445,7 +11295,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -11511,7 +11361,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -11579,7 +11429,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -11644,7 +11494,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -11999,7 +11849,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:15:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -12198,7 +12048,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -12362,7 +12212,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -12394,7 +12244,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -12460,7 +12310,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -12494,7 +12344,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -12528,7 +12378,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -12591,7 +12441,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -13370,7 +13220,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -13438,7 +13288,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -14482,7 +14332,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -14514,7 +14364,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -14546,7 +14396,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -14737,7 +14587,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -14800,7 +14650,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -14832,7 +14682,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -15128,7 +14978,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -15390,7 +15240,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -15677,7 +15527,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -15711,7 +15561,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -15745,7 +15595,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -15779,7 +15629,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:30:00+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -15813,7 +15663,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T22:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -15845,7 +15695,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -16196,7 +16046,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -16256,7 +16106,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -16322,7 +16172,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00",
+   "last_seen": "2026-12-19T00:15:00+00:00",
    "loc": "ok"
   },
   {
@@ -16791,7 +16641,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T22:15:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -16857,7 +16707,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -16957,7 +16807,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -17045,7 +16895,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T22:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -17079,7 +16929,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -17437,7 +17287,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:15:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -18198,7 +18048,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -18264,7 +18114,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00",
+   "last_seen": "2026-12-19T00:15:00+00:00",
    "loc": "ok"
   },
   {
@@ -18299,7 +18149,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -18497,7 +18347,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -18531,7 +18381,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:15:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -18565,7 +18415,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:15:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -18628,7 +18478,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -18915,7 +18765,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -18949,7 +18799,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -19164,7 +19014,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -19198,7 +19048,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -19260,7 +19110,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -19320,7 +19170,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -19657,7 +19507,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -19691,7 +19541,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -19721,7 +19571,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -19755,7 +19605,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -19937,7 +19787,7 @@
    "stale": true,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -20089,7 +19939,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -20150,7 +20000,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -20182,7 +20032,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -20245,7 +20095,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -20386,7 +20236,7 @@
    "stale": false,
    "notify": "sent",
    "direct_link": false,
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -20452,7 +20302,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -20485,7 +20335,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:15:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -20519,7 +20369,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -20616,7 +20466,7 @@
    "stale": false,
    "notify": "skip",
    "loc": "ok",
-   "last_seen": "2026-12-18T23:45:01+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
@@ -21004,7 +20854,7 @@
    "stale": false,
    "notify": "skip",
    "loc": "check",
-   "last_seen": "2026-12-18T23:56:05+00:00"
+   "last_seen": "2026-12-19T00:15:00+00:00"
   },
   {
    "v": 2,
