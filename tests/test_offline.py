@@ -573,6 +573,14 @@ with _mock.patch("builtins.print"):
     _w9.next = 0
     eq("tick: started after the full run", (_w9.tick(), _s9, _w9.pending), (True, ["quick.yml"], False))
 
+# mail is sorted in her Gmail (2026-12-23): the loop no longer starts GitHub mail checks
+import jr.slack_watch as _swm
+_w11 = _watch(); _w11.on = True; _w11.next = 0; _m11 = []
+_w11.run_slot = _w11.health = lambda: None; _w11.mail_slot = lambda: _m11.append(1); _w11.touched = lambda: {}
+with _mock.patch("builtins.print"):
+    _w11.tick()
+eq("no GitHub mail check while Gmail sorts", (_swm.MAIL_IN_GMAIL, _m11), (True, []))
+
 # a failed thread-reply check keeps her action for the next tick
 _w10 = _watch(); _w10.on = True; _w10.next = 0; _w10.pending = False; _w10.last_dispatch = 0.0; _s10 = []
 _w10.dispatch = lambda inputs=None, workflow="quick.yml": _s10.append(workflow)

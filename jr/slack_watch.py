@@ -1,7 +1,7 @@
 """Optional watcher for a private helper: when a person reacts or replies to the helper bot's messages in Slack,
 start the helper's quick workflow so the change is acted on within minutes. Also the helper's clock: its private
 repository spends paid-for Actions minutes and GitHub started its schedules hours late, so this always-on loop (a
-public repository, free minutes) starts its twice-daily run and her three mail checks. Reads only; no data on disk.
+public repository, free minutes) starts its twice-daily run (her mail is sorted in her Gmail itself since 2026-12-23). Reads only; no data on disk.
 Env (all optional; without them nothing runs): SLACK_BOT_TOKEN, SYNC_DISPATCH_TOKEN (a fine-grained GitHub token
 that can only start workflows of the helper's private repository)."""
 import calendar, json, os, threading, time
@@ -13,9 +13,11 @@ SLACK = "https://slack.com/api/"
 
 RUN_SLOTS = ((2, 17), (14, 17))              # the helper's two daily runs (UTC); its own repo has no schedule
 MAIL_SLOTS = ((15, 0), (19, 30), (21, 45))   # her mail checks: 10:00, 14:30, 16:45 New York (winter time)
+MAIL_IN_GMAIL = True                         # 2026-12-23: her Gmail sorts its own mail every 10 min (a script in her Google
+                                             # account, no Actions minutes): these GitHub mail checks are no longer started
 ALERT_MARK = "Daily Sync durdu"               # the warning's first words: how a restarted loop finds its own warning
-ALERT_TEXT = (":warning: *" + ALERT_MARK + ".* Son iki tur GitHub'da başlayamadı. Yeni ilan hazırlanmıyor ve e-posta kontrolü "
-              "yapılmıyor. Tarayıcından gönderim bundan etkilenmez. Claude'a \"Daily Sync durdu\" yazman yeterli.")
+ALERT_TEXT = (":warning: *" + ALERT_MARK + ".* Son iki tur GitHub'da başlayamadı. Yeni ilan hazırlanmıyor. E-postaların "
+              "Gmail'de sıralanmaya devam eder. Tarayıcından gönderim bundan etkilenmez. Claude'a \"Daily Sync durdu\" yazman yeterli.")
 BATCH_WAIT = 45                              # Atla presses within this many seconds of each other share one run
 
 
@@ -264,7 +266,7 @@ class Watch:
             return False
         self.next = time.time() + every
         failed = False
-        for part in (self.run_slot, self.mail_slot, self.health):
+        for part in (self.run_slot, self.health) if MAIL_IN_GMAIL else (self.run_slot, self.mail_slot, self.health):
             try:
                 part()
             except Exception as e:
