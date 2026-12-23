@@ -13,6 +13,9 @@ SLACK = "https://slack.com/api/"
 
 RUN_SLOTS = ((2, 17), (14, 17))              # the helper's two daily runs (UTC); its own repo has no schedule
 MAIL_SLOTS = ((15, 0), (19, 30), (21, 45))   # her mail checks: 10:00, 14:30, 16:45 New York (winter time)
+ALERT_MARK = "Daily Sync durdu"               # the warning's first words: how a restarted loop finds its own warning
+ALERT_TEXT = (":warning: *" + ALERT_MARK + ".* Son iki tur GitHub'da başlayamadı. Yeni ilan hazırlanmıyor ve e-posta kontrolü "
+              "yapılmıyor. Tarayıcından gönderim bundan etkilenmez. Claude'a \"Daily Sync durdu\" yazman yeterli.")
 BATCH_WAIT = 45                              # Atla presses within this many seconds of each other share one run
 
 
@@ -126,6 +129,38 @@ class Watch:
                 return True
         return False
 
+    def health(self, t=None):
+        """The helper stopped without anyone noticing on 2026-12-22 (its runs failed to start for two days). Once an
+        hour: when its last two full runs both failed, say so in the Slack channel the helper posts to most, at most
+        every 3 days. A restarted loop finds its own earlier warning in the channel and stays quiet."""
+        t = int(t or time.time())
+        if t < getattr(self, "health_next", 0):
+            return False
+        self.health_next = t + 3600
+        self.repo = self.repo or self._repo()
+        r = requests.get(f"https://api.github.com/repos/{self.repo}/actions/workflows/run.yml/runs", params={"per_page": 20, "status": "completed"},
+                         headers={"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}, timeout=20)
+        if r.status_code != 200:
+            raise RuntimeError(f"run list failed: HTTP {r.status_code}")
+        done = [(calendar.timegm(time.strptime(x["created_at"], "%Y-%m-%dT%H:%M:%SZ")), x.get("conclusion") or "")
+                for x in r.json().get("workflow_runs", []) if (x.get("display_title") or "") in ("slot run", "run")][:2]
+        bad = ("failure", "startup_failure", "timed_out")
+        if len(done) < 2 or not all(c in bad for _, c in done) or t - done[0][0] > 36 * 3600:
+            return False
+        chans = [c["id"] for c in self._s("conversations.list", types="public_channel,private_channel", exclude_archived="true", limit=200)["channels"] if c.get("is_member")]
+        last = {}
+        for c in chans:
+            msgs = self._s("conversations.history", channel=c, oldest=str(t - 14 * 86400), limit=50).get("messages", [])
+            if any(ALERT_MARK in (m.get("text") or "") and float(m.get("ts", 0)) > t - 3 * 86400 for m in msgs):
+                return False                             # already said in the last 3 days
+            if msgs:
+                last[c] = max(float(m.get("ts", 0)) for m in msgs)
+        if not last:
+            return False
+        self._s("chat.postMessage", channel=max(last, key=last.get), text=ALERT_TEXT)
+        print("slack watch: warned that the helper's runs are failing", flush=True)
+        return True
+
     @staticmethod
     def _due(t, slots, after, until):
         """Slot times (today's and yesterday's) that are between `after` and `until` seconds ago."""
@@ -229,7 +264,7 @@ class Watch:
             return False
         self.next = time.time() + every
         failed = False
-        for part in (self.run_slot, self.mail_slot):
+        for part in (self.run_slot, self.mail_slot, self.health):
             try:
                 part()
             except Exception as e:

@@ -467,6 +467,31 @@ with _mock.patch.object(_sw.requests, "get", return_value=_resp), _mock.patch("b
 eq("other quick runs do not count as the mail check", _starts, [("quick.yml", {"act": "mail"})])
 _runs.clear()
 
+# health: two failed full runs in a row -> one warning in the helper's busiest channel, not repeated the same day
+def _health(runs, history):
+    posted = []
+    w = _watch()
+    def s(method, **p):
+        if method == "conversations.list": return {"channels": [{"id": "C1", "is_member": True}, {"id": "C2", "is_member": True}, {"id": "C3", "is_member": False}]}
+        if method == "conversations.history": return {"messages": history.get(p["channel"], [])}
+        if method == "chat.postMessage": posted.append(p["channel"]); return {"ok": True}
+        raise AssertionError(method)
+    w._s = s
+    resp = _mock.Mock(status_code=200); resp.json = lambda: {"workflow_runs": runs}
+    now = _cal.timegm((2026, 12, 22, 15, 0, 0))
+    with _mock.patch.object(_sw.requests, "get", return_value=resp), _mock.patch("builtins.print"):
+        w.health(now); w.health(now + 60)          # the second call is inside the hour: nothing
+    return posted
+_now = _cal.timegm((2026, 12, 22, 15, 0, 0))
+_fail = [{"created_at": "2026-12-22T14:19:00Z", "display_title": "slot run", "conclusion": "failure"},
+         {"created_at": "2026-12-22T09:19:00Z", "display_title": "slack", "conclusion": "failure"},
+         {"created_at": "2026-12-22T02:19:00Z", "display_title": "slot run", "conclusion": "failure"}]
+_hist = {"C1": [{"ts": str(_now - 9000), "text": "review"}], "C2": [{"ts": str(_now - 90000), "text": "old"}]}
+eq("two failed runs: one warning in the busiest channel", _health(_fail, _hist), ["C1"])
+eq("a good run in between: no warning", _health([_fail[0], {**_fail[2], "conclusion": "success"}], _hist), [])
+eq("already warned in the last 3 days: quiet", _health(_fail, {**_hist, "C2": [{"ts": str(_now - 3600), "text": ":warning: *" + _sw.ALERT_MARK + ".*"}]}), [])
+eq("old failures (helper idle for days): no warning", _health([{**x, "created_at": "2026-12-19T02:19:00Z"} for x in _fail], _hist), [])
+
 # helper run: starts 1 minute after the slot, once, as a slot run
 _w.slot_done = None; _starts.clear()
 _t1 = _cal.timegm((2026, 12, 13, 14, 17, 0))
