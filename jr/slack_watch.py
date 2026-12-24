@@ -90,12 +90,28 @@ class Watch:
 
     def _repo(self):
         # the token is limited to the helper's repository: the only private repo it can see
-        r = requests.get("https://api.github.com/user/repos", params={"per_page": 100, "visibility": "private"},
-                         headers={"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}, timeout=20).json()
+        head = {"Authorization": f"Bearer {self.gh}", "Accept": "application/vnd.github+json"}
+        r = requests.get("https://api.github.com/user/repos", params={"per_page": 100, "visibility": "private"}, headers=head, timeout=20).json()
         names = [x["full_name"] for x in r if isinstance(x, dict) and x.get("private")] if isinstance(r, list) else []
-        if len(names) != 1:
+        if len(names) == 1:
+            return names[0]
+        if names:
             raise RuntimeError(f"dispatch token should see exactly one private repo, sees {len(names)}")
-        return names[0]
+        # the helper's repository was made public (2026-12-23: every slot run, mail check and Slack press stopped,
+        # because no private repo was left to find): it is the owner's one other repository with the helper's workflows
+        me = (os.getenv("GITHUB_REPOSITORY") or "").lower()
+        r = requests.get("https://api.github.com/user/repos", params={"per_page": 100, "affiliation": "owner"}, headers=head, timeout=20).json()
+        found = []
+        for x in r if isinstance(r, list) else []:
+            if not isinstance(x, dict) or x.get("fork") or x.get("archived") or (x.get("full_name") or "").lower() == me:
+                continue
+            ok = all(requests.get(f"https://api.github.com/repos/{x['full_name']}/actions/workflows/{w}", headers=head, timeout=20).status_code == 200
+                     for w in ("run.yml", "quick.yml"))
+            if ok:
+                found.append(x["full_name"])
+        if len(found) != 1:
+            raise RuntimeError(f"helper repository not found: {len(found)} repositories have its workflows")
+        return found[0]
 
     def dispatch(self, inputs=None, workflow="quick.yml"):
         self.repo = self.repo or self._repo()
