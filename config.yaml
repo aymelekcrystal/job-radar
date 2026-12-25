@@ -4,7 +4,7 @@
 # A title must match at least one of these.
 include:
   - '\bsdet\b'
-  - '\bqa\b'
+  - '\bs?qa\b'
   - '\bquality (assurance|engineer|engineering)\b'
   - '\b(software|automation|qa|api|integration|functional|uat|manual) test(er|ing)?\b'
   - '\btest (automation|engineer|developer|architect|lead|analyst)\b'
@@ -73,7 +73,7 @@ exclude:
 # Other professions that share a word with hers ("Tax Specialist - AI Evaluator", "Stan Eval Specialist"):
 # rejected unless the title is plainly a QA / testing title.
 other_profession:
-  - '\b(sme|subject matter experts?|attorney|legal|lawyer|tax|accounting|payroll|labor|designers?|pedagogy|mathematics|theorem|physician|medical)\b'
+  - '\b(sme|subject matter experts?|attorneys?|legal|lawyers?|tax|accounting|accountants?|payroll|labor|designers?|pedagogy|mathematics|theorem|physicians?|doctors?|clinicians?|nurses?|pharmacists?|dentists?|radiologists?|pediatric\w*|neurolog\w*|ob/?gyns?|medical)\b'
   - '\b(general manager|product manager|program manager|impact evaluation|stan eval|research (engineer|scientist)|phd|linguist\w*|translat\w+)\b'
   - '\b(music\w*|singers?|producers?|audio engineers?|consulting|editorial|document design|business professionals?|physical sciences|business development)\b'
 

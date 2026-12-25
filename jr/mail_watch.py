@@ -29,8 +29,8 @@ INVITE = re.compile(
     r"|hackerrank\.com|codility\.com|codesignal\.com|testgorilla\.com|coderpad\.io|karat\.(com|io)|hirevue\.com)", re.I)
 CALENDAR = re.compile(r"^\s*((updated )?invitation|accepted|declined|proposed new time|new event)\s*:|invitation from google calendar", re.I)
 SUBJECT = re.compile(r"\b(interview|phone screen|screening call|next steps?|availability|assessment|schedule (a|some) time|still interested)\b", re.I)
-REJECTION = re.compile(r"\b(not (to )?(move|moving|be moving) forward|(move|moving|moved|proceed|proceeding) forward with (other|another)|other candidates"
-                       r"|decided to pursue|not been selected|position has been filled|no longer under consideration|will not be (moving|proceeding)"
+REJECTION = re.compile(r"\b(not (to )?(move|moving|be moving) forward|(move|moving|moved|proceed|proceeding) forward with (other|another)|(forward with|pursue|pursuing|selected|chosen) other candidates"
+                       r"|decided to pursue (other|another|different|candidates)|not been selected|position has been filled|no longer under consideration|will not be (moving|proceeding)"
                        r"|won'?t be (moving|proceeding)|regret to inform|not (a|the right) (fit|match) at this time|unable to offer you)\b", re.I)
 RECEIVED = re.compile(r"\b(thank(s| you) for (applying|your application|your interest|submitting)|application\b.{0,60}\b(has been|was|is) (received|submitted)"
                       r"|application (has been )?received|we('ve| have) received your application|we received your application)\b", re.I)
@@ -49,7 +49,7 @@ CONDITIONAL = re.compile(r"\b(if your (qualifications?|background|profile|experi
 DIRECT = re.compile(r"\b(are you (available|free)|(can|could) you (do|make|join|meet|hop)\b[^.?!]{0,40}\b(call|zoom|chat|meeting|interview|teams|phone|minutes|video)|would you be (available|free|open)|"
                     r"let me know (if|when|what|which)\b[^.?!]{0,60}\b(minutes|time|call|chat|talk|availability|available|works?)|when (are|would) you (be )?(available|free))\b", re.I)
 # direct next steps the rules above have no words for
-MORE = re.compile(r"\b((can|could|shall) we (talk|speak|chat|connect|meet)|(time|available|availability) for a (quick |brief |short )?(call|chat|conversation)|"
+MORE = re.compile(r"\b((can|could|shall) we (talk|speak|chat|connect|meet)|do you have \d+ minutes|let'?s (talk|chat|meet|connect)\b|extend (you )?an offer|send (over |us |me )*your salary|invite you to\b[^.?!]{0,60}\b(interview|call|conversation|chat)|(time|available|availability) for a (quick |brief |short )?(call|chat|conversation)|"
                   r"(selected|moved?|moving|advanc\w+|proceed\w*) (you )?(for|to|on to|into) the next (round|step|stage)|(pleased|happy|delighted|excited) to offer you|"
                   r"offer you the (position|role|job)|call me back|give me a call|tried (calling|to call|to reach) you|"
                   r"(what (is|are)|share|confirm|tell us|let us know|provide) your (salary|compensation|pay) (expectations?|requirements?|range)|"
@@ -68,7 +68,7 @@ def worth_a_look(sender, subject, text):
     if not HERS.search(t) and (PITCH.search(subject or "") or len(PITCH_BODY.findall(t)) >= 3):
         return False
     # a sentence with "if we ..." or "typically" is dropped unless it asks her something directly
-    said = subject + "\n" + "\n".join(x for x in re.split(r"(?<=[.!?])\s+|\n{2,}", text) if not CONDITIONAL.search(x) or DIRECT.search(x))
+    said = subject + "\n" + "\n".join(x for x in re.split(r"(?<=[.!?])\s+|\n{2,}", text) if not CONDITIONAL.search(x) or DIRECT.search(x) or MORE.search(x))
     if INVITE.search(said) or DIRECT.search(said) or MORE.search(said):
         return True
     if re.search(r"\bunfortunately\b", t, re.I):

@@ -86,7 +86,7 @@ def on_message(m, tg):
         call("sendMessage", chat_id=cid, parse_mode="HTML",
              text=f"👋 This chat's ID is <code>{cid}</code>\nTo receive Job Radar postings here, add it to the TELEGRAM_CHAT_ID setting.")
     text = (m.get("text") or "").strip().lower()
-    if text.startswith("/applied"):
+    if text.startswith("/applied") and cid in CHATS:      # her list is private: only her own chats are answered
         try:
             applied = load_applied()
         except Exception:

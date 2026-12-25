@@ -334,7 +334,7 @@ class Radar:
             cur = set(read_list(p))
             low = {b.lower() for b in cur}
             new = {b for b in boards if b.lower() not in low and re.fullmatch(r"[A-Za-z0-9_.|\-]+", b)}
-            if new:
+            if new and "--dry-run" not in ARGS:
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text("\n".join(sorted(cur | new)) + "\n")
                 added[ats] = len(new)
@@ -466,7 +466,8 @@ class Radar:
                 # notify: 31-45 day postings are page only, no alert
                 "notify": "hold" if ece else "skip" if kind == "move" or unread or (posted and age_hours(posted) > 30 * 24) else "pending",
                 "fit": 2 if ece else None, "by_req": bool(c.get("by_req")), "direct_link": bool(c.get("direct_link")), "link_ats": c.get("link_ats"),
-                "loc": kind, "locs": [list(l) for l in c["locs"][:12]], "remote": c["remote"] if isinstance(c["remote"], bool) else None,
+                "loc": kind, "locs": [list(l) for l in sorted(c["locs"], key=lambda l: {"ok": 0, "check": 1}.get(filters.classify([l], c["remote"], c["title"])[0], 0 if filters.is_raleigh(l[0] or "") else 2))[:40]],
+                "locs_cut": len(c["locs"]) > 40, "remote": c["remote"] if isinstance(c["remote"], bool) else None,
                 "_text": "\n".join(lines)[:TEXT_MAX]}
 
     def decide(self, cands, platform=False):
@@ -572,17 +573,28 @@ class Radar:
                 # a stored text that was cut at its limit may end in the middle of the degree sentence: not re-judged
                 whole = len(self.desc.get(j["id"]) or "") < TEXT_MAX
                 gone = filters.clearance(j["title"], lines) or (self.desc.get(j["id"]) and whole and filters.degree(lines) == "required")
+                # the software / fit checks need the whole text too: the requirements often come after 7,000 characters
                 if not gone and j["kind"] == "ece" and text.strip():
-                    gone = not filters.software_role(False, text) or not filters.ece_fit(lines, strict=False) or not self.titles.ok(j["title"])
-                if not gone and j.get("locs"):         # the location rule too, for postings that kept their places
-                    k = filters.classify([tuple(l) for l in j["locs"]], j.get("remote"), j["title"], text, bool(self.cfg.get("other_states")))[0]
-                    gone = k == "drop" or (j["kind"] == "ok" and k == "move") or (j["kind"] == "ece" and k == "move")
+                    gone = (whole and (not filters.software_role(False, text) or not filters.ece_fit(lines, strict=False))) \
+                        or not (self.titles.ok(j["title"]) or j.get("by_req"))
+                # the location rule too. Postings from before places were stored are judged on the place shown; a list
+                # of places that was cut (old records kept 12) can only show a plain foreign place, never a downgrade
+                locs = [tuple(l) for l in j.get("locs") or []]
+                cut = bool(j.get("locs_cut")) or len(locs) == 12 or (not locs and "more)" in (j.get("location") or ""))
+                if not locs and (j.get("location") or "").strip():
+                    locs = [(re.sub(r"\s*\(\+\d+ more\)$", "", j["location"]), "")]
+                if not gone and locs:
+                    k = filters.classify(locs, j.get("remote"), j["title"], text, bool(self.cfg.get("other_states")))[0]
+                    if j.get("locs"):
+                        gone = not cut and (k == "drop" or (j["kind"] in ("ok", "ece") and k == "move"))
+                    else:                              # no stored places or remote mark: only a place that names another country
+                        gone = not cut and k == "drop" and bool(filters.FOREIGN.search(locs[0][0]))
                 if not gone and not j.get("locs") and j["kind"] == "ok" and not filters.is_raleigh(j.get("location") or ""):
                     place = f'{j.get("location") or ""} {j["title"]}'
                     if filters.OFFICE.search(place) and not filters.REMOTE.search(j.get("location") or "") and not filters.REMOTE_TITLE.search(j["title"]):
                         self.drop(j["id"])             # not remembered: read again from its board with every detail
                         continue
-                if not gone and j["kind"] != "ece" and text.strip():
+                if not gone and j["kind"] != "ece" and text.strip() and whole:
                     gone = not filters.software_role(self.titles.is_strong(j["title"]) and not self.titles.ai_only(j["title"]), text) \
                         or not filters.testing_role(j["title"], text)
                 if gone:
@@ -594,11 +606,14 @@ class Radar:
             k = ckey(j) + ((j.get("location") or "").strip().lower(),)
             if j["kind"] == "platform":
                 continue
-            if k in first:
+            rk = posting_key(j["url"])                 # one requisition on two career sites, under two titles
+            if k in first or (rk and ("req", rk) in first):
                 self.state["seen"][j["id"]] = STAMP[:10]
                 self.drop(j["id"])
             else:
                 first[k] = j["id"]
+                if rk:
+                    first[("req", rk)] = j["id"]
         allowed = {platforms.NAMES.get(s, s) for s in self.cfg["platform_order"]}
         empties = {}
         for j in list(self.jobs.values()):

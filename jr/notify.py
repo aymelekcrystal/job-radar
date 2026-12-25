@@ -54,6 +54,7 @@ def fmt(j, now=None):
 
 
 LAST_ERROR = [""]
+LAST_HTTP = [0]            # status of the last send (0: no answer at all)
 
 
 TOPICS = (("ok", "🟢 Company sites"), ("check", "🟡 Check location"), ("platform", "🔵 Platforms"))
@@ -122,6 +123,7 @@ def send(text, tok, chat, thread=None, markup=None):
         if markup:
             data["reply_markup"] = markup
         r = requests.post(f"https://api.telegram.org/bot{tok.strip()}/sendMessage", timeout=20, data=data)
+        LAST_HTTP[0] = r.status_code
         if r.status_code == 429:
             time.sleep(int(r.json().get("parameters", {}).get("retry_after", 5)) + 1)
             return False
@@ -133,6 +135,7 @@ def send(text, tok, chat, thread=None, markup=None):
         return r.ok
     except Exception as ex:
         LAST_ERROR[0] = type(ex).__name__
+        LAST_HTTP[0] = 0
         return False
 
 
@@ -228,7 +231,8 @@ def process(jobs, state, cfg, dry=False):
             j["notify"], sent = "sent", sent + 1
         elif ok is None:
             j["notify"] = "hold"
-        else:
+        elif 400 <= LAST_HTTP[0] < 500 and LAST_HTTP[0] != 429:
+            # only an answer about this message counts as a try: a network fault or a busy service is tried again
             j["tries"] = j.get("tries", 0) + 1
             if j["tries"] >= 5:
                 j["notify"] = "failed"

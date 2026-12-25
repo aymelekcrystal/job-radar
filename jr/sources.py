@@ -137,7 +137,8 @@ def workday(board, terms, title_ok):
             i = http(base + path).json().get("jobPostingInfo") or {}
             ctry = (i.get("country") or {}).get("descriptor") or ""
             locs = [i.get("location")] + list(i.get("additionalLocations") or [])
-            c["locs"] = [(t, ctry) for t in locs if t] or c["locs"]
+            # the country belongs to the first place only: "Kraków" + "Remote - USA" is not two places in Poland
+            c["locs"] = [(t, ctry if n == 0 or ctry.strip().lower() in ("united states of america", "united states", "usa", "us") else "") for n, t in enumerate(x for x in locs if x)] or c["locs"]
             rt = (i.get("remoteType") or "").lower()
             c["remote"] = True if "remote" in rt and "hybrid" not in rt else False if rt else c["remote"]
             c["desc"] = i.get("jobDescription") or ""
