@@ -45,7 +45,8 @@ next() {
   NEXT_DONE=1
   for i in 1 2 3; do gh workflow run "$WF" --ref main && { echo "next run started"; return 0; }; sleep 10; done
 }
-finish() { [ -n "${POLL:-}" ] && kill "$POLL" 2>/dev/null; wait 2>/dev/null; save; next; }
+# only the poller is waited for: the lists sync may run for half an hour, and the next run gives up after 150 s
+finish() { [ -n "${POLL:-}" ] && { kill "$POLL" 2>/dev/null; wait "$POLL" 2>/dev/null; }; save; next; }
 trap finish EXIT TERM        # whatever happens, save and hand over to a fresh run
 
 # poll.py runs for the whole job, so changes to it (or jr/) also restart the loop

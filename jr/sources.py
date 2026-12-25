@@ -238,7 +238,8 @@ def page_detail(c):
         req = jp.get("applicantLocationRequirements")
         for r in (req if isinstance(req, list) else [req] if req else []):
             if isinstance(r, dict) and r.get("name"):
-                c["locs"].append(("Remote", r["name"]))
+                for nm in (r["name"] if isinstance(r["name"], list) else [r["name"]]):
+                    c["locs"].append(("Remote", str(nm)))
     bs = jp.get("baseSalary") or {}
     v = bs.get("value") or {} if isinstance(bs, dict) else {}
     if isinstance(v, dict) and (v.get("minValue") or v.get("maxValue")) and not c["salary"] and bs.get("currency", "USD") == "USD":

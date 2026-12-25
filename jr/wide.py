@@ -56,6 +56,8 @@ _UKG = re.compile(r"https://([a-z0-9.\-]+)/([A-Za-z0-9]+)/JobBoard/([0-9a-fA-F\-
 PROVEN = set(WATCHED) - {"workday", "oracle", "icims", "ukg", "paycom", "dayforce", "paylocity", "personio", "jobvite", "jazzhr"}
 # Oracle addresses carry a pod code, not the company ("edmn.fa.us2.oraclecloud.com"): the dataset knows the names
 ORACLE_NAMES = {}
+# systems whose own reader has not answered for half a day (set by radar): their dataset copies are kept meanwhile
+DOWN = set()
 
 
 def board_of(ats, url):
@@ -155,7 +157,7 @@ def stapply(manifest, cfg, titles):
             if b:
                 if titles.qa(title):
                     promote[ats].add(b)
-                if ats in PROVEN:
+                if ats in PROVEN and ats not in DOWN:
                     continue                       # the direct scanner reads this company itself
         if ats == "amazon":
             continue
@@ -189,7 +191,8 @@ def feashliaa(titles):
                 b = board_of(ats, u) or (j.get("company") or "").lower() if ats != "workday" else board_of(ats, u)
                 if b:
                     promote[ats].add(b)
-                continue
+                if ats not in DOWN:
+                    continue
             c = cand(ats, (j.get("company") or "x"), u, title, pretty(j.get("company") or ""), [(j.get("location"), "")], u,
                      j.get("first_seen"), date_est=True, detail=page_detail)
             c["id"] = f"{ats}:{u}"
