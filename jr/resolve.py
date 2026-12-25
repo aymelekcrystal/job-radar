@@ -7,6 +7,7 @@ remote". Answers are cached by posting id in state.json, so each posting is aske
 Key: env GROQ_API_KEY. Without it nothing happens."""
 import json, os, re
 
+from . import filters
 from .common import http
 
 URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -33,6 +34,13 @@ def verify(answer, text):
     q = _norm(str(answer.get("quote", "")))
     if v not in ("yes", "no") or len(q) < 15 or q not in _norm(text):
         return "unclear"
+    # a yes must show both halves in the posting's own words: remote work, and the United States. The model said yes
+    # on quotes like "this is a remote role" alone (17 of 49 confirmed postings, 2026-12-25).
+    raw = re.sub(r"\s+", " ", str(answer.get("quote", "")))
+    if v == "yes" and not ((filters.US_RE.search(raw) or filters.US_DESC.search(raw)) and filters.REMOTE.search(raw)):
+        whole = text[:8000]
+        if not (filters.REMOTE.search(raw) and filters.US_DESC.search(whole)) and not (filters.US_RE.search(raw) and filters.STRONG_REMOTE_DESC.search(whole)):
+            return "unclear"
     return v
 
 
@@ -59,6 +67,13 @@ def resolve(jobs, desc, state, cfg, report):
     if not key or not rc.get("enabled", True):
         return
     cache = state.setdefault("resolved", {})
+    if state.get("resolved_v") != 2:                   # earlier yes answers were not checked for the US: asked again
+        for j in jobs.values():
+            if cache.get(j["id"]) == "yes" and j.get("why", "").startswith("Remote US (confirmed"):
+                j["kind"], j["why"], j["loc"] = "check", REASONS[0], "check"
+        for k in [k for k, v in cache.items() if v == "yes"]:
+            del cache[k]
+        state["resolved_v"] = 2
     model, limit = rc.get("model", "openai/gpt-oss-20b"), int(rc.get("per_run", 15))
     st = {"asked": 0, "yes": 0, "no": 0, "unclear": 0, "errors": 0}
     fails = state.setdefault("resolve_fails", {})

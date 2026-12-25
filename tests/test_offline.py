@@ -396,8 +396,30 @@ eq("resolve made-up quote", resolve.verify({"us_remote": "yes", "quote": "remote
 eq("resolve short quote", resolve.verify({"us_remote": "yes", "quote": "remote"}, _d), "unclear")
 eq("resolve bad value", resolve.verify({"us_remote": "maybe", "quote": "fully remote role open to candidates"}, _d), "unclear")
 eq("resolve not dict", resolve.verify(None, _d), "unclear")
+# review 2026-12-25: a yes needs the United States in the posting's own words, not only "remote"
+eq("resolve yes without the US", resolve.verify({"us_remote": "yes", "quote": "This is a fully remote role with flexible hours."}, "About us. This is a fully remote role with flexible hours. Apply."), "unclear")
+_j2 = {"a": {"id": "a", "kind": "ok", "why": "Remote US (confirmed from the description)", "loc": "ok", "posted": "2026-12-01", "title": "QA", "location": "Remote"}}
+_s2 = {"resolved": {"a": "yes"}}
+os.environ["GROQ_API_KEY"] = "k"
+resolve.resolve(_j2, {"a": _d}, _s2, {"check_resolver": {"per_run": 0}}, [])
+eq("old unverified yes goes back to Check once", (_j2["a"]["kind"], _s2["resolved"], _s2["resolved_v"]), ("check", {}, 2))
+eq("region of the US is the US", F.classify([("Remote - North America", "")], title="QA Engineer")[0], "ok")
+eq("AMER is not a foreign place", F.classify([("Remote, AMER", "")], title="QA Engineer")[0], "check")
+eq("country code beside a foreign city", F.classify([("Berlin, DE", "")], True, "QA Engineer")[0], "drop")
+eq("wrong country field", F.classify([("India (Noida)", "United States")], None, "SDET", "", True)[0], "drop")
+eq("town of the same name elsewhere", F.classify([("Cary, IL", "")], None, "QA Engineer", "", True)[0], "move")
+eq("hybrid beats the remote flag", F.classify([("Austin, TX (Hybrid)", "")], True, "QA Engineer", "", True)[0], "move")
+eq("virtual in a title is not remote", F.classify([("Austin, TX", "")], None, "Virtual Reality QA Tester", "", True)[0], "move")
+eq("degree as a benefit", F.degree(["We offer tuition reimbursement for bachelor's degree programs."]), "none")
+eq("no degree, no problem", F.degree(["No degree? No problem."]), "none")
+eq("clearance required", F.clearance("QA Engineer", ["Security clearance required."]), True)
+eq("clearance to obtain", F.clearance("QA Engineer", ["Ability to obtain a security clearance is required."]), False)
+from jr import slack_watch as _sw
+import calendar as _cal
+eq("mail slots in winter", _sw.mail_slots(_cal.timegm((2026, 12, 25, 12, 0, 0))), ((15, 0), (19, 30), (21, 45)))
+eq("mail slots in summer", _sw.mail_slots(_cal.timegm((2027, 7, 1, 12, 0, 0))), ((14, 0), (18, 30), (20, 45)))
 _jobs = {"a": {"id": "a", "kind": "check", "why": resolve.REASONS[0], "posted": "2026-12-01", "title": "QA", "location": "Remote"}}
-_st, _rep = {"resolved": {"a": "yes"}}, []
+_st, _rep = {"resolved": {"a": "yes"}, "resolved_v": 2}, []
 os.environ["GROQ_API_KEY"] = "k"
 resolve.resolve(_jobs, {"a": _d}, _st, {"check_resolver": {"per_run": 0}}, _rep)
 eq("resolve applies cached yes", (_jobs["a"]["kind"], _jobs["a"]["loc"]), ("ok", "ok"))

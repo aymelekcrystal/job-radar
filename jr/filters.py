@@ -8,7 +8,9 @@ STATES = ("alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaw
           "oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|"
           "west virginia|wisconsin|wyoming|district of columbia")
 ST2 = "A[LKZR]|C[AOT]|DE|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY]|DC"
-US_RE = re.compile(r"\b(usa|u\.s\.a?\.?|united states|any state|nationwide|us[- ]based|us only|us states|" + STATES + r")\b|\bUS\b|\bU\.S\b", re.I)
+US_RE = re.compile(r"\b(usa|u\.s\.a?\.?|united states|any state|nationwide|us[- ]based|us only|us states|north america|"
+                   r"(east|west) coast|(eastern|central|mountain|pacific) (standard )?time( zone)?|" + STATES + r")\b|\bUS\b|\bU\.S\b|"
+                   r"(?-i:\b(?:EST|EDT|CST|CDT|MST|MDT|PST|PDT)\b)", re.I)
 AMBIG = {"DE", "IN", "CA", "CO", "AR", "IL", "ID", "MA", "PA", "ME", "AL", "GA", "SC", "MD", "MT", "NE", "TN"}   # also country codes
 _CITY_ST = re.compile(r"([A-Za-z.]+)\s*,\s*(" + ST2 + r")\b")
 _REM_ST = re.compile(r"(?:[Rr]emote|REMOTE|[Vv]irtual)\s*(?:,|-|–|/|\(|\s)\s*(" + ST2 + r")\b")
@@ -32,7 +34,7 @@ FOREIGN = re.compile(
     r"british columbia|ontario|quebec|alberta|london|berlin|munich|münchen|paris|dublin|toronto|vancouver|montreal|bangalore|"
     r"bengaluru|hyderabad|pune|chennai|mumbai|delhi|tokyo|sydney|melbourne|amsterdam|prague|warsaw|krakow|kraków|lisbon|madrid|"
     r"barcelona|bogot[aá]|medell[ií]n|buenos aires|s[aã]o paulo|manila|kyiv|cairo|tel aviv|guadalajara|ciudad de m[eé]xico|"
-    r"cet|cest|gmt|amer|martinique|m/w/d|m/f/d)\b", re.I)
+    r"cet|cest|gmt|martinique|m/w/d|m/f/d)\b", re.I)
 US_NAMES = {"us", "usa", "united states", "united states of america", "u.s.", "u.s.a."}
 STRONG_REMOTE_DESC = re.compile(
     r"\b(fully remote|100% remote|remote[- ]first|this (is a|role is|position is)( \w+){0,2} remote|remote (role|position|opportunity)|"
@@ -41,19 +43,35 @@ US_DESC = re.compile(
     r"(?i)\b((anywhere|located|based|resid\w+|live|living|candidates?|applicants?|remote(ly)?|work(ing)?) (with)?in the (contiguous |continental |lower 48 )?"
     r"(united states|u\.s\.a?\.?|usa?\b)|(authorized|eligible|eligibility|authorization) to work in the (united states|u\.s\.a?\.?|usa?\b)|"
     r"(u\.s\.|us|usa)[- ]based (candidates?|applicants?|remote|only)|remote \(?(us|usa|u\.s\.|united states)\b)")
-_GENERIC = re.compile(r"(?i)remote|work from home|wfh|virtual|anywhere|worldwide|global|worker|role|work|position|n/?a|full[- ]?time|only|based|location|not specified|unavailable")
+_GENERIC = re.compile(r"(?i)remote|work from home|wfh|virtual|anywhere|worldwide|global|worker|role|work|position|n/?a|full[- ]?time|only|based|location|not specified|unavailable|americas|amer\b")
+# a title is not a place: "Virtual Reality QA" and "Distributed Systems Test Engineer" are not remote jobs
+REMOTE_TITLE = re.compile(r"\b(remote|work from home|wfh|telecommut\w*|home[- ]based)\b", re.I)
+# the place itself says the job is tied to an office, whatever the career system's remote flag says
+OFFICE = re.compile(r"\b(hybrid|on[- ]?site|in[- ]office|in[- ]person)\b", re.I)
 
 
 _TITLE_US = re.compile(r"\b(?:US|USA|U\.S\.?|United States)\b")
+
+
+def is_raleigh(t):
+    """A Raleigh-area town, unless the text itself puts it in another state ("Cary, IL", "Durham, New Hampshire")."""
+    if NOT_RALEIGH.search(t):
+        return False
+    for m in RALEIGH.finditer(t):
+        after = re.match(r"\s*,\s*(?:(" + ST2 + r")\b|(" + STATES + r")\b)", t[m.end():], re.I)
+        if not after or (after.group(1) or "").upper() == "NC" or (after.group(2) or "").lower() == "north carolina":
+            return True
+    return False
 
 
 def us_evidence(t):
     if US_RE.search(t) or _ST_US.search(t):
         return True
     for m in _CITY_ST.finditer(t):
-        if m.group(1).lower() not in ("remote", "virtual", "hybrid", "wfh", "telework"):
-            return True
         if m.group(2) not in AMBIG:
+            return True
+        # "Berlin, DE", "Bangalore, IN", "Toronto, CA": the code is a country here
+        if m.group(1).lower() not in ("remote", "virtual", "hybrid", "wfh", "telework") and not FOREIGN.search(t):
             return True
     return any(m.group(1) not in AMBIG for m in _REM_ST.finditer(t))
 
@@ -67,11 +85,15 @@ def _one(text, country, remote_flag, title):
     three = _3PART.search(t)
     foreign = (bool(c) and not is_us_c) or (bool(three) and three.group(1) != "US" and not is_us_c) or \
               ((bool(FOREIGN.search(t)) or bool(FOREIGN_CODE.search(t)) or bool(FOREIGN.search(title or ""))) and not us)
+    # the place names another country and nothing in it names the US: a wrong country field does not make it American
+    if not foreign and FOREIGN.search(t) and not us_evidence(t) and not _TITLE_US.search(title or ""):
+        foreign = True
     if foreign:
         return "drop"
-    if RALEIGH.search(t) and not NOT_RALEIGH.search(t):
+    if is_raleigh(t):
         return "raleigh"
-    remote = (remote_flag is True or bool(REMOTE.search(t)) or bool(REMOTE.search(title or ""))) \
+    office = (bool(OFFICE.search(t)) and not REMOTE.search(t)) or (bool(OFFICE.search(title or "")) and not REMOTE_TITLE.search(title or ""))
+    remote = (remote_flag is True or bool(REMOTE.search(t)) or bool(REMOTE_TITLE.search(title or ""))) and not office \
         and not NOT_REMOTE.search(t) and not NOT_REMOTE.search(title or "")
     if remote and us:
         return "ok"
@@ -172,6 +194,8 @@ class Titles:
     def ece(self, title):
         """Neighbouring roles for the "Ece" tab (support, solutions, implementation, analyst, product owner ...)."""
         t = title or ""
+        if self.other.search(t) and not _CORE_QA.search(t):
+            return False                                  # another profession's expert asked to rate AI answers
         return bool(self.ece_inc.search(t)) and not self.hard.search(t) and not self.ece_exc.search(t)
 
     def ok(self, title):
@@ -227,7 +251,13 @@ def is_heading(ln):
     return ln.endswith(":") or (len(ln) < 60 and not re.search(r"[.!?]$", ln) and len(ln.split()) <= 8)
 
 
+_DEG_BENEFIT = re.compile(r"(?i)\btuition\b|reimburs\w+|scholarship|student loan|continuing education|degree programs?|education (assistance|benefit)|"
+                          r"\bno degree\b|degree[^.;]{0,25}\bno problem\b|without a (college )?degree")
+
+
 def _deg_here(t):
+    if _DEG_BENEFIT.search(t):
+        return False                                   # a benefit ("tuition reimbursement") or an invitation, not a requirement
     return bool(DEG.search(t)) and not (DEG_NOISE.search(t) and not re.search(r"(?i)bachelor|master|B\.?S\b|PhD", t))
 
 
@@ -276,6 +306,9 @@ _CLR_HEAD = re.compile(r"(?i)^[#•*\s]*(required |security |minimum )?clearance
 _SENT = re.compile(r"(?<=[.;!?])\s+")
 
 
+_CLR_REQ = re.compile(r"(?i)\b(security )?clearances?\b[^.;]{0,20}\b(is |are )?(required|mandatory|needed|a must)\b|\b(requires?|must (have|hold|possess))\b[^.;]{0,30}\b(security )?clearances?\b")
+
+
 def clearance(title, lines):
     """True when the posting asks for a security clearance the applicant must already hold."""
     if _CLR_TITLE.search(title or "") and not re.search(r"(?i)public trust|obtain|secret ?(sauce|ingredient|shopper)", title or ""):
@@ -291,7 +324,7 @@ def clearance(title, lines):
                 continue
             if _CLR_PUBLIC.search(s) and not _CLR_HARD.search(s):
                 continue
-            if _CLR_HAVE.search(s) or _CLR_LEVEL.search(s):
+            if _CLR_HAVE.search(s) or _CLR_LEVEL.search(s) or _CLR_REQ.search(s):
                 return True
     return False
 

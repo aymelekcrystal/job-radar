@@ -12,7 +12,18 @@ SLACK = "https://slack.com/api/"
 
 
 RUN_SLOTS = ((2, 17), (14, 17))              # the helper's two daily runs (UTC); its own repo has no schedule
-MAIL_SLOTS = ((15, 0), (19, 30), (21, 45))   # her mail checks: 10:00, 14:30, 16:45 New York (winter time)
+MAIL_ET = ((10, 0), (14, 30), (16, 45))      # her mail checks, New York time
+
+
+def mail_slots(t=None):
+    """Her mail check times as UTC (hour, minute) for the day of t: they follow New York's clock through the year."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    off = datetime.fromtimestamp(t or time.time(), ZoneInfo("America/New_York")).utcoffset().total_seconds() / 3600
+    return tuple((int(h - off) % 24, m) for h, m in MAIL_ET)
+
+
+MAIL_SLOTS = ((15, 0), (19, 30), (21, 45))   # winter-time values, kept for tests
 ALERT_MARK = "Daily Sync durdu"               # the warning's first words: how a restarted loop finds its own warning
 ALERT_TEXT = (":warning: *" + ALERT_MARK + ".* Son iki tur GitHub'da başlayamadı. Yeni ilan hazırlanmıyor ve e-posta kontrolü "
               "yapılmıyor. Tarayıcından gönderim bundan etkilenmez. Claude'a \"Daily Sync durdu\" yazman yeterli.")
@@ -182,11 +193,11 @@ class Watch:
             print("slack watch: helper run started", flush=True)
         self.slot_done = due[-1]
 
-    def mail_slot(self, t=None, slots=MAIL_SLOTS):
+    def mail_slot(self, t=None, slots=None):
         """Her mail checks, from 1 minute after each slot (up to 40 minutes): if no run named "mail check" started
         since the slot (a restarted loop must not start a second one), start it."""
         t = int(t or time.time())
-        due = self._due(t, slots, 60, 40 * 60)
+        due = self._due(t, slots or mail_slots(t), 60, 40 * 60)
         if not due or self.mail_done == due[-1]:
             return
         if not any(s >= due[-1] - 60 and name == "mail check" for s, name in self._runs("quick.yml")):
