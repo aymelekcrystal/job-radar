@@ -4,6 +4,7 @@ greets new chats with their ID and remembers tabs created by hand.
 
 Usage: python poll.py <unix time to stop at>
 """
+import hashlib
 import html, json, os, signal, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -78,8 +79,10 @@ def on_message(m, tg):
     made = m.get("forum_topic_created")
     if made and m.get("message_thread_id"):
         tg.setdefault("named", {}).setdefault(cid[-6:], {})[str(made.get("name", "")).lower()] = m["message_thread_id"]
-    if cid not in CHATS and cid not in tg.setdefault("greeted", []):
-        tg["greeted"].append(cid)
+    # an unknown chat's id is not written to the public data file: only a short one-way mark of it
+    mark = hashlib.sha256(("jr-greeted:" + cid).encode()).hexdigest()[:12]
+    if cid not in CHATS and mark not in tg.setdefault("greeted", []):
+        tg["greeted"].append(mark)
         call("sendMessage", chat_id=cid, parse_mode="HTML",
              text=f"👋 This chat's ID is <code>{cid}</code>\nTo receive Job Radar postings here, add it to the TELEGRAM_CHAT_ID setting.")
     text = (m.get("text") or "").strip().lower()

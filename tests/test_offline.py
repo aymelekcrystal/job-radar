@@ -515,6 +515,25 @@ eq("a good run in between: no warning", _health([_fail[0], {**_fail[2], "conclus
 eq("already warned in the last 3 days: quiet", _health(_fail, {**_hist, "C2": [{"ts": str(_now - 3600), "text": ":warning: *" + _sw.ALERT_MARK + ".*"}]}), [])
 eq("old failures (helper idle for days): no warning", _health([{**x, "created_at": "2026-12-19T02:19:00Z"} for x in _fail], _hist), [])
 
+# the helper's repository is found when it is private (the only one the token sees) and also after it was made public
+def _find(private, owned, with_workflows):
+    w = _sw.Watch.__new__(_sw.Watch); w.gh = "x"
+    def get(url, params=None, headers=None, timeout=None):
+        m = _mock.Mock()
+        if url.endswith("/user/repos"):
+            m.json = lambda: private if (params or {}).get("visibility") == "private" else owned
+        else:
+            m.status_code = 200 if any(f"/repos/{n}/" in url for n in with_workflows) else 404
+        return m
+    with _mock.patch.object(_sw.requests, "get", side_effect=get), _mock.patch.dict(_sw.os.environ, {"GITHUB_REPOSITORY": "o/radar"}):
+        try: return w._repo()
+        except RuntimeError as e: return "error: " + str(e)[:40]
+_owned = [{"full_name": "o/radar"}, {"full_name": "o/helper"}, {"full_name": "o/site"}, {"full_name": "o/fork", "fork": True}]
+eq("helper repo: the one private repo", _find([{"full_name": "o/helper", "private": True}], _owned, []), "o/helper")
+eq("helper repo: found by its workflows once public", _find([], _owned, ["o/helper", "o/radar", "o/fork"]), "o/helper")
+eq("helper repo: none found is an error", _find([], _owned, [])[:6], "error:")
+eq("helper repo: two candidates is an error", _find([], _owned, ["o/helper", "o/site"])[:6], "error:")
+
 # helper run: starts 1 minute after the slot, once, as a slot run
 _w.slot_done = None; _starts.clear()
 _t1 = _cal.timegm((2026, 12, 13, 14, 17, 0))

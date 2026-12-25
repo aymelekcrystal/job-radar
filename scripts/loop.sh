@@ -7,6 +7,11 @@ ARGS="${1:-}"
 WF="radar.yml"
 
 save() {
+  # a file cut in the middle of a write is never committed: the last whole copy stays
+  for f in docs/jobs.json docs/desc.json data/state.json; do
+    [ -f "$f" ] || continue
+    python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" 2>/dev/null || { echo "::warning::$f is not whole: restored"; git checkout -- "$f" 2>/dev/null || true; }
+  done
   git add docs/jobs.json docs/desc.json data 2>/dev/null
   git diff --cached --quiet && return 0
   git commit -q -m "radar: update"

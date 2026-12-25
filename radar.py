@@ -3,7 +3,7 @@
 
 Usage: python radar.py [--dry-run] [--only fast,workday,wide,topup] [--max-boards N]
 """
-import hashlib, json, re, sys
+import hashlib, json, os, re, sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import math, random, time
@@ -57,6 +57,24 @@ def slot_due(times, last_iso, now_et):
 
 def norm(s):
     return re.sub(r"\W+", "", (s or "").lower())
+
+
+TEXT_MAX = 7000
+
+
+def put(path, text):
+    """Write a state file whole or not at all: a run killed in the middle of a write left a cut file that stopped every later run."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
+
+
+# a name that stands for "some employer on this career system": two boards with it are two companies
+_NO_NAME = re.compile(r"(?i)^(paylocity|adp|paycom|ukg|ultipro) employer$|^[A-Z][a-z]{2}\d{4}[A-Z][a-z]{2,4}$")
+
+
+def ckey(j):
+    return (norm(j["title"]), normc(j["company"]) + ("@" + j.get("board", "") if _NO_NAME.match(j.get("company") or "") else ""))
 
 
 def normc(s):
@@ -183,12 +201,17 @@ class Radar:
                     if any(self.titles.qa(c["title"]) for c in cs):
                         hits.add(b)
                     self.state["dead"].pop(key, None)
-                    if cs and cs[0].get("nodate"):          # undated system: on a company's first read, age is unknown
+                    # undated system: on a company's first read, age is unknown. A board that was read before with no
+                    # matching title is known too: its first QA posting is new, not "already open"
+                    read_before = self.state.setdefault("read_boards", {})
+                    if cs and cs[0].get("nodate"):
                         known = self.state.setdefault("nodate_boards", [])
                         if key not in known:
                             known.append(key)
-                            for c in cs:
-                                c["newboard"] = True
+                            if key not in read_before:
+                                for c in cs:
+                                    c["newboard"] = True
+                    read_before.setdefault(key, STAMP[:10])
                     self.cands.extend(cs)
                     if ids is not None:
                         self.present[key] = ids
@@ -444,10 +467,10 @@ class Radar:
                 "notify": "hold" if ece else "skip" if kind == "move" or unread or (posted and age_hours(posted) > 30 * 24) else "pending",
                 "fit": 2 if ece else None, "by_req": bool(c.get("by_req")), "direct_link": bool(c.get("direct_link")), "link_ats": c.get("link_ats"),
                 "loc": kind, "locs": [list(l) for l in c["locs"][:12]], "remote": c["remote"] if isinstance(c["remote"], bool) else None,
-                "_text": "\n".join(lines)[:7000]}
+                "_text": "\n".join(lines)[:TEXT_MAX]}
 
     def decide(self, cands, platform=False):
-        keys = {(norm(j["title"]), normc(j["company"])): j["id"] for j in self.jobs.values()}
+        keys = {ckey(j): j["id"] for j in self.jobs.values()}
         rank = {"ok": 0, "ece": 0, "check": 1, "move": 2}
         closed_before = self.state.setdefault("closed", {})
         urls = {j["url"].split("?")[0].rstrip("/").lower() for j in self.jobs.values()}
@@ -490,9 +513,10 @@ class Radar:
                     if res not in ("detail error", "later") and (c.get("_detailed") or res in ("degree", "clearance") or c.get("by_req") or c.get("_far")):
                         self.state["seen"][c["id"]] = STAMP[:10]
                     continue
-                k, u = (norm(res["title"]), normc(res["company"])), res["url"].split("?")[0].rstrip("/").lower()
+                k, u = ckey(res), res["url"].split("?")[0].rstrip("/").lower()
                 # closed on the company's own site: a dataset copy that still carries it is not a new posting
-                if res["via"] in ("stapply", "feashliaa") and "|".join(k) in closed_before:
+                # (one posted after that closing is a new opening of the role)
+                if res["via"] in ("stapply", "feashliaa") and "|".join(k) in closed_before and not ((res.get("posted") or "")[:10] >= str(closed_before["|".join(k)])[:10] and not res.get("date_est")):
                     stats["closed before"] += 1
                     self.state["seen"][res["id"]] = STAMP[:10]
                     continue
@@ -503,6 +527,9 @@ class Radar:
                     stats["duplicate"] += 1            # a platform copy never replaces or hides a company posting
                     continue
                 if old and old["kind"] == "platform":
+                    urls.discard(old["url"].split("?")[0].rstrip("/").lower())
+                    for rk0 in [x for x, v in reqs.items() if v == old["id"]]:
+                        reqs.pop(rk0, None)
                     self.drop(old["id"])               # the company's own posting takes the place of the platform copy
                     keys.pop(k, None)
                     old = None
@@ -542,7 +569,11 @@ class Radar:
                 if j["kind"] == "platform":
                     continue
                 text = " ".join(lines)
-                gone = filters.clearance(j["title"], lines) or (self.desc.get(j["id"]) and filters.degree(lines) == "required")
+                # a stored text that was cut at its limit may end in the middle of the degree sentence: not re-judged
+                whole = len(self.desc.get(j["id"]) or "") < TEXT_MAX
+                gone = filters.clearance(j["title"], lines) or (self.desc.get(j["id"]) and whole and filters.degree(lines) == "required")
+                if not gone and j["kind"] == "ece" and text.strip():
+                    gone = not filters.software_role(False, text) or not filters.ece_fit(lines, strict=False) or not self.titles.ok(j["title"])
                 if not gone and j.get("locs"):         # the location rule too, for postings that kept their places
                     k = filters.classify([tuple(l) for l in j["locs"]], j.get("remote"), j["title"], text, bool(self.cfg.get("other_states")))[0]
                     gone = k == "drop" or (j["kind"] == "ok" and k == "move") or (j["kind"] == "ece" and k == "move")
@@ -557,6 +588,17 @@ class Radar:
                 if gone:
                     self.state["seen"][j["id"]] = STAMP[:10]
                     self.drop(j["id"])
+        # one posting listed twice (a dataset copy beside the company's own, the same requisition on two career sites)
+        first = {}
+        for j in sorted(self.jobs.values(), key=lambda x: (x["via"] != "direct", x.get("first_seen") or "")):
+            k = ckey(j) + ((j.get("location") or "").strip().lower(),)
+            if j["kind"] == "platform":
+                continue
+            if k in first:
+                self.state["seen"][j["id"]] = STAMP[:10]
+                self.drop(j["id"])
+            else:
+                first[k] = j["id"]
         allowed = {platforms.NAMES.get(s, s) for s in self.cfg["platform_order"]}
         empties = {}
         for j in list(self.jobs.values()):
@@ -833,10 +875,10 @@ class Radar:
                 print(f" [{j['kind']}] {j['posted'][:16]} | {j['title'][:50]} | {j['company'][:22]} | {j['location'][:40]} | {j['src']} | {j['salary']} | deg={j['degree']} | reqs={len(j['reqs'])}")
             return
         JOBS.parent.mkdir(exist_ok=True)
-        JOBS.write_text(json.dumps({"updated": STAMP, "summary": summary, "report": self.report, "jobs": jobs}, indent=1, ensure_ascii=False))
-        DESC.write_text(json.dumps({k: v for k, v in sorted(self.desc.items()) if k in self.jobs}, ensure_ascii=False))
+        put(JOBS, json.dumps({"updated": STAMP, "summary": summary, "report": self.report, "jobs": jobs}, indent=1, ensure_ascii=False))
+        put(DESC, json.dumps({k: v for k, v in sorted(self.desc.items()) if k in self.jobs}, ensure_ascii=False))
         STATE.parent.mkdir(exist_ok=True)
-        STATE.write_text(json.dumps(self.state, indent=1, sort_keys=True, ensure_ascii=False))
+        put(STATE, json.dumps(self.state, indent=1, sort_keys=True, ensure_ascii=False))
 
 
 if __name__ == "__main__":

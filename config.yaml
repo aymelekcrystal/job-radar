@@ -40,6 +40,7 @@ ece_include:
   - '\b(certification|conformance|interoperability) (engineer|tester|analyst)\b'
   - '\b(defect|bug|triage) (manager|analyst|coordinator|engineer)\b'
 ece_exclude:
+  - '\b(formal|digital|mixed[- ]signal|analog|fabric|soc|cpu|gpu|physical|emulation) verification\b|\bverification\b.*\b(asic|soc|cpu|gpu|chip|ic)\b'
   - '\b(design verification|asic|fpga|rtl|silicon|semiconductor|wafer|hardware|electrical|mechanical|rf|optical|battery|structural|civil)\b'
   - '\b(manufacturing|production|plant|process|supplier|vendor|materials|packaging|incoming|construction|aircraft|flight|vehicle|facilit\w+)\b'
   - '\b(clinical|pharma\w*|gmp|gcp|glp|laboratory|lab|food|nurse|patient|medical|care|pharmacy|microbiology|chemist\w*|device)\b'
@@ -59,6 +60,7 @@ exclude:
   - '\b(air|water) quality\b'
   # "on-site only" titles are not rejected here: Raleigh-area onsite jobs are wanted; elsewhere filters.NOT_REMOTE drops them
   - '\b(drug|sterili[sz]ation|chemical|ballistic|armor|acoustic|durability|nuclear|fixed wire|pat test|m/w/d|m/f/d)\b'
+  - '\b((pre-?)?sales engineer|solutions? (engineer|consultant|architect)|account (executive|manager)|customer success)\b'
   - '\b(sales (associate|representative|rep|manager|executive)|repair|estimating|reconstruction|casino|analytics & evaluation)\b'
   - '\b(plc|scada|robotics|industrial|controls? (engineer|technician|systems? engineer)|building automation|marketing automation|penetration tester|pen tester)\b'
   - '\b(qa/qc|qc|devsecops|devops|network automation|rpa|cnc)\b'
