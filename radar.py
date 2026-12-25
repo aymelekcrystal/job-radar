@@ -26,10 +26,14 @@ def arg(name, default=None):
 
 
 def load(p, default):
+    """A missing file is a first run. A file that is there but cut off or unreadable stops the run: starting from
+    nothing would forget every posting already judged and announce the whole list as new."""
+    if not p.exists():
+        return default
     try:
         return json.loads(p.read_text())
-    except Exception:
-        return default
+    except Exception as ex:
+        raise SystemExit(f"{p.name} cannot be read ({type(ex).__name__}); nothing was changed") from None
 
 
 def read_list(p):
@@ -142,7 +146,8 @@ class Radar:
             return ats, board, f"{type(ex).__name__}: {str(ex)[:40]}", [], None, 0
 
     def scan(self, ats, boards, workers, total=None, terms=None, label=None):
-        boards = [b for b in boards if self.state["dead"].get(f"{ats}/{b}", 0) < 3]
+        day = NOW.toordinal()
+        boards = [b for b in boards if self.state["dead"].get(f"{ats}/{b}", 0) < 3 or bucket(f"{ats}/{b}", 7) == day % 7]
         if self.max_boards:
             boards = boards[: self.max_boards]
         st, hits = Counter(), set()
@@ -179,7 +184,8 @@ class Radar:
                     self.state["dead"][key] = self.state["dead"].get(key, 0) + 1
                 else:
                     st["err"] += 1; st["e:" + status.replace("RuntimeError: ", "")[:22]] += 1
-                    if "HTTP 4" in status and "429" not in status:   # a board that keeps answering 4xx is treated like a missing one
+                    # a board that keeps answering 4xx is treated like a missing one; a refusal (401/403) is a block, not a missing board
+                    if "HTTP 4" in status and not any(x in status for x in ("429", "401", "403")):
                         self.state["dead"][key] = self.state["dead"].get(key, 0) + 1
         except TimeoutError:
             st["timeout"] = 1
@@ -383,14 +389,15 @@ class Radar:
         posted = c["posted"] or STAMP
         return {"v": 2, "id": c["id"], "ats": c["ats"], "src": sources.LABEL.get(c["ats"]) or platforms.NAMES.get(c["ats"]) or c["ats"].title(),
                 "via": "platform" if platform else c.get("via", "direct"), "board": c["board"], "title": c["title"], "company": c["company"],
-                "location": show_loc(c["locs"]), "url": c["url"], "posted": posted, "date_est": bool(c["date_est"] or not c["posted"]),
+                "location": show_loc(sorted(c["locs"], key=lambda l: filters.classify([l], c["remote"], c["title"])[0] != "ok")), "url": c["url"], "posted": posted, "date_est": bool(c["date_est"] or not c["posted"]),
                 "first_seen": STAMP, "salary": filters.tidy_salary(c["salary"]) or filters.salary_from(text), "reqs": filters.requirements(lines),
                 "kind": "platform" if platform else "ece" if ece else kind, "why": "" if platform else why, "ai": self.titles.is_ai(c["title"]),
                 "degree": deg, "stale": bool((c.get("boot") or c.get("newboard")) and (c["date_est"] or not c["posted"])),
                 # notify: 31-45 day postings are page only, no alert
                 "notify": "hold" if ece else "skip" if kind == "move" or (posted and age_hours(posted) > 30 * 24) else "pending",
                 "fit": 2 if ece else None, "by_req": bool(c.get("by_req")), "direct_link": bool(c.get("direct_link")), "link_ats": c.get("link_ats"),
-                "loc": kind, "_text": "\n".join(lines)[:7000]}
+                "loc": kind, "locs": [list(l) for l in c["locs"][:12]], "remote": c["remote"] if isinstance(c["remote"], bool) else None,
+                "_text": "\n".join(lines)[:7000]}
 
     def decide(self, cands, platform=False):
         keys = {(norm(j["title"]), norm(j["company"])): j["id"] for j in self.jobs.values()}
@@ -452,22 +459,45 @@ class Radar:
         if getattr(self, "rules_changed", False):      # listed postings get the new degree / clearance rules too
             for j in list(self.jobs.values()):
                 lines = (self.desc.get(j["id"]) or "").split("\n")
-                if j["kind"] != "platform" and (filters.clearance(j["title"], lines) or (self.desc.get(j["id"]) and filters.degree(lines) == "required")):
+                if j["kind"] == "platform":
+                    continue
+                text = " ".join(lines)
+                gone = filters.clearance(j["title"], lines) or (self.desc.get(j["id"]) and filters.degree(lines) == "required")
+                if not gone and j.get("locs"):         # the location rule too, for postings that kept their places
+                    k = filters.classify([tuple(l) for l in j["locs"]], j.get("remote"), j["title"], text, bool(self.cfg.get("other_states")))[0]
+                    gone = k == "drop" or (j["kind"] == "ok" and k == "move") or (j["kind"] == "ece" and k == "move")
+                if not gone and j["kind"] != "ece" and text.strip():
+                    gone = not filters.software_role(self.titles.is_strong(j["title"]) and not self.titles.ai_only(j["title"]), text) \
+                        or not filters.testing_role(j["title"], text)
+                if gone:
                     self.state["seen"][j["id"]] = STAMP[:10]
                     self.drop(j["id"])
         allowed = {platforms.NAMES.get(s, s) for s in self.cfg["platform_order"]}
+        empties = {}
         for j in list(self.jobs.values()):
             if (j["kind"] == "platform" and j["src"] not in allowed) or (j["kind"] == "ece" and j.get("fit") != 2):
                 self.drop(j["id"])                     # also: related-role postings accepted under the old, looser rule
                 continue
             ids = self.present.get(j["board"]) if j["via"] == "direct" else self.present.get("via:" + j["via"])
             lim = 3 * 24 if j["kind"] == "platform" else self.cfg["max_age_days"] * 24
+            if ids is not None and not ids and j["via"] == "direct":
+                # a board that suddenly lists nothing at all: believed only the second time in a row (one empty
+                # answer used to close every posting of that company)
+                empties[j["board"]] = self.state.get("empty", {}).get(j["board"], 0) + 1
+                if empties[j["board"]] < 2:
+                    ids = None
             if ids is not None and j["id"] not in ids and j.get("first_seen") != STAMP:
                 self.drop(j["id"]); closed += 1
+            elif j["via"] == "direct" and self.state["dead"].get(j["board"], 0) >= 3:
+                self.drop(j["id"]); closed += 1        # the company's board is gone: its postings cannot be checked any more
             elif age_hours(j["posted"]) > lim or not (self.titles.ok(j["title"]) or j.get("by_req")):
+                self.state["seen"][j["id"]] = STAMP[:10]   # too old: not taken again as new while it stays on the board
                 self.drop(j["id"])
+        self.state["empty"] = empties
         cut = iso(NOW - timedelta(days=45))[:10]
-        self.state["seen"] = {k: v for k, v in self.state["seen"].items() if v >= cut}
+        still = set().union(*[v for v in self.present.values() if v]) if self.present else set()
+        # a rejected posting that is still on its board keeps its mark (it used to be judged again every 45 days)
+        self.state["seen"] = {k: (STAMP[:10] if k in still else v) for k, v in self.state["seen"].items() if v >= cut or k in still}
         return closed
 
     # ---------- platforms ----------

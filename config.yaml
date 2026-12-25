@@ -62,12 +62,17 @@ exclude:
   - '\b(plc|scada|robotics|industrial|controls?|building automation|marketing automation|penetration tester|pen tester)\b'
   - '\b(qa/qc|qc|devsecops|devops|network automation|rpa|cnc)\b'
   - '\b(embedded|bios|asic|fpga|rtl|silicon|modem|antenna|isp fw|fw)\b'   # device and chip testing, not web / API software
+  # review 2026-12-25: device, vehicle and plant testing that was on the list under a "test engineer" title
+  - '\b(photonics?|opto[- ]?electronics?|electronics|ssd|drone|actuation|adas|autonomous vehicle|vehicle|airborne|naval|aviation|metering)\b'
+  - '\b(power systems|energy storage|calibration|wi-?fi|wireless|design for test|dft|audio test|certificate tester|\d(st|nd|rd) shift|night shift|day shift)\b'
+  - '\b(quality assurance (admin|agent|representative|financial manager)|assurance & logistics|release of information|content quality)\b'
 
 # Other professions that share a word with hers ("Tax Specialist - AI Evaluator", "Stan Eval Specialist"):
 # rejected unless the title is plainly a QA / testing title.
 other_profession:
   - '\b(sme|subject matter experts?|attorney|legal|lawyer|tax|accounting|payroll|labor|designers?|pedagogy|mathematics|theorem|physician|medical)\b'
   - '\b(general manager|product manager|program manager|impact evaluation|stan eval|research (engineer|scientist)|phd|linguist\w*|translat\w+)\b'
+  - '\b(music\w*|singers?|producers?|audio engineers?|consulting|editorial|document design|business professionals?|physical sciences|business development)\b'
 
 # AI roles next to testing. She wants these below senior level only, and not "AI engineer" roles.
 ai_roles:
