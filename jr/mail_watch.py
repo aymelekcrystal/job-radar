@@ -46,6 +46,8 @@ CONDITIONAL = re.compile(r"\b(if your (qualifications?|background|profile|experi
                          r"|should (you|your|we) (be|meet|match|qualif)|in the event|once (we|our)|after (we|our) (review|team)"
                          r"|(qualified|selected|shortlisted|successful) (candidates|applicants)|candidates (who|whose|that)|only (those|candidates|applicants)"
                          r"|typically|usually|our (interview|hiring) process)", re.I)
+DIRECT = re.compile(r"\b(are you (available|free)|(can|could) you (do|make|join|meet|hop)\b[^.?!]{0,40}\b(call|zoom|chat|meeting|interview|teams|phone|minutes|video)|would you be (available|free|open)|"
+                    r"let me know (if|when|what|which)\b[^.?!]{0,60}\b(minutes|time|call|chat|talk|availability|available|works?)|when (are|would) you (be )?(available|free))\b", re.I)
 HERS = re.compile(r"\b(your (application|candidacy)|you applied|you('ve| have) applied|your interest in)\b", re.I)
 
 
@@ -59,8 +61,9 @@ def worth_a_look(sender, subject, text):
         return False
     if not HERS.search(t) and (PITCH.search(subject or "") or len(PITCH_BODY.findall(t)) >= 3):
         return False
-    said = subject + "\n" + "\n".join(x for x in re.split(r"(?<=[.!?])\s+|\n{2,}", text) if not CONDITIONAL.search(x))
-    if INVITE.search(said):
+    # a sentence with "if we ..." or "typically" is dropped unless it asks her something directly
+    said = subject + "\n" + "\n".join(x for x in re.split(r"(?<=[.!?])\s+|\n{2,}", text) if not CONDITIONAL.search(x) or DIRECT.search(x))
+    if INVITE.search(said) or DIRECT.search(said):
         return True
     if re.search(r"\bunfortunately\b", t, re.I):
         return False
@@ -120,6 +123,7 @@ class MailWatch:
                     hot = worth_a_look(head("From"), head("Subject"), _text(msg)) or hot
                 except Exception:
                     hot = True            # a mail we cannot read is worth the helper's look
+                self.pending = self.pending or hot      # kept even if a later mail's fetch fails
                 self.last = max(self.last, u)
             return hot
         finally:

@@ -112,6 +112,7 @@ def resolve(jobs, desc, state, cfg, report):
                 j["kind"], j["why"], j["loc"], j["notify"] = "move", "Relocation: office in " + (j.get("location") or "")[:60], "move", "skip"
             else:
                 state.setdefault("seen", {})[j["id"]] = NOW.isoformat()[:10]
+                state.setdefault("keep", {})[j["id"]] = NOW.isoformat()[:10]      # a rules change does not ask the model again
                 jobs.pop(j["id"], None)
                 desc.pop(j["id"], None)
     keep = {j for j in jobs}

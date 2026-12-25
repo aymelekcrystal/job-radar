@@ -52,14 +52,15 @@ exclude:
   - '\b(interns?|internships?|apprentice\w*|co-?op)\b'
   - '\[test\]|\btest (job|posting|requisition)\b'
   - '\b(director|vp|vice president|head of)\b'
-  - '\b(hardware|firmware|mechanical|electrical|rf|semiconductor|manufacturing|clinical|pharma\w*|food|construction|welding)\b'
-  - '\b(nurse|nursing|physician|penetration|cybersecurity|security|spacecraft|avionics|flight|missile|aerospace|radiac)\b'
+  - '\b(hardware|firmware|mechanical|electrical|rf|semiconductor|manufacturing|construction|welding)\b'
+  - '\bfood (safety|quality|production|service|science)\b|\bpharmaceutical (manufacturing|production)\b'
+  - '\b(nurse|nursing|physician|penetration|cybersecurity|security (guard|officer|analyst|engineer|architect|operations)|spacecraft|avionics|flight|missile|aerospace|radiac)\b'
   - '\b(game|games|localization|localisation) (tester|qa)\b'
   - '\b(air|water) quality\b'
   # "on-site only" titles are not rejected here: Raleigh-area onsite jobs are wanted; elsewhere filters.NOT_REMOTE drops them
   - '\b(drug|sterili[sz]ation|chemical|ballistic|armor|acoustic|durability|nuclear|fixed wire|pat test|m/w/d|m/f/d)\b'
-  - '\b(sales|repair|estimating|reconstruction|casino|analytics & evaluation)\b'
-  - '\b(plc|scada|robotics|industrial|controls?|building automation|marketing automation|penetration tester|pen tester)\b'
+  - '\b(sales (associate|representative|rep|manager|executive)|repair|estimating|reconstruction|casino|analytics & evaluation)\b'
+  - '\b(plc|scada|robotics|industrial|controls? (engineer|technician|systems? engineer)|building automation|marketing automation|penetration tester|pen tester)\b'
   - '\b(qa/qc|qc|devsecops|devops|network automation|rpa|cnc)\b'
   - '\b(embedded|bios|asic|fpga|rtl|silicon|modem|antenna|isp fw|fw)\b'   # device and chip testing, not web / API software
   # review 2026-12-25: device, vehicle and plant testing that was on the list under a "test engineer" title
@@ -87,8 +88,10 @@ exclude_soft:
   - '\b(inspector|technician|coordinator|laboratory|lab|process|production|plant|site|field|facility|facilities|civil)\b'
   - '\b(mortgage|loan|pharmacy|patient|care|medical|microbiology|chemistry|chemist|packaging|incoming|supply|building)\b'
   - '\b(data quality|quality assurance (specialist|analyst|supervisor|manager|professional)|coding|optical|battery|structural)\b'
+  # software for these fields is wanted ("QA Engineer, Security Platform", "SDET - Clinical Applications"); the field's own QA is not
+  - '\b(clinical|pharma\w*|food|security|sales|controls?)\b'
 strong:
-  - '\b(sdet|software|qa automation|qa (automation )?engineer|test automation|in test|api|ai|llm|ml|genai|web|mobile|platform|product validation|release validation)\b'
+  - '\b(sdet|software|qa automation|qa (automation )?engineer|quality assurance (automation )?engineer|software test\w*|test automation|in test|api|ai|llm|ml|genai|web|mobile|platform|apps?|applications?|portal|saas|product validation|release validation)\b'
 
 # Gets the "AI" badge.
 ai_terms: ['\bai\b', '\bllm', '\bml\b', 'machine learning', 'genai', 'generative', '\beval', '\bagent']

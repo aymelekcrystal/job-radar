@@ -35,7 +35,7 @@ FOREIGN = re.compile(
     r"peru|chile|costa rica|vietnam|china|korea|pakistan|egypt|nigeria|kenya|south africa|uae|dubai|malaysia|indonesia|thailand|"
     r"taiwan|new zealand|switzerland|austria|belgium|lithuania|latvia|estonia|croatia|slovakia|slovenia|puerto rico|international|"
     r"british columbia|ontario|quebec|alberta|london|berlin|munich|münchen|paris|dublin|toronto|vancouver|montreal|bangalore|"
-    r"bengaluru|hyderabad|pune|chennai|mumbai|delhi|tokyo|sydney|melbourne|amsterdam|prague|warsaw|krakow|kraków|lisbon|madrid|"
+    r"tbilisi|tijuana|bengaluru|hyderabad|pune|chennai|mumbai|delhi|tokyo|sydney|melbourne|amsterdam|prague|warsaw|krakow|kraków|lisbon|madrid|"
     r"barcelona|bogot[aá]|medell[ií]n|buenos aires|s[aã]o paulo|manila|kyiv|cairo|tel aviv|guadalajara|ciudad de m[eé]xico|"
     r"cet|cest|gmt|martinique|m/w/d|m/f/d)\b", re.I)
 US_NAMES = {"us", "usa", "united states", "united states of america", "u.s.", "u.s.a."}
@@ -48,8 +48,10 @@ STRONG_REMOTE_DESC = re.compile(
 def strong_remote(text):
     """The description itself says the job is remote, and does not say "not remote" or "hybrid remote" in those words."""
     for m in STRONG_REMOTE_DESC.finditer(text or ""):
-        around = text[max(0, m.start() - 12):m.end() + 12]
-        if not re.search(r"(?i)\b(not|non|no|isn't|hybrid)\b", around):
+        # the same sentence only: "This is a fully remote role. Not eligible for relocation." is remote
+        before = re.split(r"[.!?]\s", text[max(0, m.start() - 12):m.start()])[-1]
+        after = re.split(r"[.!?]\s", text[m.end():m.end() + 12])[0]
+        if not re.search(r"(?i)\b(not|non|no|isn't|hybrid)\b", before + " " + m.group(0) + " " + after):
             return True
     return False
 
@@ -62,7 +64,8 @@ HYBRID_DESC = re.compile(r"(?i)\bhybrid\b[^.]{0,60}\b(office|on[- ]?site|days?)\
 def us_desc(text):
     """The description names the US as the place to work from; "we cannot hire in the United States" does not count."""
     for m in US_DESC.finditer(text or ""):
-        if not _US_NEG.search(text[max(0, m.start() - 50):m.start()]):
+        if not _US_NEG.search(text[max(0, m.start() - 50):m.start()]) and \
+                not re.search(r"(?i)^[^.!?]{0,30}\b(not eligible|ineligible|not (be )?considered|cannot|can't|not accepted|excluded)\b", text[m.end():m.end() + 60]):
             return True
     return False
 US_DESC = re.compile(
@@ -92,6 +95,18 @@ def is_raleigh(t):
     return False
 
 
+# a US word that describes hours or customers, not the place: "India (US hours)", "QA Engineer - US Shift"
+_US_HOURS = re.compile(r"(?i)(?:\bU\.S\.?|\b(?:US|USA|american|eastern|central|pacific|mountain|EST|EDT|CST|CDT|MST|MDT|PST|PDT|ET|PT|CT)\b)[\s-]*"
+                       r"(?:based\s+)?(?:working\s+|business\s+|standard\s+)?(?:hours?|shifts?|time(?:\s*zones?)?|timings?|clients?|customers?|market|accounts?|overlap|projects?)\b|"
+                       r"(?-i:\b(?:EST|EDT|CST|CDT|MST|MDT|PST|PDT)\b)")
+# places abroad whose name holds a US name
+_ABROAD = re.compile(r"(?i)\bsan jos[eé]\s*,?\s*(?:costa rica|cr\b)|\bbaja california\b|\b(?:tbilisi|batumi|kutaisi)\s*,?\s*georgia\b|\bgeorgia\s*\((?:country|ge)\)|"
+                     r"\bnew south wales\b|\bwestern australia\b")
+# US towns whose name is also a place abroad
+_US_TWIN = re.compile(r"(?i)(?:^|[;|/]\s*)(?:dublin|ontario|melbourne|paris|athens|london|berlin|delhi|manila|warsaw|lisbon|madrid|amsterdam|toronto|sydney)\s*,\s*"
+                      r"(?:CA|California|OH|Ohio|GA|FL|Florida|TX|Texas|KY|Kentucky|NY|New York|IN|Indiana|IL|Illinois|WI|ME|TN|AR|ID)\b(?!\s*,)")
+
+
 def us_evidence(t):
     if US_RE.search(t) or _ST_US.search(t):
         return True
@@ -107,9 +122,19 @@ def us_evidence(t):
 def _one(text, country, remote_flag, title):
     """Classify one location. Returns 'ok' | 'raleigh' | 'check' | 'uscity' | 'usonly' | 'drop'."""
     t = (text or "").strip()
+    title = title or ""
     c = (country or "").strip().lower()
     is_us_c = c in US_NAMES
-    us = is_us_c or us_evidence(t) or bool(_TITLE_US.search(title or ""))
+    if _US_TWIN.search(t) and not re.search(r"(?i)canada|ireland|australia|france|greece|\bUK\b", t):
+        t = _US_TWIN.sub(lambda m: re.sub(r"(?i)dublin|ontario|melbourne|paris|athens|london|berlin|delhi|manila|warsaw|lisbon|madrid|amsterdam|toronto|sydney", "Springfield", m.group(0)), t)
+    abroad = bool(FOREIGN.search(t)) or bool(_ABROAD.search(t))
+    if abroad:
+        # the place names another country: US hours, a US shift or a US name inside the foreign name are not the US
+        t_us = _US_HOURS.sub(" ", _ABROAD.sub(" ", t))
+        title_us = _US_HOURS.sub(" ", title)
+        if not is_us_c and not us_evidence(t_us) and not _TITLE_US.search(title_us):
+            return "drop"
+    us = is_us_c or us_evidence(t) or bool(_TITLE_US.search(_US_HOURS.sub(" ", title)))
     three = _3PART.search(t)
     foreign = (bool(c) and not is_us_c) or (bool(three) and three.group(1) != "US" and not _ST_LIST.search(t) and not is_us_c) or \
               ((bool(FOREIGN.search(t)) or bool(FOREIGN_CODE.search(t)) or bool(FOREIGN.search(title or ""))) and not us)
@@ -120,7 +145,9 @@ def _one(text, country, remote_flag, title):
         return "drop"
     if is_raleigh(t):
         return "raleigh"
-    office = (bool(OFFICE.search(t)) and not REMOTE.search(t)) or (bool(OFFICE.search(title or "")) and not REMOTE_TITLE.search(title or ""))
+    both = re.compile(r"(?i)hybrid[\s/-]*remote|remote[\s/-]*hybrid")       # "Hybrid Remote in Austin": an office job
+    office = (bool(OFFICE.search(t)) and not REMOTE.search(t)) or (bool(OFFICE.search(title or "")) and not REMOTE_TITLE.search(title or "")) \
+        or bool(both.search(t)) or bool(both.search(title))
     remote = (remote_flag is True or bool(REMOTE.search(t)) or bool(REMOTE_TITLE.search(title or ""))) and not office \
         and not NOT_REMOTE.search(t) and not NOT_REMOTE.search(title or "")
     if remote and us:
@@ -161,6 +188,9 @@ def classify(locs, remote_flag=None, title="", desc_text="", move=False):
         return "ok", ""                                   # "United States" + the description itself says the role is remote
     if "usonly" in res and not denied and not desc_text:
         return "check", "US location, remote not confirmed"
+    if "usonly" in res and not denied and (us_desc(desc_text[:8000]) or re.search(r"(?i)\b(remote(ly)?|work(ing)? from home|wfh|telecommut\w*|distributed team)\b", desc_text[:6000])) \
+            and not HYBRID_DESC.search(desc_text[:6000]):
+        return "check", "US location, the description mentions remote work"
     if "uscity" in res and not denied and desc_text and strong_remote(desc_text[:6000]):
         return "check", "Office city listed, but the description says remote"
     if move and "uscity" in res:
@@ -251,14 +281,16 @@ class Titles:
         return bool(t) and not self.hard.search(t) and not self.ece_exc.search(t)
 
     def is_strong(self, title):
-        return bool(self.strong.search(title or ""))
+        """A plain software title. One that also names a field with its own kind of QA (clinical, food, compliance ...)
+        still has to look like software work in its description."""
+        return bool(self.strong.search(title or "")) and not self.soft.search(title or "")
 
     def is_ai(self, title):
         return bool(self.ai.search(title or ""))
 
 
 # ---------- degree ----------
-DEG = re.compile(r"(?i)\bbachelor|\bbaccalaureate|\bundergraduate degree|\bmaster'?s?\s+(?:degree|of|in)\b|\bdoctorate\b|\bdegree\b|"
+DEG = re.compile(r"(?i)\bbachelor|\bbaccalaureate|\bundergraduate degree|\bmaster'?s?\s+degree\b|\bmaster'?s\s+(?:of|in)\b|\bmasters?\s+of\s+(?:science|arts|business|engineering|computer)|\bdoctorate\b|\bdegree\b|"
                  r"(?-i:\b(?:BS|BA|BSc|B\.S\.?|B\.A\.?|MS|M\.S\.?|MSc|PhD|Ph\.D\.?)\b(?=\s*(?:/|or\b|in\b|degree|,|\()))")
 DEG_NOISE = re.compile(r"(?i)\b(high|some|certain|greater|large|significant|varying)\s+degrees?\b|\bdegrees? of\b|\d+[- ]degree|\bMS (office|sql|excel|word|teams|azure|dynamics|project|access)\b")
 # A degree line passes only when the posting itself accepts experience instead, or marks the degree as a wish.
@@ -272,13 +304,13 @@ ALT_STRONG = re.compile(
 ALT = re.compile(
     r"(?i)\bor\s+(?:an?\s+|the\s+|at least\s+|a minimum of\s+|minimum\s+)?(?:equivalent|relevant|related|comparable|commensurate|similar|practical|"
     r"professional|significant|demonstrated|proven|industry|hands[- ]on|work|\d+\+?)\b[^.;,]{0,40}\b(?:experience|expertise|years|yrs)\b|"
-    r"\bor\s+(?:\w+\s+){0,2}experience\b|\band/or\s+(?:\w+\s+){0,3}experience\b|\bin lieu\b|"
+    r"\b(?:degree|bachelor\S*|fields?|science|engineering|disciplines?|BS|BA)\b[^.;,]{0,60}\bor\s+(?:\w+\s+){0,2}experience\b|\band/or\s+(?:\w+\s+){0,3}experience\b|\bin lieu\b|"
     r"\bprefer(?:red|ence)\b|\bpreferably\b(?!,?\s+(?:in|with|from)\b)|\ba plus\b|nice[- ]to[- ]have|desir(?:ed|able)|\bbonus\b|\bnot required\b|"
     r"\boptional\b|\bideally\b|\bhelpful\b|\bbeneficial\b|"
-    r"\b(?:degree|bachelor'?s?|diploma|BS|BA|B\.S\.?|B\.A\.?),?\s+or\s+(?:the\s+|its\s+)?equivalent\b(?!\s+(?:\w+\s+)?(?:degree|field|discipline|major|certificat|education|qualification))")
+    r"\b(?:degree|bachelor'?s?|diploma|BS|BA|B\.S\.?|B\.A\.?)(?:\s+in\s+[^.;,]{2,60}?)?,?\s+or\s+(?:the\s+|its\s+)?equivalent\b(?!\s+(?:\w+\s+)?(?:degree|field|discipline|major|certificat|education|qualification))")
 # removed before a clause is judged: wishes about a higher degree, and other fields of study
 _HIGHER = re.compile(r"(?i)\(?\b(master\S*|mba|m\.?s\.?c?|ph\.?d\.?|doctorate|advanced|graduate|post[- ]?graduate|higher)\b[^.;,()]{0,50}"
-                     r"\b(prefer\w*|a plus|desir\w+|bonus|ideal\w*|helpful|beneficial|nice[- ]to[- ]have)\b\)?")
+                     r"\b(prefer\w*|a plus|desir\w+|bonus|ideal\w*|helpful|beneficial|optional|nice[- ]to[- ]have)\b\)?")
 _FIELD = re.compile(r"(?i),?\s*\b(and/)?or\s+(in\s+)?(an?\s+|any\s+|other\s+)?(closely[- ])?(related|similar|equivalent|relevant|comparable|other|foreign|associated)?\s*"
                     r"((technical|quantitative|engineering|scientific|science|stem|it|computing|academic)\s+)*"
                     r"(fields?|disciplines?|degrees?|majors?|areas?|subjects?|stud(y|ies)|programs?|concentrations?)\b( of study)?|\bforeign equivalent\b|"
@@ -296,18 +328,43 @@ def is_heading(ln):
 
 
 _DEG_BENEFIT = re.compile(r"(?i)\btuition\b|reimburs\w+|scholarship|student loan|continuing education|degree programs?|education (assistance|benefit)|"
-                          r"\bno degree\b|degree[^.;]{0,25}\bno problem\b|without a (college )?degree")
+                          r"\bno degree\b|degree[^.;]{0,25}\bno problem\b|without a (college )?degree|"
+                          r"\b(do not|don't|does not|doesn't|will not|won't|never)\s+(require|need|ask for)\b[^.;]{0,25}\bdegree|\bdegree\b[^.;]{0,25}\b(is |are )?not (a requirement|required|needed|necessary|a must)\b|"
+                          r"\bno (college |university |formal |four[- ]year )?degree\b|\bwhether you have\b|\bself[- ]taught\b|\bregardless of (your )?(degree|education)")
 
 
 _ABBR = re.compile(r"\b(B\.S\.?|B\.A\.?|M\.S\.?|Ph\.D\.?|B\.Sc\.?|M\.Sc\.?)(?=\s|,|/|$)")
 _ABBR_ONLY = re.compile(r"\b(?:BS|BA|BSc|MS|MSc)\b(?=\s*(?:/|,))")
 _DEG_WORD = re.compile(r"(?i)bachelor|baccalaureate|master'?s|doctorate|\bdegree\b|PhD")
-_DEG_CTX = re.compile(r"(?i)\bdegree|field|science|engineering|equivalent|university|college|\b(BS|BA|MS)\b\s+in\b|\b(BA|BS|MS|BSc|MSc)\s*/\s*(BA|BS|MS|BSc|MSc)\b")
+_DEG_CTX = re.compile(r"(?i)\bdegree|field|science|engineering|equivalent|university|college|\b(BS|BA|MS|BSc|MSc)\b\s+(is\s+)?(required|preferred|or (higher|above))|\b(BS|BA|MS)\b\s+in\b|\b(BA|BS|MS|BSc|MSc)\s*/\s*(BA|BS|MS|BSc|MSc)\b")
 # an alternative that is really tied to the degree; "and 5+ years of experience" beside a degree is a second demand
 _ALT_TIED = re.compile(r"(?i)\bor\s+(an?\s+|the\s+)?(equivalent|comparable|commensurate|relevant|related)\b[^.;,]{0,40}\b(experience|expertise)|\bin lieu\b|"
                        r"equivalent (work |practical |professional )?experience|\b(degree|bachelor\S*)\b[^.;,]{0,25}\b(preferred|a plus|desired|optional|not required|nice[- ]to[- ]have)|"
                        r"\b(preferred|desired|a plus|nice[- ]to[- ]have)\b[:,]?[^.;,]{0,15}\b(degree|bachelor)|\bor\s+\d+\+?\s*(years|yrs)")
 _AND_YEARS = re.compile(r"(?i)\b(and|with|plus)\s+(at least\s+|a minimum of\s+|minimum\s+)?\d+\+?\s*(years|yrs)|\+\s*\d+\+?\s*(years|yrs)")
+
+
+_REQ_TIED = re.compile(r"(?i)\b(degree|bachelor\S*)\b[^.;,]{0,45}\b(is\s+)?(required|mandatory|a must)\b|\b(must have|must hold|requires?)\s+(an?\s+)?[^.;,]{0,20}\b(bachelor\S*|degree)\b[^.;,]*")
+_OR_ALT = re.compile(r"(?i)\bor\s+(an?\s+|the\s+)?(equivalent|comparable|commensurate|relevant|related)\b[^.;,]{0,40}\b(experience|expertise)|\bin lieu\b|\bsubstitut|"
+                     r"equivalent (work |practical |professional |relevant )?experience|\b(degree|bachelor\S*)\b[^.;,]{0,25}\b(preferred|optional|not required)")
+_EQ_TOOL = re.compile(r"(?i)\bor (an? )?(equivalent|similar|comparable) (tools?|languages?|frameworks?|technolog\w+|software|systems?|platforms?)\b")
+
+
+def _strong_alt(ln):
+    """An alternative to the degree itself, judged sentence by sentence: "3+ years with Selenium or equivalent tools" in the
+    next sentence, or "and 5-7 years equivalent industry experience" as a second demand, excuses nothing."""
+    for c in _CLAUSE.split(ln):
+        c = _HIGHER.sub(" ", c)
+        if not ALT_STRONG.search(_EQ_TOOL.sub(" ", c)):
+            continue
+        if _deg_here(c):
+            if _AND_YEARS.search(c) and not _ALT_TIED.search(c):
+                continue
+            return True
+        if re.search(r"(?i)degree|education|lieu|substitut|equivalent\s+(\w+\s+)?(experience|combination)", _EQ_TOOL.sub(" ", c)) and \
+                not re.search(r"(?i)\b(a plus|bonus|nice[- ]to[- ]have)\b", c):
+            return True
+    return False
 
 
 def _deg_here(t):
@@ -317,8 +374,8 @@ def _deg_here(t):
     if not DEG.search(t):
         return False
     # "BA, Dev and Product teams", "BA/QA liaison", "MS, Azure DevOps": job abbreviations, not degrees
-    if not _DEG_WORD.search(t) and _ABBR_ONLY.search(t) and not _DEG_CTX.search(t):
-        return False
+    if not _DEG_WORD.search(t) and not _DEG_CTX.search(t):
+        return False                       # "BA or PO", "BA (business analysts)", "MS or Google office tools"
     return True and not (DEG_NOISE.search(t) and not re.search(r"(?i)bachelor|master|B\.?S\b|PhD", t))
 
 
@@ -333,7 +390,11 @@ def degree(lines):
             # a real "preferred" heading only: "Required and Preferred Qualifications" and a list line like
             # "Cypress experience is a plus" do not make what follows a wish
             real = ln.startswith("## ") or ln.endswith(":") or len(ln.split()) <= 4
-            pref = real and bool(PREF_HEAD.search(ln)) and not re.search(r"(?i)requir|minimum|must", ln)
+            marked = ln.startswith("## ") or ln.endswith(":")
+            # a short plain line under "Preferred" is a list item unless it reads like a new section
+            if marked or not pref or REQ_HEAD.search(ln) or STOP_HEAD.search(ln):
+                if not (DEG.search(ln) and not marked and pref):
+                    pref = real and bool(PREF_HEAD.search(ln)) and not re.search(r"(?i)requir|minimum|must", ln)
             if not DEG.search(ln):
                 continue
         if not _deg_here(ln):
@@ -341,7 +402,7 @@ def degree(lines):
         seen = True
         nxt = lines[i + 1] if i + 1 < n else ""
         cont = nxt.lower().lstrip("• ").startswith(("or ", "and/or "))
-        if pref or ALT_STRONG.search(ln) or (cont and (ALT_STRONG.search(nxt) or ALT.search(nxt))) or \
+        if pref or _strong_alt(ln) or (cont and (ALT_STRONG.search(nxt) or ALT.search(nxt))) or \
                 (nxt and not _deg_here(nxt) and len(nxt) < 220 and ALT_STRONG.search(nxt) and re.search(r"(?i)degree|education|lieu|substitut", nxt)):
             continue
         for cl in _CLAUSE.split(ln):
@@ -349,6 +410,10 @@ def degree(lines):
                 continue
             rest = _FIELD.sub(" ", _HIGHER.sub(" ", cl))
             if _deg_here(rest) and not ALT.search(rest):
+                return "required"
+            # "Bachelor's degree required, ISTQB certification preferred": the wish belongs to the other item
+            tied = _REQ_TIED.search(rest)
+            if _deg_here(rest) and tied and not ALT.search(rest[:tied.end()]) and not _OR_ALT.search(rest[tied.end():]):
                 return "required"
             if _deg_here(rest) and _AND_YEARS.search(cl) and not _ALT_TIED.search(cl):
                 return "required"                      # "degree and 5+ years ..., healthcare experience preferred"
@@ -380,6 +445,14 @@ _CLR_OTHER = re.compile(r"(?i)clearance of (a |an |the )?(background|drug|pre-?e
 _CLR_REQ = re.compile(r"(?i)\b(security )?clearances?\b[^.;]{0,20}\b(is |are )?(required|mandatory|needed|a must)\b|\b(requires?|must (have|hold|possess))\b[^.;]{0,30}\b(security )?clearances?\b")
 
 
+_CLR_NEG = re.compile(r"(?i)\bno (active |security |government )*clearances?\b|\bclearances?\b[^.;]{0,40}\b(is |are )?(not|n't)\b[^.;]{0,15}\b(required|needed|necessary)\b|"
+                      r"\b(does|do|will|would) not (require|need)\b[^.;]{0,30}\bclearance|\b(don't|doesn't|won't) (require|need)\b[^.;]{0,30}\bclearance|"
+                      r"\bclearance\b[^.;:]{0,45}:\s*(none|no|n/?a|not applicable|not required)\b")
+# "clearance" in its security sense; "QA clearance before each deployment" is another word
+_CLR_SEC = re.compile(r"(?i)\bsecurity\b|\bsecret\b|\bsci\b|\bdod\b|\bdoe\b|\bfederal\b|\bgovernment\b|public trust|polygraph|\bcleared\b|clearance level|"
+                      r"\b(active|current|interim|existing|u\.?s\.?)\s+clearance|\bclearances?\s*:|\binvestigation\b|\bcitizen")
+
+
 def clearance(title, lines):
     """True when the posting asks for a security clearance the applicant must already hold."""
     if _CLR_TITLE.search(title or "") and not re.search(r"(?i)public trust|obtain|secret ?(sauce|ingredient|shopper)", title or ""):
@@ -387,11 +460,15 @@ def clearance(title, lines):
     pref = False
     for ln in lines or []:
         if is_heading(ln):
-            pref = bool(PREF_HEAD.search(ln)) and not re.search(r"(?i)requir", ln)
+            marked = ln.startswith("## ") or ln.endswith(":")
+            if marked or not pref or ((REQ_HEAD.search(ln) or STOP_HEAD.search(ln)) and not _CLR.search(ln)):
+                pref = bool(PREF_HEAD.search(ln)) and not re.search(r"(?i)requir", ln)
         if pref or not _CLR.search(ln) or _CLR_HEAD.match(ln):
             continue
         for s in _SENT.split(ln):
-            if not _CLR.search(s) or _CLR_HEAD.match(s) or _CLR_OTHER.search(s):
+            if not _CLR.search(s) or _CLR_HEAD.match(s) or _CLR_OTHER.search(s) or _CLR_NEG.search(s):
+                continue
+            if not _CLR_SEC.search(ln) and not re.search(r"(?i)TS/SCI|top secret", s):
                 continue
             soft = _CLR_SOFT.search(s)
             if soft:

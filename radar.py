@@ -74,6 +74,8 @@ def show_loc(locs):
     return out[0] + (f" (+{len(out) - 1} more)" if len(out) > 1 else "") if out else ""
 
 
+RULE_KEYS = ("include", "exclude", "exclude_soft", "strong", "ai_terms", "ai_roles", "senior", "other_profession", "ece_include",
+             "ece_exclude", "skip_companies", "max_age_days", "other_states")
 SEARCH_READ = {"oracle", "ukg", "jibe", "icims", "paycom", "amazon"}
 _WD_JOB = re.compile(r"https://([^./]+)\.wd\d+\.myworkdayjobs\.com/.*_([A-Za-z0-9\-]+)$")
 _ORA_JOB = re.compile(r"https://([a-z0-9.\-]+oraclecloud\.com)/.*/job/(\d+)", re.I)
@@ -116,9 +118,14 @@ class Radar:
         self.state.setdefault("dead", {})
         self.state.setdefault("seen", {})
         self.state["run"] = self.state.get("run", 0) + 1
-        rules = hashlib.md5((ROOT / "config.yaml").read_bytes() + (ROOT / "jr/filters.py").read_bytes()).hexdigest()
+        # only the rules themselves: a change of rotation, tabs or times does not bring old postings back
+        rule_cfg = json.dumps({k: self.cfg.get(k) for k in RULE_KEYS}, sort_keys=True, default=str).encode()
+        rules = hashlib.md5(rule_cfg + (ROOT / "jr/filters.py").read_bytes()).hexdigest()
         if self.state.get("rules") != rules:          # rules changed: postings rejected under the old rules get a fresh look
-            self.state["seen"], self.state["rules"] = {}, rules
+            # ... except those the model judged "not remote US" and those that only grew too old: no rule decided them
+            keep = {k: v for k, v in self.state.get("keep", {}).items() if v >= (NOW - timedelta(days=120)).isoformat()[:10]}
+            self.state["keep"] = keep
+            self.state["seen"], self.state["rules"] = dict(keep), rules
             self.rules_changed = True
         self.jobs = {j["id"]: j for j in load(JOBS, {}).get("jobs", []) if j.get("v") == 2}
         self.desc = load(DESC, {})
@@ -197,6 +204,8 @@ class Radar:
             st["timeout"] = 1
         left = sum(1 for f in futs if not f.done())
         ex.shutdown(wait=False, cancel_futures=True)
+        if st["ok"]:
+            self.read_ok(ats)
         errs = ", ".join(f"{k[2:]}×{v}" for k, v in st.items() if k.startswith("e:"))
         added = self.promote({ats: hits}) if hits else {}      # companies seen hiring for these roles are read more often
         self.report.append({"source": label or ats, "companies": total or len(boards), "scanned": len(boards) - left, "not_reached": left, "watch_added": added.get(ats, 0), "ok": st["ok"], "gone": st["gone"],
@@ -241,6 +250,7 @@ class Radar:
                 cs, _ = sources.amazon(self.cfg["amazon_terms"])
                 keep = [c for c in cs if self.titles.ok(c["title"])]
                 self.cands.extend(keep)
+                self.read_ok("amazon")
                 self.report.append({"source": "amazon", "companies": 1, "scanned": 1, "ok": 1, "postings": len(cs), "title_match": len(keep)})
             except Exception as ex:
                 self.report.append({"source": "amazon", "companies": 1, "scanned": 1, "ok": 0, "errors": 1, "error_types": type(ex).__name__})
@@ -253,6 +263,20 @@ class Radar:
                 except Exception as e:
                     self.report.append({"source": "scan task", "ok": 0, "errors": 1, "error_types": f"{type(e).__name__}: {str(e)[:60]}"})
         self.report.sort(key=lambda r: r.get("source", ""))
+
+    def read_ok(self, ats):
+        """This career system answered in this run: the time, and the day (search-read postings age by such days)."""
+        self.state.setdefault("ats_ok", {})[ats] = STAMP
+        days = self.state.setdefault("read_days", {}).setdefault(ats, [])
+        if STAMP[:10] not in days:
+            days.append(STAMP[:10])
+            del days[:-40]
+
+    def down(self):
+        """Systems whose own reader has not answered for half a day."""
+        since = self.state.setdefault("ats_ok_since", STAMP)
+        ok = self.state.get("ats_ok", {})
+        return {a for a in set(wide.WATCHED) | {"icims"} if age_hours(since) > 12 and age_hours(ok.get(a, since)) > 12}
 
     def miss(self, key):
         """One more day on which this board was not there. Three misses within one hour (a passing outage) used to
@@ -275,6 +299,8 @@ class Radar:
             if path.startswith("http"):
                 continue                               # not this site's link: nothing to ask
             if sources.workday_open(f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{site}", path) is False:
+                # remembered as closed, or the dataset's copy of it comes back as a new posting
+                self.state.setdefault("closed", {})["|".join((norm(j["title"]), normc(j["company"])))] = STAMP[:10]
                 self.drop(j["id"]); gone += 1
         self.report.append({"source": "workday (still open check)", "closed": gone, "ok": 1})
 
@@ -316,6 +342,7 @@ class Radar:
         last = load(ROOT / "data/lists_report.json", None)
         if last:
             self.report.append(last)
+        wide.DOWN = self.down()
         try:
             man = wide.stapply_generated()
             if man.get("generated_at") != self.state.get("stapply_gen") or "--force" in ARGS:
@@ -448,9 +475,18 @@ class Radar:
                 c["_far"] = True                       # judged now: whatever comes out is remembered, or the same ones fill the quota every run
         stats = Counter()
         with ThreadPoolExecutor(16) as ex:
-            for c, res in zip(todo, ex.map(lambda c: self.judge(c, platform), todo)):
+            def one(c):
+                try:
+                    return self.judge(c, platform)
+                except Exception as e:                 # one odd posting must not end the whole scan
+                    return f"error {type(e).__name__}"
+            for c, res in zip(todo, ex.map(one, todo)):
                 if isinstance(res, str):
                     stats[res] += 1
+                    if res == "closed":
+                        closed_before["|".join((norm(c["title"]), normc(c["company"])))] = STAMP[:10]
+                    if res.startswith("error "):
+                        continue
                     if res not in ("detail error", "later") and (c.get("_detailed") or res in ("degree", "clearance") or c.get("by_req") or c.get("_far")):
                         self.state["seen"][c["id"]] = STAMP[:10]
                     continue
@@ -462,7 +498,16 @@ class Radar:
                     continue
                 rk = posting_key(res["url"])
                 old = self.jobs.get(keys.get(k, "")) or self.jobs.get(reqs.get(rk, ""))
-                if old and old["via"] in ("stapply", "feashliaa") and res["via"] == "direct":
+                same = bool(old) and ((rk and reqs.get(rk) == old["id"]) or old["url"].split("?")[0].rstrip("/").lower() == u or old["kind"] == res["kind"])
+                if platform and (k in keys or u in urls or (rk and rk in reqs)):
+                    stats["duplicate"] += 1            # a platform copy never replaces or hides a company posting
+                    continue
+                if old and old["kind"] == "platform":
+                    self.drop(old["id"])               # the company's own posting takes the place of the platform copy
+                    keys.pop(k, None)
+                    old = None
+                    stats["replaces platform copy"] += 1
+                if old and old["via"] in ("stapply", "feashliaa") and res["via"] == "direct" and same:
                     # the same posting, now read from the company's system itself: keep its history, switch the source
                     res.update(notify=old["notify"], first_seen=old["first_seen"], stale=old.get("stale", False))
                     self.drop(old["id"])
@@ -533,13 +578,17 @@ class Radar:
                     self.state.setdefault("closed", {})["|".join((norm(j["title"]), normc(j["company"])))] = STAMP[:10]
                 self.drop(j["id"]); closed += 1
             elif ids is None and j["via"] == "direct" and j["kind"] != "platform" and j["ats"] in SEARCH_READ \
-                    and age_hours(j.get("last_seen") or j.get("first_seen") or STAMP) > 7 * 24:
-                # systems read by search give no list of what is open: a posting not met for a week is taken as closed
+                    and age_hours(j.get("last_seen") or j.get("first_seen") or STAMP) > 7 * 24 \
+                    and sum(1 for d in self.state.get("read_days", {}).get(j["ats"], []) if d > (j.get("last_seen") or j.get("first_seen") or STAMP)[:10]) >= 5:
+                # systems read by search give no list of what is open: a posting not met on five days on which the
+                # system did answer is taken as closed (a week of outage used to close every posting of the system)
+                self.state.setdefault("closed", {})["|".join((norm(j["title"]), normc(j["company"])))] = STAMP[:10]
                 self.drop(j["id"]); closed += 1
             elif j["via"] == "direct" and self.state["dead"].get(j["board"], 0) >= 3:
                 self.drop(j["id"]); closed += 1        # the company's board is gone: its postings cannot be checked any more
             elif age_hours(j["posted"]) > lim or not (self.titles.ok(j["title"]) or j.get("by_req")):
                 self.state["seen"][j["id"]] = STAMP[:10]   # too old: not taken again as new while it stays on the board
+                self.state.setdefault("keep", {})[j["id"]] = STAMP[:10]
                 self.drop(j["id"])
         # boards not read in this run keep their count (it used to start again, so "empty twice in a row" never came)
         self.state["empty"] = {**{k: v for k, v in self.state.get("empty", {}).items() if k not in self.present}, **empties}
