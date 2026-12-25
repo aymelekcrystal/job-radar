@@ -355,6 +355,45 @@ rd.present = {"lever/acme": {"lever:acme:4"}}
 for v in rd.jobs.values(): v["first_seen"] = "2026-01-01T00:00:00+00:00"
 eq("prune closed", (rd.prune(), sorted(rd.jobs)), (2, ["lever:acme:4"]))
 
+# ---- review 6 (2026-12-25) ----
+D = lambda *ls: F.degree(["## Requirements", *ls])
+for t in ["• Bachelor's degree and 2 years of experience OR High School Diploma and 6 years of experience",
+          "• HS diploma/GED and 6+ years of experience, or Bachelor's degree and 2+ years",
+          "• Bachelor's degree or four years of experience", "• Bachelor's degree in Computer Science; relevant experience will be considered"]:
+    eq("degree alt: " + t[:40], D(t), "alt")
+eq("degree alt next line", D("• Bachelor's degree in a related field", "Equivalent experience will be considered."), "alt")
+for t in ["Typically requires a Bachelor's degree in a technical discipline, and a minimum of 5-8 years related experience or Master's degree and 2-5 years equivalent industry experience",
+          "• Bachelor's degree in Computer science, Information technology or similar 3+ years of Quality Engineering experience",
+          "• Bachelor's Degree in Computer Science, Information Technology, or equivalent STEM degree Experience with wireless communications"]:
+    eq("degree required: " + t[:40], D(t), "required")
+US_D = "This is a fully remote role. You must be located in the United States to apply."
+for loc, flag in [("Work at Home, Connecticut, United States", None), ("Telework, VA", None), ("Remote - Multiple Locations", None), ("Remote First", None),
+                  ("Multiple Locations", True), ("Raleigh, In Office", None), ("Remote, US, NC", None)]:
+    eq("place ok: " + loc, F.classify([(loc, "")], flag, "QA Engineer", US_D, True)[0], "ok")
+for loc in ["Remote - Lagos", "Remote, Bangalore", "Perth, WA"]:
+    eq("place drop: " + loc, F.classify([(loc, "")], None, "QA Engineer", US_D, True)[0], "drop")
+eq("sqa title", [T.ok(x) for x in ("SQA Engineer", "Senior SQA Analyst")], [True, True])
+eq("plural professions", [T.ok(x) for x in ("Specialist Physicians - Clinical AI Evaluation", "OB/GYNs & Neurologists - Clinical AI Evaluation", "Nurses - AI Evaluation")], [False] * 3)
+eq("clearance + degree wish", F.clearance("Tester", ["• Active TS/SCI with Polygraph Bachelor's degree in Computer Science, or a related technical discipline preferred."]), True)
+eq("clearance eligible title", F.clearance("QA Tester - Secret Clearance Eligible", []), False)
+eq("dash bullets", len([l for l in to_lines("<p>-Knowledge of Selenium<br>-Experience with UAT<br>We are well-known - really.</p>") if l.startswith("• ")]), 2)
+long = "Our warehouse team packs and ships fitness machines to customers every day. " * 10
+eq("one 'software' word", F.software_role(False, long + "You will log results in our software."), False)
+eq("software + test words", F.software_role(False, long + "You will write test cases for our software."), True)
+# a rules change keeps what it cannot judge better than before
+rd2 = radar.Radar.__new__(radar.Radar)
+rd2.cfg, rd2.titles, rd2.state, rd2.present, rd2.rules_changed = cfg, T, {"seen": {}, "dead": {}}, {}, True
+base = dict(v=2, ats="lever", via="direct", board="lever/acme", company="Acme", url="https://jobs.lever.co/acme/x", posted=iso(NOW - timedelta(hours=5)), first_seen="2026-01-01T00:00:00+00:00", remote=None)
+many = [["Atlanta, GA", ""], ["Austin, TX", ""], ["Boston, MA", ""], ["Charlotte, NC", ""], ["Chicago, IL", ""], ["Dallas, TX", ""], ["Denver, CO", ""], ["Detroit, MI", ""],
+        ["Houston, TX", ""], ["Los Angeles, CA", ""], ["Miami, FL", ""], ["Minneapolis, MN", ""]]
+rd2.jobs = {"a": dict(base, id="a", title="QA Engineer", kind="ok", why="Raleigh area", location="Atlanta, GA (+15 more)", locs=many),
+            "b": dict(base, id="b", title="Software Engineer II, Product Integrity", kind="ece", fit=2, by_req=True, location="Remote, US", locs=[["Remote, US", ""]], url="https://jobs.lever.co/acme/y"),
+            "c": dict(base, id="c", title="Associate Sr. SDET", kind="move", location="India (Noida)", url="https://jobs.lever.co/acme/z")}
+reqs = "## Requirements\n• 3 years of test automation with Selenium\n• Write test plans and test cases\n• API testing with Postman\n• Regression testing"
+rd2.desc = {"a": reqs, "b": reqs, "c": reqs}
+rd2.prune()
+eq("rules change keeps cut places, by_req; drops a foreign place", sorted(rd2.jobs), ["a", "b"])
+
 # ---- encrypted applied list ----
 import os, tempfile
 from cryptography.fernet import Fernet

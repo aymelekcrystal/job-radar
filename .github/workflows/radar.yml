@@ -1,4 +1,6 @@
 name: Job Radar
+# a run started by hand with arguments does not loop: the loop tells the two apart by this name (scripts/loop.sh)
+run-name: ${{ github.event.inputs.args && 'Job Radar (one-off)' || 'Job Radar' }}
 on:
   schedule:
     - cron: "11 * * * *"     # watchdog only: restarts the scan loop if it has stopped

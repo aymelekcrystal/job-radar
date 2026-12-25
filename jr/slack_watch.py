@@ -91,7 +91,15 @@ class Watch:
         """Messages whose people-actions are new since the last look. A message that drops out (deleted, older than
         14 days) or comes back unchanged is not new. Call remember(now) once the new ones are handled."""
         if self.parts is None:
-            return []
+            # the first look of a new process: a thread reply of the last ten minutes fell into the hand-over and is new
+            fresh = []
+            for k, v in now.items():
+                try:
+                    if time.time() - float(json.loads(v)[2] or 0) < 600:
+                        fresh.append(k)
+                except (ValueError, TypeError, IndexError):
+                    pass
+            return sorted(fresh)
         return sorted(k for k, v in now.items() if (k, v) not in self.seen)
 
     def remember(self, now):

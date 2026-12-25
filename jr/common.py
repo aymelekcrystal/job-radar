@@ -178,7 +178,7 @@ _BLOCK = re.compile(r"<\s*(br|/p|/div|/h[1-6]|/li|/ul|/ol|/tr|/section|/table)[^
 _LI = re.compile(r"<\s*li[^>]*>", re.I)
 _HEAD = re.compile(r"<\s*h[1-6][^>]*>", re.I)
 _TAG = re.compile(r"<[^>]+>")
-_BULLET = re.compile(r"^\s*(?:[•·▪●◦■□\-–—*]|\d{1,2}[.)])\s+")
+_BULLET = re.compile(r"^\s*(?:(?:[•·▪●◦■□\-–—*]|\d{1,2}[.)])\s+|[-–*](?=[A-Z][a-z]))")      # also "-Knowledge of ..." with no space
 
 
 _FLAT_HEAD = re.compile(

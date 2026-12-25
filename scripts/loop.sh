@@ -36,7 +36,7 @@ fi
 
 others() {
   gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WF/runs?status=in_progress&per_page=20" \
-    --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)] | length" 2>/dev/null || echo 0
+    --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID) | select((.display_title // \"\") | endswith(\"(one-off)\") | not)] | length" 2>/dev/null || echo 0
 }
 tries=1; [ "${GITHUB_EVENT_NAME:-}" = "workflow_dispatch" ] && tries=6
 for i in $(seq 1 $tries); do
