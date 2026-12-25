@@ -235,9 +235,11 @@ def testing_role(title, text):
 
 def software_role(strong, text):
     """Generic titles ('Quality Engineer') must look like software work in the description."""
-    if strong or not text:
+    if not text:
         return True
     sw, non = sum(bool(p.search(text)) for p in SW), sum(bool(p.search(text)) for p in NONSW)
+    if strong:
+        return not (non >= 3 and sw <= 1)              # "QA Engineer" at a factory: the text is all manufacturing
     return sw >= 1 and sw > non
 
 

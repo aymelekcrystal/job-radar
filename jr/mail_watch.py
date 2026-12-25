@@ -48,6 +48,12 @@ CONDITIONAL = re.compile(r"\b(if your (qualifications?|background|profile|experi
                          r"|typically|usually|our (interview|hiring) process)", re.I)
 DIRECT = re.compile(r"\b(are you (available|free)|(can|could) you (do|make|join|meet|hop)\b[^.?!]{0,40}\b(call|zoom|chat|meeting|interview|teams|phone|minutes|video)|would you be (available|free|open)|"
                     r"let me know (if|when|what|which)\b[^.?!]{0,60}\b(minutes|time|call|chat|talk|availability|available|works?)|when (are|would) you (be )?(available|free))\b", re.I)
+# direct next steps the rules above have no words for
+MORE = re.compile(r"\b((can|could|shall) we (talk|speak|chat|connect|meet)|(time|available|availability) for a (quick |brief |short )?(call|chat|conversation)|"
+                  r"(selected|moved?|moving|advanc\w+|proceed\w*) (you )?(for|to|on to|into) the next (round|step|stage)|(pleased|happy|delighted|excited) to offer you|"
+                  r"offer you the (position|role|job)|call me back|give me a call|tried (calling|to call|to reach) you|"
+                  r"(what (is|are)|share|confirm|tell us|let us know|provide) your (salary|compensation|pay) (expectations?|requirements?|range)|"
+                  r"(proceed|move forward) with (a |the |your )?(background|reference) check)\b", re.I)
 HERS = re.compile(r"\b(your (application|candidacy)|you applied|you('ve| have) applied|your interest in)\b", re.I)
 
 
@@ -63,7 +69,7 @@ def worth_a_look(sender, subject, text):
         return False
     # a sentence with "if we ..." or "typically" is dropped unless it asks her something directly
     said = subject + "\n" + "\n".join(x for x in re.split(r"(?<=[.!?])\s+|\n{2,}", text) if not CONDITIONAL.search(x) or DIRECT.search(x))
-    if INVITE.search(said) or DIRECT.search(said):
+    if INVITE.search(said) or DIRECT.search(said) or MORE.search(said):
         return True
     if re.search(r"\bunfortunately\b", t, re.I):
         return False

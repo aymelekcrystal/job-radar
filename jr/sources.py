@@ -171,7 +171,7 @@ def workday_open(url_board, jid_path):
 # ---------- SmartRecruiters ----------
 def smartrecruiters(board):
     out, off = [], 0
-    while off < 500:
+    while off < 5000:
         d = http(f"https://api.smartrecruiters.com/v1/companies/{board}/postings?limit=100&offset={off}").json()
         for j in d.get("content", []):
             l = j.get("location") or {}
@@ -421,9 +421,15 @@ def pinpoint(board):
 
 # ---------- Recruiterbox ----------
 def recruiterbox(board):
-    d = http(f"https://jsapi.recruiterbox.com/v1/openings?client_name={board}&offset=0&limit=100", retries=1).json()
+    objs, off = [], 0
+    while off < 2000:                                   # every page: a posting beyond the first 100 was closed as "gone"
+        page = http(f"https://jsapi.recruiterbox.com/v1/openings?client_name={board}&offset={off}&limit=100", retries=1).json().get("objects") or []
+        objs += page
+        off += 100
+        if len(page) < 100:
+            break
     out = []
-    for j in d.get("objects") or []:
+    for j in objs:
         l = j.get("location") or {}
         out.append(cand("recruiterbox", board, j.get("id"), j.get("title"), pretty(board),
                         [(", ".join(x for x in (l.get("city"), l.get("state")) if x), l.get("country") or "")], j.get("hosted_url") or j.get("url"),
@@ -611,9 +617,16 @@ def adp(board):
     cid, cc = board.split("|")
     root = "https://workforcenow.adp.com/mascsr/default/careercenter/public/events/staffing/v1/job-requisitions"
     q = {"cid": cid, "ccId": cc, "lang": "en_US", "locale": "en_US"}
-    d = http(root, retries=1, params=dict(q, **{"$top": 100, "$skip": 0})).json()
+    reqs_, skip = [], 0
+    while skip < 2000:
+        page = http(root, retries=1, params=dict(q, **{"$top": 100, "$skip": skip})).json().get("jobRequisitions") or []
+        new = [x for x in page if x.get("itemID") not in {y.get("itemID") for y in reqs_}]
+        reqs_ += new
+        skip += 100
+        if len(page) < 100 or not new:
+            break
     out = []
-    for j in d.get("jobRequisitions") or []:
+    for j in reqs_:
         iid = j.get("itemID")
         locs = []
         for l in j.get("requisitionLocations") or []:
