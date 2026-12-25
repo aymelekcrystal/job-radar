@@ -24,7 +24,7 @@ def button(job_id, applied=False):
     return markup(hid(job_id), applied)
 
 
-ICON = {"ok": "🟢", "check": "🟡", "platform": "🔵", "ece": "🟣"}
+ICON = {"ok": "🟢", "check": "🟡", "platform": "🔵", "ece": "🟣", "move": "🟠"}
 
 
 def ago(iso_s, now=None):

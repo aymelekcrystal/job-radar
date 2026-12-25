@@ -59,6 +59,11 @@ def norm(s):
     return re.sub(r"\W+", "", (s or "").lower())
 
 
+def normc(s):
+    """A company's name for comparing: "NVIDIA" and "NVIDIA Corporation" are one company."""
+    return norm(re.sub(r"(?i)[,.]?\s+\b(inc|llc|l\.l\.c|ltd|corp|corporation|co|company|incorporated|gmbh|plc|holdings)\b\.?", " ", s or ""))
+
+
 def show_loc(locs):
     seen, out = set(), []
     for t, c in locs:
@@ -69,6 +74,7 @@ def show_loc(locs):
     return out[0] + (f" (+{len(out) - 1} more)" if len(out) > 1 else "") if out else ""
 
 
+SEARCH_READ = {"oracle", "ukg", "jibe", "icims", "paycom", "amazon"}
 _WD_JOB = re.compile(r"https://([^./]+)\.wd\d+\.myworkdayjobs\.com/.*_([A-Za-z0-9\-]+)$")
 _ORA_JOB = re.compile(r"https://([a-z0-9.\-]+oraclecloud\.com)/.*/job/(\d+)", re.I)
 
@@ -181,12 +187,12 @@ class Radar:
                         self.present[key] = ids
                 elif status == "404":
                     st["gone"] += 1
-                    self.state["dead"][key] = self.state["dead"].get(key, 0) + 1
+                    self.miss(key)
                 else:
                     st["err"] += 1; st["e:" + status.replace("RuntimeError: ", "")[:22]] += 1
                     # a board that keeps answering 4xx is treated like a missing one; a refusal (401/403) is a block, not a missing board
                     if "HTTP 4" in status and not any(x in status for x in ("429", "401", "403")):
-                        self.state["dead"][key] = self.state["dead"].get(key, 0) + 1
+                        self.miss(key)
         except TimeoutError:
             st["timeout"] = 1
         left = sum(1 for f in futs if not f.done())
@@ -248,6 +254,14 @@ class Radar:
                     self.report.append({"source": "scan task", "ok": 0, "errors": 1, "error_types": f"{type(e).__name__}: {str(e)[:60]}"})
         self.report.sort(key=lambda r: r.get("source", ""))
 
+    def miss(self, key):
+        """One more day on which this board was not there. Three misses within one hour (a passing outage) used to
+        drop a company for a week; now it takes three different days."""
+        days = self.state.setdefault("dead_day", {})
+        if days.get(key) != STAMP[:10]:
+            days[key] = STAMP[:10]
+            self.state["dead"][key] = self.state["dead"].get(key, 0) + 1
+
     def workday(self):                      # manual full pass: python radar.py --only workday
         self.scan("workday", read_list(ROOT / "data/watch/workday.txt"), 5)
         self.workday_verify()
@@ -256,7 +270,10 @@ class Radar:
         gone = 0
         for j in [j for j in self.jobs.values() if j["ats"] == "workday" and j["via"] == "direct"]:   # dataset copies close with the dataset
             tenant, wd, site = j["board"].split("/", 1)[1].split("|")
-            path = j["url"].split(f".myworkdayjobs.com/{site}", 1)[-1]
+            # the site's name is written in another case in the link than in the board list
+            path = re.split(re.escape(f".myworkdayjobs.com/{site}"), j["url"], maxsplit=1, flags=re.I)[-1]
+            if path.startswith("http"):
+                continue                               # not this site's link: nothing to ask
             if sources.workday_open(f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{site}", path) is False:
                 self.drop(j["id"]); gone += 1
         self.report.append({"source": "workday (still open check)", "closed": gone, "ok": 1})
@@ -384,7 +401,10 @@ class Radar:
             return "degree"
         if filters.clearance(c["title"], lines):
             return "clearance"
-        if not lines and not platform:
+        unread = not lines and not platform
+        if unread and kind == "move":
+            why = why + " (description could not be read)"
+        elif unread:
             kind, why = "check", (why + "; " if why and kind == "check" else "") + "Description could not be read"
         posted = c["posted"] or STAMP
         return {"v": 2, "id": c["id"], "ats": c["ats"], "src": sources.LABEL.get(c["ats"]) or platforms.NAMES.get(c["ats"]) or c["ats"].title(),
@@ -394,13 +414,15 @@ class Radar:
                 "kind": "platform" if platform else "ece" if ece else kind, "why": "" if platform else why, "ai": self.titles.is_ai(c["title"]),
                 "degree": deg, "stale": bool((c.get("boot") or c.get("newboard")) and (c["date_est"] or not c["posted"])),
                 # notify: 31-45 day postings are page only, no alert
-                "notify": "hold" if ece else "skip" if kind == "move" or (posted and age_hours(posted) > 30 * 24) else "pending",
+                "notify": "hold" if ece else "skip" if kind == "move" or unread or (posted and age_hours(posted) > 30 * 24) else "pending",
                 "fit": 2 if ece else None, "by_req": bool(c.get("by_req")), "direct_link": bool(c.get("direct_link")), "link_ats": c.get("link_ats"),
                 "loc": kind, "locs": [list(l) for l in c["locs"][:12]], "remote": c["remote"] if isinstance(c["remote"], bool) else None,
                 "_text": "\n".join(lines)[:7000]}
 
     def decide(self, cands, platform=False):
-        keys = {(norm(j["title"]), norm(j["company"])): j["id"] for j in self.jobs.values()}
+        keys = {(norm(j["title"]), normc(j["company"])): j["id"] for j in self.jobs.values()}
+        rank = {"ok": 0, "ece": 0, "check": 1, "move": 2}
+        closed_before = self.state.setdefault("closed", {})
         urls = {j["url"].split("?")[0].rstrip("/").lower() for j in self.jobs.values()}
         reqs = {posting_key(j["url"]): j["id"] for j in self.jobs.values() if posting_key(j["url"])}
         names = self.state.get("oracle_names", {})
@@ -422,15 +444,22 @@ class Radar:
             far.sort(key=lambda c: c["posted"] or "", reverse=True)
             for c in far[int(self.cfg.get("other_states_per_run", 150)):]:
                 c["_later"] = True
+            for c in far[:int(self.cfg.get("other_states_per_run", 150))]:
+                c["_far"] = True                       # judged now: whatever comes out is remembered, or the same ones fill the quota every run
         stats = Counter()
         with ThreadPoolExecutor(16) as ex:
             for c, res in zip(todo, ex.map(lambda c: self.judge(c, platform), todo)):
                 if isinstance(res, str):
                     stats[res] += 1
-                    if res not in ("detail error", "later") and (c.get("_detailed") or res in ("degree", "clearance") or c.get("by_req")):
+                    if res not in ("detail error", "later") and (c.get("_detailed") or res in ("degree", "clearance") or c.get("by_req") or c.get("_far")):
                         self.state["seen"][c["id"]] = STAMP[:10]
                     continue
-                k, u = (norm(res["title"]), norm(res["company"])), res["url"].split("?")[0].rstrip("/").lower()
+                k, u = (norm(res["title"]), normc(res["company"])), res["url"].split("?")[0].rstrip("/").lower()
+                # closed on the company's own site: a dataset copy that still carries it is not a new posting
+                if res["via"] in ("stapply", "feashliaa") and "|".join(k) in closed_before:
+                    stats["closed before"] += 1
+                    self.state["seen"][res["id"]] = STAMP[:10]
+                    continue
                 rk = posting_key(res["url"])
                 old = self.jobs.get(keys.get(k, "")) or self.jobs.get(reqs.get(rk, ""))
                 if old and old["via"] in ("stapply", "feashliaa") and res["via"] == "direct":
@@ -439,6 +468,12 @@ class Radar:
                     self.drop(old["id"])
                     stats["now direct"] += 1
                     stats["accepted"] -= 1          # not a new posting, only a better source for a known one
+                elif k in keys and u not in urls and not (rk and rk in reqs) and old and rank.get(res["kind"], 1) < rank.get(old["kind"], 1):
+                    # the same role at a better place (remote, after an office posting of it was listed): the better one stays
+                    res.update(first_seen=old["first_seen"])
+                    self.drop(old["id"])
+                    stats["better place"] += 1
+                    stats["accepted"] -= 1
                 elif k in keys or u in urls or (rk and rk in reqs):
                     stats["duplicate"] += 1
                     continue
@@ -466,6 +501,11 @@ class Radar:
                 if not gone and j.get("locs"):         # the location rule too, for postings that kept their places
                     k = filters.classify([tuple(l) for l in j["locs"]], j.get("remote"), j["title"], text, bool(self.cfg.get("other_states")))[0]
                     gone = k == "drop" or (j["kind"] == "ok" and k == "move") or (j["kind"] == "ece" and k == "move")
+                if not gone and not j.get("locs") and j["kind"] == "ok" and not filters.is_raleigh(j.get("location") or ""):
+                    place = f'{j.get("location") or ""} {j["title"]}'
+                    if filters.OFFICE.search(place) and not filters.REMOTE.search(j.get("location") or "") and not filters.REMOTE_TITLE.search(j["title"]):
+                        self.drop(j["id"])             # not remembered: read again from its board with every detail
+                        continue
                 if not gone and j["kind"] != "ece" and text.strip():
                     gone = not filters.software_role(self.titles.is_strong(j["title"]) and not self.titles.ai_only(j["title"]), text) \
                         or not filters.testing_role(j["title"], text)
@@ -480,6 +520,8 @@ class Radar:
                 continue
             ids = self.present.get(j["board"]) if j["via"] == "direct" else self.present.get("via:" + j["via"])
             lim = 3 * 24 if j["kind"] == "platform" else self.cfg["max_age_days"] * 24
+            if ids is not None and not ids and j["via"] != "direct":
+                ids = None                             # an empty dataset snapshot is a broken download, not 200 closed postings
             if ids is not None and not ids and j["via"] == "direct":
                 # a board that suddenly lists nothing at all: believed only the second time in a row (one empty
                 # answer used to close every posting of that company)
@@ -487,14 +529,22 @@ class Radar:
                 if empties[j["board"]] < 2:
                     ids = None
             if ids is not None and j["id"] not in ids and j.get("first_seen") != STAMP:
+                if j["via"] == "direct":
+                    self.state.setdefault("closed", {})["|".join((norm(j["title"]), normc(j["company"])))] = STAMP[:10]
+                self.drop(j["id"]); closed += 1
+            elif ids is None and j["via"] == "direct" and j["kind"] != "platform" and j["ats"] in SEARCH_READ \
+                    and age_hours(j.get("last_seen") or j.get("first_seen") or STAMP) > 7 * 24:
+                # systems read by search give no list of what is open: a posting not met for a week is taken as closed
                 self.drop(j["id"]); closed += 1
             elif j["via"] == "direct" and self.state["dead"].get(j["board"], 0) >= 3:
                 self.drop(j["id"]); closed += 1        # the company's board is gone: its postings cannot be checked any more
             elif age_hours(j["posted"]) > lim or not (self.titles.ok(j["title"]) or j.get("by_req")):
                 self.state["seen"][j["id"]] = STAMP[:10]   # too old: not taken again as new while it stays on the board
                 self.drop(j["id"])
-        self.state["empty"] = empties
+        # boards not read in this run keep their count (it used to start again, so "empty twice in a row" never came)
+        self.state["empty"] = {**{k: v for k, v in self.state.get("empty", {}).items() if k not in self.present}, **empties}
         cut = iso(NOW - timedelta(days=45))[:10]
+        self.state["closed"] = {k: v for k, v in self.state.get("closed", {}).items() if v >= cut}
         still = set().union(*[v for v in self.present.values() if v]) if self.present else set()
         # a rejected posting that is still on its board keeps its mark (it used to be judged again every 45 days)
         self.state["seen"] = {k: (STAMP[:10] if k in still else v) for k, v in self.state["seen"].items() if v >= cut or k in still}
