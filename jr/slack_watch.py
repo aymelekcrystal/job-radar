@@ -95,7 +95,7 @@ class Watch:
                     out[f"{c['id']}/{m['ts']}"] = json.dumps([reacts, people, m.get("latest_reply", "") if people else ""])
         return out
 
-    def _history(self, channel, oldest, pages=5):
+    def _history(self, channel, oldest, pages=40):
         """The channel's messages since `oldest`, newest first, following Slack's pages (100 per page)."""
         cursor = None
         for _ in range(pages):

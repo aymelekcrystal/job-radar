@@ -106,9 +106,11 @@ def main():
         watch = Watch()
         start_buttons(watch)
         signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+        mail = MailWatch(watch.dispatch if watch.gh else None, watch.full_run_busy if watch.gh else None)   # the quick mail look does not need Telegram
         try:
             while time.time() < until - 10:
                 watch.tick()
+                mail.tick()
                 time.sleep(20)
         finally:
             watch.flush_presses(force=True)
