@@ -4,7 +4,8 @@ repository spends paid-for Actions minutes and GitHub started its schedules hour
 public repository, free minutes) starts its twice-daily run and her three mail checks. Reads only; no data on disk.
 Env (all optional; without them nothing runs): SLACK_BOT_TOKEN, SYNC_DISPATCH_TOKEN (a fine-grained GitHub token
 that can only start workflows of the helper's private repository)."""
-import calendar, json, os, threading, time
+import calendar, hashlib, hmac, json, os, threading, time
+from pathlib import Path
 
 import requests
 
@@ -30,7 +31,24 @@ ALERT_TEXT = (":warning: *" + ALERT_MARK + ".* Son iki tur GitHub'da başlayamad
 BATCH_WAIT = 45                              # Atla presses within this many seconds of each other share one run
 
 
+# what the last process had seen, handed to the next one: one-way marks only (this file is committed to a public repository)
+MARKS = Path(__file__).resolve().parent.parent / "data" / "watch.json"
+
+
 class Watch:
+    def _mark(self, k, v):
+        return hmac.new(self.slack.encode(), f"{k}|{v}".encode(), hashlib.sha256).hexdigest()[:16]
+
+    def _handed(self):
+        """The marks the process before this one left, if they are from the last day."""
+        if not getattr(self, "slack", ""):
+            return None
+        try:
+            d = json.loads(MARKS.read_text())
+            return set(d["marks"]) if time.time() - float(d["at"]) < 86400 else None
+        except Exception:
+            return None
+
     def __init__(self):
         self.slack = (os.getenv("SLACK_BOT_TOKEN") or "").strip()
         self.gh = (os.getenv("SYNC_DISPATCH_TOKEN") or "").strip()
@@ -99,13 +117,30 @@ class Watch:
                         fresh.append(k)
                 except (ValueError, TypeError, IndexError):
                     pass
-            return sorted(fresh)
+            # what was done while no process was looking (a reaction during the hand-over): anything the process
+            # before this one had not seen
+            handed = self._handed()
+            if handed is not None:
+                fresh += [k for k, v in now.items() if self._mark(k, v) not in handed]
+            return sorted(set(fresh))
         return sorted(k for k, v in now.items() if (k, v) not in self.seen)
 
     def remember(self, now):
         self.seen.update(now.items())
         if len(self.seen) > 5000:
             self.seen = set(now.items())
+        try:
+            if not getattr(self, "slack", ""):
+                return
+            marks = sorted(self._mark(k, v) for k, v in now.items())
+            if marks != getattr(self, "_marks", None):
+                MARKS.parent.mkdir(exist_ok=True)
+                tmp = MARKS.with_suffix(".tmp")
+                tmp.write_text(json.dumps({"at": int(time.time()), "marks": marks}))
+                tmp.replace(MARKS)
+                self._marks = marks
+        except Exception:
+            pass                                           # the hand-over note is a help, never a reason to stop
 
     def _repo(self):
         # the token is limited to the helper's repository: the only private repo it can see

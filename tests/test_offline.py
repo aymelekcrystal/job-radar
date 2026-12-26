@@ -6,6 +6,9 @@ import yaml
 from jr import filters as F, notify, sources, wide
 from jr.common import to_lines, iso, ld_jobposting, NOW, ET
 import radar
+import tempfile as _tf
+from jr import slack_watch as _sw0
+_sw0.MARKS = pathlib.Path(_tf.mkdtemp()) / "watch.json"      # the hand-over note is never written into the repository by a test
 
 cfg = yaml.safe_load(open(pathlib.Path(__file__).parent.parent / "config.yaml"))
 T = F.Titles(cfg)
@@ -694,6 +697,121 @@ _w5.dispatch = _fail
 with _mock.patch("builtins.print"):
     _w5.press("job:z", "U1", now=100); _w5.flush_presses(now=200); _w5.flush_presses(now=300)
 eq("retry after a failed start", [c["job"] for c in _calls], ["job:z", "job:z"])
+
+# ---- review 7 (2026-12-26) ----
+_R = ["Requirements:"]
+# J1: a non-breaking space is a space
+eq("nbsp place", F.classify([("Work\xa0at Home, Connecticut, United States", "")], None, "SDET")[0], "ok")
+eq("nbsp tidy", sources.cand("x", "b", "1", "QA\xa0Engineer", "Acme", [("Remote -\xa0United\xa0States", "")], "u")["locs"], [("Remote - United States", "")])
+# J3: a blank place is judged on the posting's own words
+_us = "This is a fully remote role. Candidates must be located in the United States."
+eq("blank place, plain remote US text", F.classify([("", "")], None, "QA Engineer", _us)[0], "ok")
+eq("blank place, generic words", F.classify([("Multiple Locations", "")], None, "QA Engineer", _us)[0], "ok")
+eq("blank place, no text", F.classify([("", "")], None, "QA Engineer", "")[0], "drop")
+eq("blank place, abroad text", F.classify([("", "")], None, "QA Engineer", "This is a fully remote role. Job Location: Bangalore. US clients.")[0], "drop")
+# J5: a closed posting is remembered by itself
+eq("closed key by requisition", radar.closed_key("QA Engineer", "Acme", "https://acme.wd1.myworkdayjobs.com/Careers/job/Boston/QA-Engineer_R100"), "k:workday|acme|r100")
+eq("closed key by place", radar.closed_key("QA Engineer", "Acme Inc", "https://boards.greenhouse.io/acme/jobs/1", "Boston, MA (+2 more)"), "qaengineer|acme|bostonma")
+# J7 / J15 / J18: clearance wordings
+for _t in ("Ability to attain a Secret clearance", "Must qualify for a Secret clearance", "An active Secret clearance is helpful.",
+           "A current security clearance is an asset", "An active clearance is not a requirement",
+           "Secret clearance is required for this position; the company will sponsor your clearance",
+           "We work with customers who hold security clearances", "Candidates with an active clearance are encouraged to apply"):
+    eq("no clearance asked: " + _t, F.clearance("QA Engineer", _R + ["• " + _t]), False)
+for _t in ("Must have active DoD Secret", "Active Secret required", "Must be cleared at the Secret level", "Active TS with SCI eligibility",
+           "Must be eligible for SCI and hold an active Top Secret clearance", "Active Secret clearance required"):
+    eq("clearance asked: " + _t, F.clearance("QA Engineer", _R + ["• " + _t]), True)
+for _t in ("QA Engineer (No Clearance Required)", "SDET, Secret Manager", "QA Analyst, Victoria's Secret Digital", "Test Engineer, Poly Studio"):
+    eq("title asks no clearance: " + _t, F.clearance(_t, []), False)
+for _t in ("QA Engineer - Secret Clearance", "Software Tester (Secret)", "Test Engineer, TS/SCI with Poly"):
+    eq("title asks clearance: " + _t, F.clearance(_t, []), True)
+eq("cannot sponsor", F.clearance("QA", _R + ["• Requires an existing Secret clearance; we cannot sponsor clearances"]), True)
+eq("obtain and maintain", F.clearance("QA", _R + ["• Upon hire, you will be required to obtain and maintain an active Secret clearance"]), False)
+eq("degree (preferred)", (F.degree(_R + ["• Education: Bachelor's degree (preferred)"]), F.degree(_R + ["• Bachelor's (Preferred)"])), ("alt", "alt"))
+# J8: software words are not factory words
+_sw_text = ("You will write test cases and regression suites in Python for our web application. " * 8)
+for _t in ("You are a strong collaborator.", "You will maintain our test harness.", "We use pytest test fixtures.", "Rater calibration sessions.",
+           "Our pharmacy customers.", "A battery of regression tests."):
+    eq("still software: " + _t, sum(bool(p.search(_t)) for p in F.NONSW), 0)
+for _t in ("wire harness assembly", "laboratory equipment", "pharmaceutical batch", "battery pack testing", "equipment calibration"):
+    eq("still not software: " + _t, sum(bool(p.search(_t)) for p in F.NONSW) >= 1, True)
+# J11 / J24: the degree and a wish about something else
+for _t in ("Bachelor's degree in Computer Science or Engineering with experience in software testing",
+           "Bachelor's degree in Computer Science, ISTQB certification preferred",
+           "Bachelor's degree in Computer Science and ideally 3 years of QA experience",
+           "Bachelor's degree in CS, 3+ years experience in testing, experience with Jira preferred",
+           "Bachelor's degree in Computer Science, Information Technology, or related ●5-7 years of experience in Software Testing",
+           "BSc in Mathematics", "Graduation from an accredited four-year college or university"):
+    eq("degree required: " + _t, F.degree(_R + ["• " + _t]), "required")
+for _t in ("Bachelor's degree in Computer Science preferred", "Bachelor's degree preferred", "Preferred: Bachelor's degree in Computer Science",
+           "Bachelor's degree or equivalent experience", "Bachelor's degree is a plus", "Ideally a Bachelor's degree in a technical field",
+           "Bachelor's degree or 4 years of experience"):
+    eq("degree not required: " + _t, F.degree(_R + ["• " + _t]), "alt")
+eq("required education after preferred", F.degree(["Requirements", "• 5 years of QA experience", "Preferred Skills", "• Playwright", "Required Education", "• Bachelor's degree in Computer Science"]), "required")
+eq("ideal candidate heading", F.degree(["The ideal candidate will have:", "• Bachelor's degree in Computer Science"]), "required")
+# J12 / J13: the description puts the work abroad
+eq("check + location abroad", F.classify([("Remote", "")], True, "Quality Analyst", "Job Location: Bangalore (Remote) Shift Time : 11 AM- 8 PM IST")[0], "drop")
+eq("check + candidates abroad", F.classify([("Remote", "")], True, "QA", "Fully remote and seeking candidates from Argentina, Chile, Colombia and Peru.")[0], "drop")
+eq("check stays", F.classify([("Remote", "")], True, "QA", "Our studio is based in Hamburg, Germany. You will test our games.")[0], "check")
+eq("remote from LATAM", F.abroad_desc("You will work with dev teams. 100% remote from LATAM. We offer"), True)
+eq("remote in the US", F.abroad_desc("This role is remote in the United States."), False)
+# J14 / J20: titles
+eq("red team tester", T.qa("Red Team Tester"), False)
+eq("ai red team stays", T.ok("AI Red Team Tester"), True)
+for _t in ("Software Test Developer, Payroll Platform", "Test Specialist - Tax Software", "Quality Analyst (Medical Software)"):
+    eq("qa title: " + _t, T.ok(_t), True)
+# J16 / J17 / J22: places
+for _t in ("Hamburg, DE", "Noida, IN", "Edmonton, CA", "Haifa, IL", "Cali, CO", "Jakarta, ID"):
+    eq("abroad: " + _t, (F.classify([(_t, "")], None, "QA", "", True)[0], F.classify([(_t, "")], True, "QA", "", True)[0]), ("drop", "drop"))
+for _t in ("Wilmington, DE", "Indianapolis, IN", "San Diego, CA", "Chicago, IL", "Denver, CO"):
+    eq("US city: " + _t, F.classify([(_t, "")], None, "QA", "", True)[0], "move")
+eq("international in title", F.classify([("Remote", "")], True, "QA Engineer, International Payments", "This role is remote within the United States.")[0], "ok")
+for _c in ("U.S.A", "USA / Canada", "United States; Canada", "North America", "US & Canada"):
+    eq("country field: " + _c, F.classify([("Remote - US", _c)], True, "QA")[0], "ok")
+eq("country field abroad", F.classify([("Remote", "Canada")], True, "QA")[0], "drop")
+# J2: Lever's country belongs to the first place
+class _Rsp:
+    def __init__(s, d): s.d = d
+    def json(s): return s.d
+_keep = sources.http
+sources.http = lambda url, **kw: _Rsp([{"id": "1", "text": "QA Engineer", "country": "CA", "categories": {"allLocations": ["Toronto, ON", "Remote - United States"]},
+                                        "workplaceType": "remote", "hostedUrl": "https://jobs.lever.co/acme/1", "createdAt": 1766000000000, "descriptionPlain": "x"}])
+try:
+    _lv = sources.lever("acme")
+    _lv = _lv[0] if isinstance(_lv, tuple) else _lv
+    eq("lever country on first place only", _lv[0]["locs"], [("Toronto, ON", "CA"), ("Remote - United States", "")])
+finally:
+    sources.http = _keep
+# J4: Workday reads on past the first page
+_all = [{"title": f"Inspector {i}", "externalPath": f"/job/P/I_{i}", "postedOn": "Posted Today"} for i in range(45)]
+_all[30] = {"title": "Senior QA Automation Engineer", "externalPath": "/job/Remote-USA/Senior-QA-Automation-Engineer_R1", "postedOn": "Posted Today", "locationsText": "Remote - USA"}
+_asked = []
+def _wd(url, method="GET", json=None, **kw):
+    _asked.append(json["offset"]); return _Rsp({"total": len(_all) if json["offset"] == 0 else 0, "jobPostings": _all[json["offset"]:json["offset"] + json["limit"]]})
+sources.http = _wd
+try:
+    _cs = sources.workday("bigco|wd12|External", ["QA"], T.ok)
+    _cs = _cs[0] if isinstance(_cs, tuple) else _cs
+    eq("workday page 2 read", ([c["title"] for c in _cs], _asked), (["Senior QA Automation Engineer"], [0, 20, 40]))
+finally:
+    sources.http = _keep
+# J21: a posting whose own page still shows it is not closed
+sources.http = lambda url, **kw: type("R", (), {"text": "<h1>Quality Assurance Engineer</h1> Apply now"})()
+try:
+    eq("page shows the posting", sources.page_open("https://x/1", "Quality Assurance Engineer"), True)
+    eq("page shows something else", sources.page_open("https://x/1", "Senior SDET"), None)
+finally:
+    sources.http = _keep
+# J23: what happened between two processes is seen by the next one
+import os as _os
+_a = _sw0.Watch.__new__(_sw0.Watch); _a.slack, _a.parts, _a.seen = "xoxb-test", None, set()
+_n1 = {"C1/1.0": json.dumps([["+1"], [], ""])}
+eq("first process, no note yet", _a.changed(_n1), [])
+_a.parts = _n1; _a.remember(_n1)
+_b = _sw0.Watch.__new__(_sw0.Watch); _b.slack, _b.parts, _b.seen = "xoxb-test", None, set()
+_n2 = dict(_n1); _n2["C1/2.0"] = json.dumps([["eyes"], [], ""])
+eq("next process sees the gap", _b.changed(_n2), ["C1/2.0"])
+eq("the note holds no ids", "C1" in _sw0.MARKS.read_text(), False)
 
 print("FAILED:\n  " + "\n  ".join(fails) if fails else "offline tests ok")
 sys.exit(1 if fails else 0)

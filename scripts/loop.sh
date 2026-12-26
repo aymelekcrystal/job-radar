@@ -52,7 +52,10 @@ next() {
 }
 # only the poller is waited for: the lists sync may run for half an hour, and the next run gives up after 150 s
 finish() { [ -n "${POLL:-}" ] && { kill "$POLL" 2>/dev/null; wait "$POLL" 2>/dev/null; }; save; next; }
-trap finish EXIT TERM        # whatever happens, save and hand over to a fresh run
+# whatever happens, save and hand over to a fresh run. A TERM ends the script through the EXIT trap: it used to run
+# finish and then go on scanning without the poller and without a hand-over at the end
+trap finish EXIT
+trap 'exit 143' TERM INT
 
 # poll.py runs for the whole job, so changes to it (or jr/) also restart the loop
 sig() { git rev-parse HEAD:scripts/loop.sh HEAD:.github/workflows/$WF HEAD:requirements.txt HEAD:poll.py HEAD:jr 2>/dev/null | tr '\n' ' '; }
@@ -70,6 +73,6 @@ while [ "$(date +%s)" -lt "$END" ]; do
   now=$(date +%s); wait=$(( step - now % step ))
   [ "$wait" -lt 120 ] && wait=$(( wait + step ))
   if [ $(( now + wait )) -ge "$END" ]; then break; fi   # never sleep past the end: the job would be killed before restarting
-  sleep "$wait"
+  sleep "$wait" & wait $!      # in the background, so a TERM is acted on at once and not after the sleep
 done
 next

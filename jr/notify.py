@@ -49,7 +49,7 @@ def fmt(j, now=None):
         out.append(f"💰 {e(j['salary'])}")
     if j.get("reqs"):
         out += ["", "Requirements:"] + [f"• {e(r)}" for r in j["reqs"]]
-    out += ["", f"Apply: {j['url']}"]
+    out += ["", f"Apply: {e(j['url'], quote=False)}"]
     return "\n".join(out)
 
 
