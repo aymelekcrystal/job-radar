@@ -64,6 +64,9 @@ exclude:
   - '\b(sales (associate|representative|rep|manager|executive)|repair|estimating|reconstruction|casino|analytics & evaluation)\b'
   - '\b(plc|scada|robotics|industrial|controls? (engineer|technician|systems? engineer)|building automation|marketing automation|penetration tester|pen tester)\b'
   - '\b(qa/qc|qc|devsecops|devops|network automation|rpa|cnc)\b'
+  # offensive security is not QA ("AI Red Team" evaluation roles stay)
+  - '^(?!.*\b(ai|llm|ml|model|genai)\b).*\bred[- ]team(er|ers|ing)?\b'
+  - '\b(offensive security|ethical hack\w*|vulnerability)\b'
   - '\b(embedded|bios|asic|fpga|rtl|silicon|modem|antenna|isp fw|fw)\b'   # device and chip testing, not web / API software
   # review 2026-12-25: device, vehicle and plant testing that was on the list under a "test engineer" title
   - '\b(photonics?|opto[- ]?electronics?|electronics|ssd|drone|actuation|adas|autonomous vehicle|vehicle|airborne|naval|aviation|metering)\b'

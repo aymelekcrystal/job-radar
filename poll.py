@@ -77,7 +77,7 @@ def on_message(m, tg):
     if not cid:
         return
     made = m.get("forum_topic_created")
-    if made and m.get("message_thread_id"):
+    if made and m.get("message_thread_id") and cid in CHATS:     # nothing of a stranger's chat is written down
         tg.setdefault("named", {}).setdefault(cid[-6:], {})[str(made.get("name", "")).lower()] = m["message_thread_id"]
     # an unknown chat's id is not written to the public data file: only a short one-way mark of it
     mark = hashlib.sha256(("jr-greeted:" + cid).encode()).hexdigest()[:12]

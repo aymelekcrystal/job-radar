@@ -16,9 +16,17 @@ LABEL = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "workda
          "paylocity": "Paylocity", "successfactors": "SuccessFactors", "personio": "Personio", "jobvite": "Jobvite", "jazzhr": "JazzHR"}
 
 
+WD_PAGES = 5
+
+
+def tidy(s):
+    """One line of plain text: non-breaking and zero-width spaces are ordinary spaces to the rules."""
+    return re.sub(r"\s+", " ", str(s or "").replace("\u200b", "").replace("\ufeff", "")).strip()
+
+
 def cand(ats, board, jid, title, company, locs, url, posted="", remote=None, salary="", desc="", date_est=False, detail=None):
-    return {"id": f"{ats}:{board}:{jid}", "ats": ats, "board": f"{ats}/{board}", "title": (title or "").strip(),
-            "company": (company or "").strip(), "locs": [(str(t or "").strip(), str(c or "").strip()) for t, c in locs],
+    return {"id": f"{ats}:{board}:{jid}", "ats": ats, "board": f"{ats}/{board}", "title": tidy(title),
+            "company": tidy(company), "locs": [(tidy(t), tidy(c)) for t, c in locs],
             "remote": remote, "url": url or "", "posted": iso(posted), "date_est": date_est, "salary": salary or "",
             "desc": desc or "", "detail": detail}
 
@@ -47,11 +55,18 @@ def greenhouse(board):
 # ---------- Lever ----------
 def lever(board):
     out = []
-    for j in http(f"https://api.lever.co/v0/postings/{board}?mode=json").json():
+    try:
+        posts = http(f"https://api.lever.co/v0/postings/{board}?mode=json").json()
+    except NotFound:
+        # Lever's European site keeps its boards apart (jobs.eu.lever.co/<board>)
+        posts = http(f"https://api.eu.lever.co/v0/postings/{board}?mode=json").json()
+    for j in posts:
         cat = j.get("categories") or {}
         ctry = j.get("country") or ""
         ctry = "United States" if ctry.upper() == "US" else ctry
-        locs = [(t, ctry) for t in (cat.get("allLocations") or [cat.get("location")]) if t] or [("", ctry)]
+        # the country belongs to the first place only: "Toronto, ON" + "Remote - United States" is not two places in Canada
+        locs = [(t, ctry if n == 0 or ctry == "United States" else "") for n, t in
+                enumerate(t for t in (cat.get("allLocations") or [cat.get("location")]) if t)] or [("", ctry)]
         wt = (j.get("workplaceType") or "").lower()
         sr = j.get("salaryRange") or {}
         sal = money(sr.get("min"), sr.get("max"), per="" if (sr.get("interval") or "").startswith("per-year") else (sr.get("interval") or "").replace("per-", "").replace("-wage", ""))
@@ -115,17 +130,31 @@ def workday(board, terms, title_ok):
     base = f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{site}"
     seen, out = {}, []
     for term in terms:
-        try:
-            r = http(base + "/jobs", method="POST", headers={"Content-Type": "application/json"},
-                     json={"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": term}, retries=1)
-        except BotCheck:
-            WD_REFUSED[wd] = WD_REFUSED.get(wd, 0) + 1
-            raise
-        WD_REFUSED[wd] = 0
-        for p in r.json().get("jobPostings", []):
-            path = p.get("externalPath")
-            if path and path not in seen:
-                seen[path] = p
+        # a large employer has far more than one page of hits for "QA": read on, up to WD_PAGES pages a term
+        for page in range(WD_PAGES):
+            try:
+                r = http(base + "/jobs", method="POST", headers={"Content-Type": "application/json"},
+                         json={"appliedFacets": {}, "limit": 20, "offset": page * 20, "searchText": term}, retries=1)
+            except BotCheck:
+                WD_REFUSED[wd] = WD_REFUSED.get(wd, 0) + 1
+                if page:
+                    break                              # the first pages were read: keep them
+                raise
+            except Exception:
+                if page:
+                    break
+                raise
+            WD_REFUSED[wd] = 0
+            got = r.json()
+            posts = got.get("jobPostings") or []
+            for p in posts:
+                path = p.get("externalPath")
+                if path and path not in seen:
+                    seen[path] = p
+            # Workday gives the total on the first page only
+            total = got.get("total") if page == 0 else total
+            if len(posts) < 20 or (page + 1) * 20 >= int(total or 0):
+                break
     for path, p in seen.items():
         if not title_ok(p.get("title")):
             continue
@@ -156,6 +185,20 @@ def workday(board, terms, title_ok):
                         f"https://{tenant}.{wd}.myworkdayjobs.com/{site}{path}", est, date_est=True, detail=detail))
         out[-1]["multi"] = bool(re.match(r"^\d+ Locations$", p.get("locationsText") or ""))
     return out, None        # search-based: cannot prove a job closed from the list
+
+
+def page_open(url, title):
+    """Is a posting's own page still there? True when the page answers and shows the posting's title, False when the
+    page is gone, None when it cannot be told (pages drawn by script show nothing to read)."""
+    try:
+        r = http(url, retries=1, timeout=20)
+    except NotFound:
+        return False
+    except Exception:
+        return None
+    words = [w for w in re.findall(r"[a-z0-9]+", (title or "").lower()) if len(w) > 2]
+    body = re.sub(r"\s+", " ", (r.text or "")[:400000]).lower()
+    return True if words and all(w in body for w in words) else None
 
 
 def workday_open(url_board, jid_path):

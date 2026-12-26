@@ -110,6 +110,15 @@ def posting_key(url):
     return ("oracle", m.group(1).lower(), m.group(2)) if m else None
 
 
+def closed_key(title, company, url, place=""):
+    """How a closed posting is remembered: by the posting itself (Workday / Oracle requisition), else by title, company
+    and place. Title and company alone held back every other open posting with that title at the company."""
+    rk = posting_key(url)
+    if rk:
+        return "k:" + "|".join(rk)
+    return "|".join((norm(title), normc(company), norm(re.sub(r"\s*\(\+\d+ more\)$", "", place or ""))))
+
+
 _TAIL = re.compile(r"(group|technologies|technology|tech|inc|llc|corp|corporation|careers|career|jobs|usa|us|global|holdings|company|co|ltd|external|\d+)$")
 
 
@@ -323,7 +332,7 @@ class Radar:
                 continue                               # not this site's link: nothing to ask
             if sources.workday_open(f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{site}", path) is False:
                 # remembered as closed, or the dataset's copy of it comes back as a new posting
-                self.state.setdefault("closed", {})["|".join((norm(j["title"]), normc(j["company"])))] = STAMP[:10]
+                self.state.setdefault("closed", {})[closed_key(j["title"], j["company"], j["url"], j.get("location"))] = STAMP[:10]
                 self.drop(j["id"]); gone += 1
         self.report.append({"source": "workday (still open check)", "closed": gone, "ok": 1})
 
@@ -366,6 +375,7 @@ class Radar:
         if last:
             self.report.append(last)
         wide.DOWN = self.down()
+        wide.DEAD = {k for k, v in self.state.get("dead", {}).items() if v >= 3}
         try:
             man = wide.stapply_generated()
             if man.get("generated_at") != self.state.get("stapply_gen") or "--force" in ARGS:
@@ -406,7 +416,9 @@ class Radar:
             return "old"
         move = bool(self.cfg.get("other_states")) and not platform
         kind, why = filters.classify(c["locs"], c["remote"], c["title"], " ".join(to_lines(c["desc"])) if c["desc"] else "", move)
-        if kind == "drop" and not c.get("multi"):
+        # a blank place ("Multiple Locations", none at all) is judged after the posting's own page was read
+        blank = filters.place_unknown(c["locs"]) and bool(c.get("detail")) and not c["desc"]
+        if kind == "drop" and not c.get("multi") and not blank:
             return "location"
         if kind == "move" and c.get("_later"):
             return "later"                             # other-state office jobs: a limited number per run
@@ -508,7 +520,7 @@ class Radar:
                 if isinstance(res, str):
                     stats[res] += 1
                     if res == "closed":
-                        closed_before["|".join((norm(c["title"]), normc(c["company"])))] = STAMP[:10]
+                        closed_before[closed_key(c["title"], c["company"], c["url"], show_loc(c["locs"]))] = STAMP[:10]
                     if res.startswith("error "):
                         continue
                     if res not in ("detail error", "later") and (c.get("_detailed") or res in ("degree", "clearance") or c.get("by_req") or c.get("_far")):
@@ -517,7 +529,10 @@ class Radar:
                 k, u = ckey(res), res["url"].split("?")[0].rstrip("/").lower()
                 # closed on the company's own site: a dataset copy that still carries it is not a new posting
                 # (one posted after that closing is a new opening of the role)
-                if res["via"] in ("stapply", "feashliaa") and "|".join(k) in closed_before and not ((res.get("posted") or "")[:10] >= str(closed_before["|".join(k)])[:10] and not res.get("date_est")):
+                # (records from before 2026-12-26 hold title and company only: they still count where the posting has no number of its own)
+                shut = closed_before.get(closed_key(res["title"], res["company"], res["url"], res.get("location"))) or \
+                    (None if posting_key(res["url"]) else closed_before.get("|".join((norm(res["title"]), normc(res["company"])))))
+                if res["via"] in ("stapply", "feashliaa") and shut and not ((res.get("posted") or "")[:10] >= str(shut)[:10] and not res.get("date_est")):
                     stats["closed before"] += 1
                     self.state["seen"][res["id"]] = STAMP[:10]
                     continue
@@ -572,7 +587,8 @@ class Radar:
                 text = " ".join(lines)
                 # a stored text that was cut at its limit may end in the middle of the degree sentence: not re-judged
                 whole = len(self.desc.get(j["id"]) or "") < TEXT_MAX
-                gone = filters.clearance(j["title"], lines) or (self.desc.get(j["id"]) and whole and filters.degree(lines) == "required")
+                # (for the clearance rule the cut last line is left out: "... active Secret clearance is not r")
+                gone = filters.clearance(j["title"], lines if whole else lines[:-1]) or (self.desc.get(j["id"]) and whole and filters.degree(lines) == "required")
                 # the software / fit checks need the whole text too: the requirements often come after 7,000 characters
                 if not gone and j["kind"] == "ece" and text.strip():
                     gone = (whole and (not filters.software_role(False, text) or not filters.ece_fit(lines, strict=False))) \
@@ -583,12 +599,25 @@ class Radar:
                 cut = bool(j.get("locs_cut")) or len(locs) == 12 or (not locs and "more)" in (j.get("location") or ""))
                 if not locs and (j.get("location") or "").strip():
                     locs = [(re.sub(r"\s*\(\+\d+ more\)$", "", j["location"]), "")]
+                if not locs and not j.get("locs") and whole and filters.abroad_desc(text[:8000]):
+                    locs = [("", "")]                  # no place stored at all: the posting's own words may still name one abroad
                 if not gone and locs:
                     k = filters.classify(locs, j.get("remote"), j["title"], text, bool(self.cfg.get("other_states")))[0]
-                    if j.get("locs"):
+                    up = False
+                    if j.get("locs") and not whole:
+                        # the sentence that names the US may stand after the cut: only a plainly foreign place counts
+                        gone = not cut and k == "drop" and all(filters.classify([l], j.get("remote"), j["title"], "", True)[0] == "drop" for l in locs)
+                    elif j.get("locs"):
                         gone = not cut and (k == "drop" or (j["kind"] in ("ok", "ece") and k == "move"))
+                        up = not gone and not cut and j["kind"] == "move" and k == "ok"
                     else:                              # no stored places or remote mark: only a place that names another country
-                        gone = not cut and k == "drop" and bool(filters.FOREIGN.search(locs[0][0]))
+                        gone = not cut and k == "drop" and (bool(filters.FOREIGN.search(locs[0][0])) or (whole and filters.abroad_desc(text[:8000])))
+                        up = not gone and not cut and j["kind"] == "move" and k == "ok"
+                    # a place the old rules misread as an office ("Work\xa0at Home, ..., United States"): the place alone says remote US
+                    if up and filters.classify(locs, j.get("remote"), j["title"], "", True)[0] == "ok":
+                        j["kind"], j["loc"], j["why"] = "ok", "ok", ""
+                        if j.get("notify") == "skip" and age_hours(j["posted"]) <= 30 * 24:
+                            j["notify"] = "pending"
                 if not gone and not j.get("locs") and j["kind"] == "ok" and not filters.is_raleigh(j.get("location") or ""):
                     place = f'{j.get("location") or ""} {j["title"]}'
                     if filters.OFFICE.search(place) and not filters.REMOTE.search(j.get("location") or "") and not filters.REMOTE_TITLE.search(j["title"]):
@@ -632,14 +661,18 @@ class Radar:
                     ids = None
             if ids is not None and j["id"] not in ids and j.get("first_seen") != STAMP:
                 if j["via"] == "direct":
-                    self.state.setdefault("closed", {})["|".join((norm(j["title"]), normc(j["company"])))] = STAMP[:10]
+                    self.state.setdefault("closed", {})[closed_key(j["title"], j["company"], j["url"], j.get("location"))] = STAMP[:10]
                 self.drop(j["id"]); closed += 1
             elif ids is None and j["via"] == "direct" and j["kind"] != "platform" and j["ats"] in SEARCH_READ \
                     and age_hours(j.get("last_seen") or j.get("first_seen") or STAMP) > 7 * 24 \
                     and sum(1 for d in self.state.get("read_days", {}).get(j["ats"], []) if d > (j.get("last_seen") or j.get("first_seen") or STAMP)[:10]) >= 5:
                 # systems read by search give no list of what is open: a posting not met on five days on which the
                 # system did answer is taken as closed (a week of outage used to close every posting of the system)
-                self.state.setdefault("closed", {})["|".join((norm(j["title"]), normc(j["company"])))] = STAMP[:10]
+                # ... unless its own page still shows it: newer hits only pushed it out of the search's first page
+                if sources.page_open(j["url"], j["title"]) is True:
+                    j["last_seen"] = STAMP
+                    continue
+                self.state.setdefault("closed", {})[closed_key(j["title"], j["company"], j["url"], j.get("location"))] = STAMP[:10]
                 self.drop(j["id"]); closed += 1
             elif j["via"] == "direct" and self.state["dead"].get(j["board"], 0) >= 3:
                 self.drop(j["id"]); closed += 1        # the company's board is gone: its postings cannot be checked any more
@@ -763,7 +796,7 @@ class Radar:
         for i, c in enumerate(chats, 1):
             info = notify.api(tok, "getChat", chat_id=c).get("result", {})
             mem = notify.api(tok, "getChatMember", chat_id=c, user_id=me.get("id", 0)).get("result", {})
-            print(f"chat {i}: type={info.get('type')} title={info.get('title') or '(private chat)'} topics={info.get('is_forum')} "
+            print(f"chat {i}: type={info.get('type')} title={'set' if info.get('title') else 'none'} topics={info.get('is_forum')} "
                   f"bot_status={mem.get('status')} can_manage_topics={mem.get('can_manage_topics')}")
             for label, thread in (("main", None), ("tab", (notify.topics_for(tok, c, self.state) or {}).get("platform"))):
                 if label == "tab" and not thread:

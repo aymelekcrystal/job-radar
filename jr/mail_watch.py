@@ -118,7 +118,21 @@ class MailWatch:
             uids = [int(x) for x in (d[0] or b"").split()]
             if self.last is None:
                 self.last = max(uids, default=0)
-                return False
+                # a mail that arrived while no process was looking (the hand-over): the newest few are read as new
+                # when they came in the last twenty minutes
+                recent = []
+                for u in sorted(uids)[-10:]:
+                    try:
+                        _, f = m.uid("fetch", str(u), "(INTERNALDATE)")
+                        when = imaplib.Internaldate2tuple(next(p for p in f if isinstance(p, bytes)))
+                        if when and time.time() - time.mktime(when) < 1200:
+                            recent.append(u)
+                    except Exception:
+                        pass
+                if not recent:
+                    return False
+                self.last = min(recent) - 1
+                uids = recent
             hot = False
             for u in sorted(x for x in uids if x > self.last)[:40]:
                 _, f = m.uid("fetch", str(u), "(BODY.PEEK[]<0.40000>)")

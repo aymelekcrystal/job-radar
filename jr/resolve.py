@@ -107,7 +107,8 @@ def resolve(jobs, desc, state, cfg, report):
         if j["kind"] == "check" and cache.get(j["id"]) == "yes":
             j["kind"], j["why"], j["loc"] = "ok", "Remote US (confirmed from the description)", "ok"
         elif j["kind"] == "check" and cache.get(j["id"]) == "no" and j.get("why") in REASONS:
-            if j["why"] == REASONS[1] and cfg.get("other_states"):
+            # ... unless the posting's own words put the remote work abroad ("100% remote from LATAM")
+            if j["why"] == REASONS[1] and cfg.get("other_states") and not filters.abroad_desc(" ".join((desc.get(j["id"]) or "").split())[:8000]):
                 # an office city and the posting's own words say it is not remote: an office job in another state
                 j["kind"], j["why"], j["loc"], j["notify"] = "move", "Relocation: office in " + (j.get("location") or "")[:60], "move", "skip"
             else:
