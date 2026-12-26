@@ -813,5 +813,63 @@ _n2 = dict(_n1); _n2["C1/2.0"] = json.dumps([["eyes"], [], ""])
 eq("next process sees the gap", _b.changed(_n2), ["C1/2.0"])
 eq("the note holds no ids", "C1" in _sw0.MARKS.read_text(), False)
 
+# ---- eighth review ----
+_d0 = "We are hiring a QA Automation Engineer. %s Selenium, Java, TestNG."
+for _s in ("This is a remote role for candidates based in India working in the US shift.", "Willing to work in the US timings (6:30 PM to 3:30 AM IST).",
+           "Should be flexible to work in the US time zone (EST).", "Experience working in the US healthcare domain.", "You will support clients located in the United States."):
+    eq("F1 US hours or clients are not a US home: " + _s, F.classify([("Remote", "")], None, "QA Automation Engineer", _d0 % _s, True)[0] in ("check", "drop"), True)
+eq("F1 a real US home still counts", F.us_desc(_d0 % "This role is remote within the United States."), True)
+_gd = "Type of Requisition: Regular Clearance Level Must Currently Possess: %s Clearance Level Must Be Able to Obtain: %s Public Trust/Other Required: NACI (T1)"
+eq("F3 header, none held", F.clearance("Test Engineer", [_gd % ("None", "None")]), False)
+eq("F3 header, held Secret", F.clearance("Test Engineer", [_gd % ("Secret", "Top Secret/SCI")]), True)
+eq("F3 header, held and nothing to obtain", F.clearance("Test Engineer", [_gd % ("Secret", "None")]), True)
+eq("F6 Q clearance", F.clearance("Test Engineer", ["• Active Q clearance required."]), True)
+for _l in ("• Ability to obtain a U.S. Secret clearance.", "• Must be eligible to obtain a U.S. Top Secret clearance.", "• Active Secret clearance (preferred)",
+           "• Active Secret clearance, preferred", "• Must have an active Secret clearance or be able to obtain one.", "• An active security clearance isn't required for this role.",
+           "• Must be willing to go through the Secret clearance process.", "• Ability to be cleared at the Secret level."):
+    eq("F4-F6 no held clearance asked: " + _l, F.clearance("QA Engineer", [_l]), False)
+eq("F6 heading form, only obtain", F.clearance("QA Engineer", ["Clearance:", "• Secret (ability to obtain)"]), False)
+eq("F5 held one still drops", F.clearance("QA Engineer", ["• Must have an active Secret clearance."]), True)
+for _l in ("• Bachelor's degree in Engineering, Computer Science, or related discipline, ISTQB a plus", "• Bachelor's degree in Computer Science, healthcare experience a plus",
+           "• Bachelor's degree in Computer Science, fintech background preferred", "• Bachelor's degree is required. Equivalent experience will not be considered."):
+    eq("F7 degree asked: " + _l, F.degree(["Requirements:", _l]), "required")
+for _h, _l in (("Responsibilities:", "• Verify that degree requirements display correctly in the student portal."), ("Responsibilities:", "• Validate degree-audit and transcript features."),
+               ("What you'll do:", "• Test features that help students track progress toward their degree.")):
+    eq("F8 a duty about degrees is not a demand: " + _l, F.degree([_h, _l]), "none")
+eq("F8 education and experience together", F.degree(["Requirements:", "• Bachelor's degree or a combination of education and experience."]), "alt")
+from jr import resolve as _rs
+_tx = "Senior QA Engineer\nWe build scheduling software for clinics.\nThis is a fully remote position open to candidates across North America.\n• 5+ years of test automation"
+eq("F13 a no without a reason in its quote", _rs.verify({"us_remote": "no", "quote": "We build scheduling software for clinics."}, _tx), "unclear")
+eq("F13 a no with a remote quote", _rs.verify({"us_remote": "no", "quote": "This is a fully remote position open to candidates across North America."}, _tx), "unclear")
+_tx2 = _tx + "\nThis role is hybrid: three days a week in our Denver office."
+eq("F13 a no that shows the office", _rs.verify({"us_remote": "no", "quote": "This role is hybrid: three days a week in our Denver office."}, _tx2), "no")
+for _f, _s, _t in (("jane@acme.example", "Acme QA role", "Hi, thank you for your application. When would be a good time to connect this week?"),
+                   ("jane@acme.example", "Quick question about your application", "Hi, are you still looking? If so, I'd like to hop on a call tomorrow."),
+                   ("jane@acme.example", "Acme QA role - phone call", "Hi, I'd like to discuss the role with you over the phone. What's the best number to reach you?"),
+                   ("talent@acme.example", "Acme application", "We would like to proceed with your application. Please reply with your earliest start date and salary expectations."),
+                   ("talent@acme.example", "Your Acme application: action required", "Please complete the attached questionnaire so we can continue processing your application."),
+                   ("notifications@smartrecruiters.com", "Message from Acme", "Jane from Acme sent you a message: Hi, are you open to a conversation about the QA position? Let me know a time."),
+                   ("hr@acme.example", "Thank you for applying to Acme", "Thank you for applying to Acme. We'd like to learn more: please record a short video introduction using the link below.")):
+    eq("F16 recruiter mail: " + _s, _hot(_f, _s, _t), True)
+eq("F16 a plain receipt stays quiet", _hot("hr@acme.example", "Thank you for applying to Acme", "Thank you for applying to Acme. We have received your application and will review it."), False)
+_fin = "You will run the capital planning program of the bank and present results to the board. " * 6 + "You use AI tools and generative AI prompts daily. "
+eq("F11 finance text with one AI line", F.software_role(False, _fin + "You will build the models, run the tests, and set the stress-testing calendar."), False)
+eq("F11 software testing without a tool name", F.software_role(False, _fin + "You do exploratory testing of our mobile app, test new releases and report what testers find in the software."), True)
+# F18: a board longer than what was read closes nothing
+class _SR:
+    def __init__(self, off): self.off = off
+    def json(self): return {"totalFound": 9000, "content": [{"id": str(self.off + i), "name": "Accountant", "location": {"city": "Austin", "region": "TX", "country": "us"}, "releasedDate": iso(NOW)} for i in range(100)]}
+import re as _re
+sources.http = lambda url, **kw: _SR(int((_re.search(r"offset=(\d+)", url) or [0, 0])[1]))
+try:
+    eq("F18 long board gives no open list", sources.smartrecruiters("bigco")[1], None)
+finally:
+    sources.http = _keep
+# F15: only an older run counts as "already looping"
+eq("F15 loop counts older runs only", "select(.id < $GITHUB_RUN_ID)" in (pathlib.Path(__file__).parent.parent / "scripts" / "loop.sh").read_text(), True)
+# F14: the Slack look reads to the end of its days
+import inspect as _insp
+eq("F14 slack pages", _insp.signature(_sw0.Watch._history).parameters["pages"].default >= 30, True)
+
 print("FAILED:\n  " + "\n  ".join(fails) if fails else "offline tests ok")
 sys.exit(1 if fails else 0)

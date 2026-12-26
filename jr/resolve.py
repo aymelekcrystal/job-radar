@@ -26,6 +26,10 @@ PROMPT = (
 _Q_US = re.compile(r"(?i:\bunited states\b|\bU\.S\.A?\.?|\bUSA\b|\bUS[- ]based\b|\bUS only\b)|(?<![A-Za-z])US(?![A-Za-z])")
 
 
+_Q_NO = re.compile(r"(?i)\b(on[- ]?site|in[- ]office|in the office|in[- ]person|hybrid|office[- ]based|relocat\w+|commut\w+|must (reside|live|be located|be based)|days? (a|per) week|"
+                   r"not (a )?remote|non[- ]remote|outside (of )?the (us|u\.s\.|united states)|local candidates|within \d+ miles|(reside|residing|located|based) in\b)")
+
+
 def _norm(s):
     return re.sub(r"\s+", " ", re.sub(r"[‘’“”]", "'", s or "")).strip().lower()
 
@@ -45,6 +49,10 @@ def verify(answer, text):
         whole = text[:8000]
         if not (filters.REMOTE.search(raw) and filters.us_desc(whole)) and not (_Q_US.search(raw) and filters.strong_remote(whole)):
             return "unclear"
+    # a no must show its reason too: an office or hybrid duty, "not remote", or a place abroad. A quote that says
+    # none of that ("We build scheduling software for clinics.") removed a posting for 120 days.
+    if v == "no" and not (filters.NOT_REMOTE.search(raw) or filters.HYBRID_DESC.search(raw) or filters.abroad_desc(raw) or filters.foreign_title(raw) or _Q_NO.search(raw)):
+        return "unclear"
     return v
 
 

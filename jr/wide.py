@@ -160,7 +160,10 @@ def stapply(manifest, cfg, titles):
                 if titles.qa(title):
                     promote[ats].add(b)
                 if ats in PROVEN and ats not in DOWN and f"{ats}/{b}" not in DEAD:
-                    continue                       # the direct scanner reads this company itself
+                    # the direct scanner reads this company itself. The row is still open in the dataset: a copy
+                    # listed while that reader was down stays until the board itself was read ("now direct" merges it)
+                    ids.add(f"{ats}:{ats_id or u}")
+                    continue
         if ats == "amazon":
             continue
         c = cand(ats, host_company(company) or "x", ats_id or u, title, host_company(company),
@@ -194,6 +197,7 @@ def feashliaa(titles):
                 if b:
                     promote[ats].add(b)
                 if ats not in DOWN and not (b and f"{ats}/{b}" in DEAD):
+                    ids.add(f"{ats}:{u}")              # still open in the dataset (see above)
                     continue
             c = cand(ats, (j.get("company") or "x"), u, title, pretty(j.get("company") or ""), [(j.get("location"), "")], u,
                      j.get("first_seen"), date_est=True, detail=page_detail)

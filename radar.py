@@ -608,8 +608,16 @@ class Radar:
                         # the sentence that names the US may stand after the cut: only a plainly foreign place counts
                         gone = not cut and k == "drop" and all(filters.classify([l], j.get("remote"), j["title"], "", True)[0] == "drop" for l in locs)
                     elif j.get("locs"):
-                        gone = not cut and (k == "drop" or (j["kind"] in ("ok", "ece") and k == "move"))
+                        gone = not cut and (k == "drop" or (j["kind"] == "ece" and k == "move"))
                         up = not gone and not cut and j["kind"] == "move" and k == "ok"
+                        # an "ok" posting that today's rules read as an office job in another state stays, as that
+                        if not gone and not cut and j["kind"] == "ok" and k == "move":
+                            if self.cfg.get("other_states"):
+                                j["kind"], j["loc"], j["why"] = "move", "move", "Relocation: office in " + show_loc(locs)[:60]
+                                if j.get("notify") == "pending":
+                                    j["notify"] = "skip"
+                            else:
+                                gone = True
                     else:                              # no stored places or remote mark: only a place that names another country
                         gone = not cut and k == "drop" and (bool(filters.FOREIGN.search(locs[0][0])) or (whole and filters.abroad_desc(text[:8000])))
                         up = not gone and not cut and j["kind"] == "move" and k == "ok"

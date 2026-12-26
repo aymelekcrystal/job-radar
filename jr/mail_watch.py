@@ -53,7 +53,13 @@ MORE = re.compile(r"\b((can|could|shall) we (talk|speak|chat|connect|meet)|do yo
                   r"(selected|moved?|moving|advanc\w+|proceed\w*) (you )?(for|to|on to|into) the next (round|step|stage)|(pleased|happy|delighted|excited) to offer you|"
                   r"offer you the (position|role|job)|call me back|give me a call|tried (calling|to call|to reach) you|"
                   r"(what (is|are)|share|confirm|tell us|let us know|provide) your (salary|compensation|pay) (expectations?|requirements?|range)|"
-                  r"(proceed|move forward) with (a |the |your )?(background|reference) check)\b", re.I)
+                  r"(proceed|move forward) with (a |the |your )?(background|reference) check|"
+                  r"(when|what) (would|is|'s) (be )?a good time|good time (to|for a) (connect|talk|speak|chat|call|meet)|(hop|jump|get) on a (quick |brief |short )?(call|chat|zoom)|"
+                  r"(discuss|talk about|go over) (the|this) (role|position|opportunity|job)\b[^.?!]{0,40}\b(with you|over the phone|on a call|by phone)|best (number|time|way) to reach you|"
+                  r"(would like|want|happy|pleased) to proceed with your (application|candidacy)|earliest (possible )?start date|"
+                  r"(complete|finish|fill (out|in)|return) (the|this|your|an?) (attached |enclosed |following |short |brief |online )+(assessment|test|challenge|questionnaire|form)|"
+                  r"are you (open to|interested in|up for) (a|an) (quick |brief |short |initial |introductory )?(conversation|call|chat|interview)|let me know a time|"
+                  r"record (a|your) (short |brief |quick )?(video|audio)|(one[- ]way|recorded|asynchronous) (video )?interview)\b", re.I)
 HERS = re.compile(r"\b(your (application|candidacy)|you applied|you('ve| have) applied|your interest in)\b", re.I)
 
 

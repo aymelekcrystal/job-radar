@@ -234,6 +234,8 @@ def smartrecruiters(board):
         off += 100
         if off >= (d.get("totalFound") or 0):
             break
+    else:
+        return out, None                             # the board is longer than what was read: nothing is closed from this list
     return out, {c["id"] for c in out}
 
 
@@ -300,7 +302,7 @@ def breezy(board):
             if isinstance(l, dict):
                 ctry = (l.get("country") or {}).get("name") or ""
                 txt = l.get("name") or ", ".join(x for x in (l.get("city"), (l.get("state") or {}).get("id")) if x)
-                locs.append((("Remote " if l.get("is_remote") else "") + (txt or ""), ctry))
+                locs.append((txt or ("Remote" if l.get("is_remote") else ""), ctry))   # the remote mark goes in remote=, not into the place text
         rem = any(isinstance(l, dict) and l.get("is_remote") for l in [j.get("location")] + list(j.get("locations") or []))
         co = j.get("company") or {}
         out.append(cand("breezy", board, j.get("id"), j.get("name"), co.get("name") if isinstance(co, dict) else pretty(board),
