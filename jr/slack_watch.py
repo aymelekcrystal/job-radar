@@ -395,6 +395,20 @@ def start_buttons(watch):
             if a.get("action_id") == "ds_skip" and a.get("value"):   # Gönder / Düzelt are links (her Chrome does the work)
                 watch.press(a["value"][:200], user[:20])               # sent as one run with presses that follow
                 print("slack button: ds_skip queued", flush=True)
+                shown(p.get("response_url") or "")
+
+    def shown(url):
+        """Sil (ds_skip) answered at once (2026-12-28: "Atla does nothing"): the helper's run needs a minute or two to
+        delete the review, so the message turns into one grey line right away. Slack's response_url needs no token;
+        it is never printed (this log is public)."""
+        if not url.startswith("https://hooks.slack.com/"):
+            return
+        try:
+            requests.post(url, json={"replace_original": True, "text": "Silindi",
+                                     "blocks": [{"type": "context", "elements": [{"type": "mrkdwn", "text": ":wastebasket: Silindi: bu ilan bir daha gelmeyecek. Mesaj birazdan kanaldan kalkar."}]}]},
+                          timeout=10)
+        except Exception as e:
+            print(f"slack button: {_err(e)}", flush=True)
 
     def flusher():
         while True:                                        # presses go out even while the main loop waits on Telegram
