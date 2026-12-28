@@ -852,3 +852,38 @@ def ece_fit(lines, strict=False):
         if not _TESTWORD.search(l) and (_OTHER_JOB.search(l) or _DEV_LINE.search(l)):
             return False
     return True
+
+
+# ---------- consulting / staffing firms ----------
+# Crystal wants (almost) no postings from consulting, IT-outsourcing or staffing companies (2026-12-28).
+# A company counts when its name says so, when it is on config consulting_companies, or when the posting's
+# own words show a body-shop placement (C2C, H-1B transfer, "for our client"). config consulting_keep wins over all.
+_CONSULT_NAME = re.compile(r"(?i)\b(consult\w*|staffing|recruit\w*|talent|manpower|placements?|hires?|it careers|infotek|infotech)\b")
+_CONSULT_TEXT = re.compile(
+    r"(?i)\b(c2c|corp(?:oration)?[- ]to[- ]corp(?:oration)?|h-?1b transfers?|w-?2 only|only w-?2|prime vendor|end[- ]client)\b|"
+    # "for our client's team" is a placement; "join our Client QA team" (PlayStation) is not, hence lower case only
+    r"(?-i:\b(?i:for|at|join|joining|on behalf of) (?:our|a) client(?:'s|\u2019s)?(?!s)\b(?! (?:qa|team|partners|success|services)\b)|\b(?i:our) client (?:is|has|seeks|is seeking|requires|needs)\b)")
+
+
+def _name_re(names):
+    names = [n.strip().lower() for n in names or [] if n and n.strip()]
+    return re.compile(r"(?i)(?<![a-z0-9])(?:" + "|".join(re.escape(n) for n in names) + r")(?![a-z0-9])") if names else None
+
+
+class Consulting:
+    def __init__(self, cfg):
+        self.names = _name_re(cfg.get("consulting_companies"))
+        self.keep = _name_re(cfg.get("consulting_keep"))
+
+    def why(self, company, text=""):
+        """'name' / 'list' / 'text' when the posting comes from a consulting or staffing firm, else ''."""
+        c = company or ""
+        if self.keep and self.keep.search(c):
+            return ""
+        if _CONSULT_NAME.search(c):
+            return "name"
+        if self.names and self.names.search(c):
+            return "list"
+        if text and _CONSULT_TEXT.search(text[:20000]):
+            return "text"
+        return ""

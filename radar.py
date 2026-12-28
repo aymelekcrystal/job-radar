@@ -3,7 +3,7 @@
 
 Usage: python radar.py [--dry-run] [--only fast,workday,wide,topup] [--max-boards N]
 """
-import hashlib, json, os, re, sys
+import functools, hashlib, json, os, re, sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import math, random, time
@@ -93,7 +93,7 @@ def show_loc(locs):
 
 
 RULE_KEYS = ("include", "exclude", "exclude_soft", "strong", "ai_terms", "ai_roles", "senior", "other_profession", "ece_include",
-             "ece_exclude", "skip_companies", "max_age_days", "other_states")
+             "ece_exclude", "skip_companies", "consulting_companies", "consulting_keep", "max_age_days", "other_states")
 SEARCH_READ = {"oracle", "ukg", "jibe", "icims", "paycom", "amazon"}
 _WD_JOB = re.compile(r"https://([^./]+)\.wd\d+\.myworkdayjobs\.com/.*_([A-Za-z0-9\-]+)$")
 _ORA_JOB = re.compile(r"https://([a-z0-9.\-]+oraclecloud\.com)/.*/job/(\d+)", re.I)
@@ -412,6 +412,8 @@ class Radar:
         """Returns a job record, or a rejection reason string."""
         if norm(c["company"]) in {norm(s) for s in self.titles.skip} or c["board"].split("/", 1)[-1].lower() in self.titles.skip:
             return "recruiter"
+        if self.consulting.why(c["company"]):
+            return "consulting"
         if c["posted"] and not c["date_est"] and age_hours(c["posted"]) > self.cfg["max_age_days"] * 24:
             return "old"
         move = bool(self.cfg.get("other_states")) and not platform
@@ -463,6 +465,8 @@ class Radar:
             return "degree"
         if filters.clearance(c["title"], lines):
             return "clearance"
+        if self.consulting.why(c["company"], text):
+            return "consulting"
         unread = not lines and not platform
         if unread and kind == "move":
             why = why + " (description could not be read)"
@@ -573,6 +577,10 @@ class Radar:
                 stats["accepted"] += 1
         return stats
 
+    @functools.cached_property
+    def consulting(self):
+        return filters.Consulting(self.cfg)
+
     def drop(self, jid):
         self.jobs.pop(jid, None)
         self.desc.pop(jid, None)
@@ -590,6 +598,8 @@ class Radar:
                 # (for the clearance rule the cut last line is left out: "... active Secret clearance is not r")
                 gone = filters.clearance(j["title"], lines if whole else lines[:-1]) or (self.desc.get(j["id"]) and whole and filters.degree(lines) == "required")
                 # the software / fit checks need the whole text too: the requirements often come after 7,000 characters
+                if not gone and j["kind"] != "platform" and self.consulting.why(j["company"], text):
+                    gone = True                        # a consulting / staffing firm (name, list or "for our client" text)
                 if not gone and j["kind"] == "ece" and text.strip():
                     gone = (whole and (not filters.software_role(False, text) or not filters.ece_fit(lines, strict=False))) \
                         or not (self.titles.ok(j["title"]) or j.get("by_req"))

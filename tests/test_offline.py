@@ -342,6 +342,20 @@ eq("multi chat welcomed", stt["tg_welcomed"], ["111", "0222"])
 notify.quiet, notify.time.sleep = old_quiet, old_sleep
 del os.environ["TELEGRAM_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
 
+# ---- consulting / staffing firms ----
+K = F.Consulting({"consulting_companies": ["wipro", "ntt data", "cgi"], "consulting_keep": ["acme consulting"]})
+eq("consulting list", K.why("Wipro Limited"), "list")
+eq("consulting list two words", K.why("NTT DATA, Inc."), "list")
+eq("consulting name", K.why("Lucid Consulting Group"), "name")
+eq("consulting staffing", K.why("ZipStaff Staffing LLC"), "name")
+eq("consulting keep", K.why("Acme Consulting"), "")
+eq("consulting whole word", K.why("Magic Inc"), "")
+eq("consulting text c2c", K.why("Bright", "Open to C2C and H1B transfer"), "text")
+eq("consulting text client", K.why("X", "Join our client's QA team in Austin"), "text")
+eq("consulting not client team", K.why("PlayStation", "join our Client QA team"), "")
+eq("consulting not clients", K.why("Code and Theory", "value to our clients and partners"), "")
+eq("consulting product co", K.why("Apple", "Build tests for our customers"), "")
+
 # ---- end-to-end decision ----
 rd = radar.Radar.__new__(radar.Radar)
 rd.cfg, rd.titles, rd.state, rd.jobs, rd.desc, rd.present = cfg, T, {"seen": {}, "dead": {}}, {}, {}, {}
