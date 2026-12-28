@@ -104,6 +104,24 @@ ai_terms: ['\bai\b', '\bllm', '\bml\b', 'machine learning', 'genai', 'generative
 # Recruiters / reposting boards that live on company career systems but are not the employer.
 skip_companies: [jobgether, crossover, turing, braintrust, toptal, lensa, dice, actalent, teksystems]
 
+# Consulting, IT-outsourcing and staffing companies: Crystal wants (almost) none of their postings (2026-12-28).
+# Names that say "consulting / staffing / recruiting / talent" are caught without a list, and so are postings whose
+# text shows a placement (C2C, H-1B transfer, "for our client"). Name fragments, matched as whole words.
+consulting_companies: [accenture, capgemini, wipro, ntt data, hcl technologies, infosys, cognizant, tata consultancy, tcs,
+  tech mahindra, ltimindtree, mindtree, mphasis, hexaware, deloitte, kpmg, pwc, pricewaterhousecoopers, ernst & young,
+  ey global services, genpact, eclerx, dxc technology, epam, globant, endava, thoughtworks, virtusa, cgi, guidehouse,
+  booz allen, slalom, perficient, sogeti, publicis, apexon, qualitest, a1qa, testingxperts, ttc global, testpros,
+  computer task group, applied information sciences, vitaver, bright vision technologies, inabia, two95, sapsol, rapinno,
+  pradeepit, zipstaff, knack solutions, sparq, kissolutions, m9 solutions, arctiq, continuum resource network, softgic,
+  weekday ai, pavago, marlabs, kumaran systems, isoftstone, tiger analytics, zealogics, dikshatek, ensisinfo, startekk,
+  krush tech, infinite tek, volantsoft, stratitia, smart tech skills, nationwide it services, valtech, talan, 10pearls,
+  holycode, solvd, nitka technologies, scopicsoftware, scopic, teravision technologies, 99x, sikich, sikichcareers,
+  visionary integration professionals, briljent, clearlyagile, clearly agile, kwanii, igate, syntel, ust global, iris software,
+  collabera, insight global, robert half, randstad, adecco, kforce, apex systems, aerotek, cybercoders, motion recruitment,
+  modis, akkodis, experis, hays, beacon hill, judge group, yoh, mastech, igniteit, ignite it]
+# Exceptions: companies from the rules above that should still be shown (add a name here to let it through).
+consulting_keep: []
+
 # ---- Check tab: a free model (Groq, secret GROQ_API_KEY) reads unsure remote postings; code verifies its quote ----
 check_resolver: {enabled: true, model: "openai/gpt-oss-20b", per_run: 15}
 
