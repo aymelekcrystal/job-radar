@@ -1,18 +1,20 @@
 {
- "updated": "2026-12-28T15:00:01+00:00",
+ "updated": "2026-12-28T15:15:01+00:00",
  "summary": {
-  "run": 3377,
+  "run": 3378,
   "new": 0,
   "closed": 0,
   "rejected": {
-   "location": 595,
-   "later": 110,
-   "old": 2660,
-   "consulting": 90,
-   "not software": 30,
+   "location": 616,
+   "old": 2589,
+   "not software": 24,
+   "consulting": 104,
+   "degree": 1,
+   "duplicate": 7,
    "not a fit": 1,
+   "later": 113,
    "recruiter": 41,
-   "duplicate": 3
+   "detail error": 1
   },
   "listed": {
    "ok": 167,
@@ -27,58 +29,58 @@
   {
    "source": "adp",
    "companies": 2416,
-   "scanned": 281,
+   "scanned": 315,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 260,
-   "gone": 1,
-   "errors": 20,
+   "ok": 294,
+   "gone": 0,
+   "errors": 21,
    "throttled": 0,
-   "error_types": "HTTP 500×20",
-   "postings": 2723,
-   "title_match": 16
+   "error_types": "HTTP 500×21",
+   "postings": 2982,
+   "title_match": 27
   },
   {
    "source": "ashby",
    "companies": 7367,
-   "scanned": 955,
+   "scanned": 966,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 916,
+   "ok": 927,
    "gone": 39,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 28287,
-   "title_match": 868
+   "postings": 27519,
+   "title_match": 880
   },
   {
    "source": "bamboohr",
    "companies": 19434,
-   "scanned": 715,
+   "scanned": 683,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 715,
+   "ok": 682,
    "gone": 0,
-   "errors": 0,
+   "errors": 1,
    "throttled": 0,
-   "error_types": "",
-   "postings": 2549,
-   "title_match": 18
+   "error_types": "TooManyRedirects×1",
+   "postings": 2582,
+   "title_match": 15
   },
   {
    "source": "breezy",
    "companies": 3665,
-   "scanned": 208,
+   "scanned": 198,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 205,
-   "gone": 3,
+   "ok": 197,
+   "gone": 1,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 1833,
-   "title_match": 21
+   "postings": 1898,
+   "title_match": 10
   },
   {
    "source": "company lists sync",
@@ -119,28 +121,28 @@
   {
    "source": "dayforce",
    "companies": 2108,
-   "scanned": 262,
+   "scanned": 263,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 259,
+   "ok": 263,
    "gone": 0,
-   "errors": 3,
+   "errors": 0,
    "throttled": 0,
-   "error_types": "HTTP 400×1, HTTP 403×2",
-   "postings": 11013,
-   "title_match": 21
+   "error_types": "",
+   "postings": 10003,
+   "title_match": 87
   },
   {
    "source": "gem",
    "companies": 812,
-   "scanned": 101,
+   "scanned": 96,
    "not_reached": 0,
    "watch_added": 0,
    "ok": 0,
    "gone": 0,
-   "errors": 101,
+   "errors": 96,
    "throttled": 0,
-   "error_types": "HTTP 503×101",
+   "error_types": "HTTP 503×96",
    "postings": 0,
    "title_match": 0
   },
@@ -148,295 +150,295 @@
    "source": "greenhouse",
    "companies": 13798,
    "scanned": 1043,
-   "not_reached": 1235,
+   "not_reached": 1266,
    "watch_added": 0,
-   "ok": 984,
-   "gone": 59,
+   "ok": 979,
+   "gone": 64,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 50233,
-   "title_match": 2269
+   "postings": 63049,
+   "title_match": 2338
   },
   {
    "source": "icims",
    "companies": 11829,
-   "scanned": 120,
+   "scanned": 97,
    "not_reached": 0,
    "watch_added": 0,
    "ok": 0,
    "gone": 0,
-   "errors": 120,
+   "errors": 97,
    "throttled": 0,
-   "error_types": "ConnectionError×120",
+   "error_types": "ConnectionError×97",
    "postings": 0,
    "title_match": 0
   },
   {
    "source": "jazzhr",
    "companies": 8090,
-   "scanned": 717,
+   "scanned": 654,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 717,
+   "ok": 654,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 6758,
-   "title_match": 42
+   "postings": 8637,
+   "title_match": 52
   },
   {
    "source": "jibe",
    "companies": 291,
-   "scanned": 30,
-   "not_reached": 43,
+   "scanned": 31,
+   "not_reached": 45,
    "watch_added": 0,
    "ok": 0,
-   "gone": 0,
+   "gone": 1,
    "errors": 30,
    "throttled": 0,
-   "error_types": "JSONDecodeError: Expec×6, ReadTimeout×2, ConnectTimeout×22",
+   "error_types": "ConnectTimeout×22, JSONDecodeError: Expec×4, bot check×1, ReadTimeout×2, HTTP 503×1",
    "postings": 0,
    "title_match": 0
   },
   {
    "source": "jobvite",
    "companies": 632,
-   "scanned": 150,
+   "scanned": 176,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 150,
+   "ok": 176,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 2724,
-   "title_match": 38
+   "postings": 3173,
+   "title_match": 24
   },
   {
    "source": "lever",
    "companies": 6946,
-   "scanned": 761,
+   "scanned": 774,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 662,
-   "gone": 99,
+   "ok": 663,
+   "gone": 111,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 34344,
+   "postings": 32022,
    "title_match": 802
   },
   {
    "source": "oracle",
    "companies": 1662,
-   "scanned": 98,
+   "scanned": 99,
    "not_reached": 0,
    "watch_added": 0,
    "ok": 98,
    "gone": 0,
-   "errors": 0,
+   "errors": 1,
    "throttled": 0,
-   "error_types": "",
-   "postings": 56,
-   "title_match": 56
+   "error_types": "HTTP 503×1",
+   "postings": 58,
+   "title_match": 58
   },
   {
    "source": "paycom",
    "companies": 6367,
-   "scanned": 142,
+   "scanned": 134,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 139,
+   "ok": 131,
    "gone": 0,
    "errors": 3,
    "throttled": 0,
    "error_types": "no portal config×3",
-   "postings": 1,
-   "title_match": 1
+   "postings": 9,
+   "title_match": 9
   },
   {
    "source": "paylocity",
    "companies": 13013,
-   "scanned": 37,
+   "scanned": 40,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 35,
+   "ok": 39,
    "gone": 0,
-   "errors": 2,
+   "errors": 1,
    "throttled": 0,
-   "error_types": "no page data×2",
-   "postings": 291,
+   "error_types": "no page data×1",
+   "postings": 741,
    "title_match": 0
   },
   {
    "source": "personio",
    "companies": 7186,
-   "scanned": 142,
+   "scanned": 159,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 141,
-   "gone": 1,
+   "ok": 157,
+   "gone": 2,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 974,
-   "title_match": 2
+   "postings": 970,
+   "title_match": 3
   },
   {
    "source": "pinpoint",
    "companies": 1729,
-   "scanned": 229,
+   "scanned": 206,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 229,
-   "gone": 0,
+   "ok": 205,
+   "gone": 1,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 3704,
-   "title_match": 29
+   "postings": 2114,
+   "title_match": 41
   },
   {
    "source": "recruitee",
    "companies": 3728,
-   "scanned": 222,
-   "not_reached": 0,
+   "scanned": 212,
+   "not_reached": 5,
    "watch_added": 0,
-   "ok": 217,
-   "gone": 4,
-   "errors": 1,
+   "ok": 211,
+   "gone": 1,
+   "errors": 0,
    "throttled": 0,
-   "error_types": "SSLError×1",
-   "postings": 3312,
-   "title_match": 19
+   "error_types": "",
+   "postings": 3584,
+   "title_match": 18
   },
   {
    "source": "recruiterbox",
    "companies": 779,
-   "scanned": 100,
+   "scanned": 95,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 100,
+   "ok": 95,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 1245,
-   "title_match": 62
+   "postings": 1682,
+   "title_match": 10
   },
   {
    "source": "rippling",
    "companies": 2940,
-   "scanned": 170,
+   "scanned": 162,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 170,
+   "ok": 162,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 2144,
+   "postings": 1622,
    "title_match": 10
   },
   {
    "source": "smartrecruiters",
    "companies": 12087,
-   "scanned": 673,
+   "scanned": 658,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 673,
+   "ok": 658,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 21986,
-   "title_match": 287
+   "postings": 32753,
+   "title_match": 236
   },
   {
    "source": "successfactors",
    "companies": 2657,
-   "scanned": 151,
+   "scanned": 161,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 148,
+   "ok": 155,
    "gone": 0,
-   "errors": 3,
+   "errors": 6,
    "throttled": 0,
-   "error_types": "ParseError: not well-f×1, ConnectionError×1, ParseError: undefined ×1",
-   "postings": 18783,
-   "title_match": 117
+   "error_types": "ConnectionError×2, SSLError×3, bot check×1",
+   "postings": 21959,
+   "title_match": 171
   },
   {
    "source": "teamtailor",
    "companies": 5002,
-   "scanned": 308,
+   "scanned": 326,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 306,
-   "gone": 2,
+   "ok": 326,
+   "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 3638,
-   "title_match": 36
+   "postings": 3816,
+   "title_match": 12
   },
   {
    "source": "ukg",
    "companies": 2448,
-   "scanned": 68,
+   "scanned": 84,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 68,
+   "ok": 84,
    "gone": 0,
    "errors": 0,
    "throttled": 0,
    "error_types": "",
-   "postings": 16,
-   "title_match": 16
+   "postings": 23,
+   "title_match": 23
   },
   {
    "source": "workable",
    "companies": 7913,
-   "scanned": 94,
-   "not_reached": 162,
+   "scanned": 118,
+   "not_reached": 160,
    "watch_added": 0,
-   "ok": 81,
+   "ok": 109,
    "gone": 4,
-   "errors": 9,
-   "throttled": 9,
-   "error_types": "HTTP 429×9",
-   "postings": 2639,
-   "title_match": 24
+   "errors": 5,
+   "throttled": 5,
+   "error_types": "HTTP 429×5",
+   "postings": 3067,
+   "title_match": 26
   },
   {
    "source": "workday (all companies, rotating)",
    "companies": 13548,
-   "scanned": 138,
+   "scanned": 122,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 20,
+   "ok": 16,
    "gone": 0,
-   "errors": 118,
+   "errors": 106,
    "throttled": 0,
-   "error_types": "bot check×118",
+   "error_types": "bot check×106",
    "postings": 0,
    "title_match": 0
   },
   {
    "source": "workday (companies hiring QA)",
    "companies": 2143,
-   "scanned": 522,
+   "scanned": 539,
    "not_reached": 0,
    "watch_added": 0,
-   "ok": 44,
+   "ok": 53,
    "gone": 0,
-   "errors": 478,
+   "errors": 486,
    "throttled": 0,
-   "error_types": "bot check×478",
-   "postings": 26,
-   "title_match": 26
+   "error_types": "bot check×486",
+   "postings": 38,
+   "title_match": 38
   },
   {
    "source": "check tab resolver",
@@ -448,62 +450,6 @@
    "errors": 0,
    "error_types": "",
    "waiting": 0
-  },
-  {
-   "source": "discovery: LinkedIn",
-   "ok": 1,
-   "title_match": 50,
-   "watch_added": {}
-  },
-  {
-   "source": "platform: Indeed",
-   "ok": 1,
-   "title_match": 0,
-   "accepted": 0
-  },
-  {
-   "source": "platform: Remotive",
-   "ok": 1,
-   "title_match": 0,
-   "accepted": 0
-  },
-  {
-   "source": "platform: Himalayas",
-   "ok": 1,
-   "title_match": 1,
-   "accepted": 0
-  },
-  {
-   "source": "platform: RemoteOK",
-   "ok": 1,
-   "title_match": 0,
-   "accepted": 0
-  },
-  {
-   "source": "platform: Jobicy",
-   "ok": 1,
-   "title_match": 2,
-   "accepted": 0
-  },
-  {
-   "source": "platform: We Work Remotely",
-   "ok": 1,
-   "title_match": 1,
-   "accepted": 0
-  },
-  {
-   "source": "platform: Working Nomads",
-   "ok": 1,
-   "title_match": 1,
-   "accepted": 0
-  },
-  {
-   "source": "platform top-up",
-   "company_postings_today": 0,
-   "platform_sent_today": 0,
-   "target": 50,
-   "new_this_run": 0,
-   "ok": 1
   }
  ],
  "jobs": [
@@ -2134,7 +2080,7 @@
    ],
    "locs_cut": false,
    "remote": null,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -2171,7 +2117,7 @@
    ],
    "locs_cut": false,
    "remote": null,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -2576,7 +2522,7 @@
    ],
    "locs_cut": false,
    "remote": null,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -2617,7 +2563,7 @@
    ],
    "locs_cut": false,
    "remote": null,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -2691,7 +2637,7 @@
    ],
    "locs_cut": false,
    "remote": null,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -4124,7 +4070,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -4198,7 +4144,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -4385,7 +4331,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -4505,7 +4451,7 @@
    ],
    "locs_cut": false,
    "remote": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -4717,7 +4663,7 @@
     ]
    ],
    "remote": null,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -5084,7 +5030,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -5721,7 +5667,7 @@
     ]
    ],
    "remote": null,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -5876,7 +5822,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:15:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -9716,7 +9662,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -9818,7 +9764,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -10312,7 +10258,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -10354,7 +10300,7 @@
    ],
    "locs_cut": false,
    "remote": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -10908,7 +10854,7 @@
     ]
    ],
    "remote": null,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -10976,7 +10922,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -11079,7 +11025,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -11147,7 +11093,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -11244,7 +11190,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -11323,7 +11269,7 @@
     ]
    ],
    "remote": null,
-   "last_seen": "2026-12-28T14:30:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -11390,7 +11336,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -11771,7 +11717,7 @@
    ],
    "locs_cut": false,
    "remote": null,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -11805,7 +11751,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -11838,7 +11784,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -11872,7 +11818,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -11982,7 +11928,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:15:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -12615,7 +12561,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -12717,7 +12663,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -12785,7 +12731,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -12817,7 +12763,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -13250,7 +13196,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -13420,7 +13366,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -13505,7 +13451,7 @@
     ]
    ],
    "remote": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -13606,7 +13552,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-24T17:00:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -13674,7 +13620,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -14176,7 +14122,7 @@
    ],
    "locs_cut": false,
    "remote": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -14210,7 +14156,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T13:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -14273,7 +14219,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:15:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -14495,7 +14441,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -14907,7 +14853,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -14941,7 +14887,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -15043,7 +14989,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:15:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -15123,7 +15069,7 @@
    ],
    "locs_cut": false,
    "remote": null,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -15343,7 +15289,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -15592,7 +15538,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-28T14:15:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -15742,7 +15688,7 @@
    ],
    "locs_cut": false,
    "remote": null,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -16027,7 +15973,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -16095,7 +16041,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -16129,7 +16075,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -16197,7 +16143,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -16512,7 +16458,7 @@
    ],
    "locs_cut": false,
    "remote": null,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -16546,7 +16492,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:15:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -16644,7 +16590,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17063,7 +17009,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17105,7 +17051,7 @@
    ],
    "locs_cut": false,
    "remote": true,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17234,7 +17180,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:30:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17266,7 +17212,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17298,7 +17244,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00",
+   "last_seen": "2026-12-28T15:15:01+00:00",
    "loc": "check"
   },
   {
@@ -17331,7 +17277,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17365,7 +17311,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17399,7 +17345,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17433,7 +17379,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "check",
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17513,7 +17459,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17699,7 +17645,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17744,7 +17690,7 @@
     ]
    ],
    "remote": null,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17878,7 +17824,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -17944,7 +17890,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -18188,7 +18134,7 @@
    ],
    "locs_cut": false,
    "remote": null,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -18347,7 +18293,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -18911,7 +18857,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:30:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -19168,7 +19114,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -19428,7 +19374,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:15:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -19559,7 +19505,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -19625,7 +19571,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T14:30:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -19689,7 +19635,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -19755,7 +19701,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -19789,7 +19735,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -19823,7 +19769,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -20034,7 +19980,7 @@
    ],
    "locs_cut": false,
    "remote": false,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -20139,7 +20085,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -20331,7 +20277,7 @@
    ],
    "locs_cut": false,
    "remote": null,
-   "last_seen": "2026-12-28T14:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -20830,7 +20776,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -21040,7 +20986,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -21186,7 +21132,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -21422,7 +21368,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T13:45:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -21730,7 +21676,7 @@
     ]
    ],
    "remote": true,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -21762,7 +21708,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00",
+   "last_seen": "2026-12-28T15:15:01+00:00",
    "loc": "ok"
   },
   {
@@ -21828,7 +21774,7 @@
    "fit": 2,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T08:00:00+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -21966,7 +21912,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T14:30:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -22211,7 +22157,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -22345,7 +22291,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "ok",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -22508,7 +22454,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -22762,7 +22708,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -22828,7 +22774,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00",
+   "last_seen": "2026-12-28T15:15:01+00:00",
    "loc": "check"
   },
   {
@@ -23055,7 +23001,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -23097,7 +23043,7 @@
    ],
    "locs_cut": false,
    "remote": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -23131,7 +23077,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -23165,7 +23111,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -23228,7 +23174,7 @@
    "fit": null,
    "by_req": false,
    "direct_link": false,
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -23551,7 +23497,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -23585,7 +23531,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
@@ -23771,7 +23717,7 @@
    "direct_link": false,
    "link_ats": null,
    "loc": "move",
-   "last_seen": "2026-12-28T15:00:01+00:00"
+   "last_seen": "2026-12-28T15:15:01+00:00"
   },
   {
    "v": 2,
